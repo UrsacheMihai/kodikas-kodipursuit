@@ -18,6 +18,7 @@ Ghiduri
   position | Poziția robotului
   shooting | Trage din mers
   hardware | Motoare, servouri și baterie
+  logging | Înregistrează o rulare
   calibration | Calibrare
   maths | Unelte matematice
 Unelte

@@ -369,6 +369,16 @@ You may call it in every loop. If it is not time to send yet, it skips the work.
 
 Use `addDouble`, `addInt`, `addBoolean` and `addPose2d`. `addNumber` takes a format such as `%.2f`. `addData` takes anything, but turning numbers into objects creates garbage.
 
+## logging.DataLog
+
+Telemetry is gone when the match is over. This class keeps the values you choose, 20 times per second, and writes them to a table that any spreadsheet can open.
+
+@code datalog
+
+Everything stays in memory while the robot runs, so the loop is not slowed down by files. `save` writes the file in the background after STOP. If the folder cannot be used, the robot does not notice, and `getSaveProblem` says why.
+
+The page [Record a run](logging) shows how to get the files from the robot.
+
 ## pursuit.ArcLengthTable
 
 A curve is calculated with a number `t` from 0 to 1. But `t = 0.5` is not half of the way in meters. This table translates between the two.

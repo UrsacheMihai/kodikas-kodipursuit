@@ -211,6 +211,7 @@ public class Site implements Doclet {
             if (code.startsWith("@TeleOp")) need.add("com.qualcomm.robotcore.eventloop.opmode.TeleOp");
             if (code.startsWith("@Autonomous")) need.add("com.qualcomm.robotcore.eventloop.opmode.Autonomous");
             for (var e : imports.entrySet()) if (Pattern.compile("\\b" + e.getKey() + "\\b").matcher(code).find()) need.add(e.getValue());
+            if (Pattern.compile("\\bFile\\b").matcher(code).find()) need.add("java.io.File");
             if (code.contains("assertEquals(")) need.add("static org.junit.Assert.assertEquals");
             file = "package org.firstinspires.ftc.teamcode;\n\n" + need.stream().map(n -> "import " + n + ";\n").collect(Collectors.joining()) + "\n" + code + "\n";
             if (title.isEmpty()) title = own + ".java";

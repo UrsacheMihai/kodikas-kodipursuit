@@ -24,6 +24,7 @@ hardware.LynxHubManager = Reads each hub once per loop and measures the battery.
 hardware.MotorShutdown = Stops every motor, even if one of them reports an error.
 hardware.PowerBudgeter = Shares out power when the battery gets low.
 hardware.TelemetryCompact = Shows values on the Driver Station ten times per second without slowing the loop.
+logging.DataLog = Records the values you choose during a run and saves them to a file after STOP.
 pursuit.ArcLengthTable = Knows how long a curve is and finds the closest point on it.
 pursuit.BezierCurve = What every curve can do: position, direction and how sharply it bends.
 pursuit.CubicBezier = A curve with four control points. Straight lines use it too.

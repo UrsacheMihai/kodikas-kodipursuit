@@ -24,6 +24,7 @@ hardware.LynxHubManager = Citește fiecare hub o dată pe buclă și măsoară b
 hardware.MotorShutdown = Oprește toate motoarele, chiar dacă unul dintre ele dă eroare.
 hardware.PowerBudgeter = Împarte puterea când bateria este slabă.
 hardware.TelemetryCompact = Arată valori pe Driver Station de zece ori pe secundă, fără să încetinească bucla.
+logging.DataLog = Înregistrează valorile alese de tine și le salvează într-un fișier după STOP.
 pursuit.ArcLengthTable = Știe cât de lungă este o curbă și găsește cel mai apropiat punct de pe ea.
 pursuit.BezierCurve = Ce poate face orice curbă: poziție, direcție și cât de strâns se îndoaie.
 pursuit.CubicBezier = O curbă cu patru puncte de control. O folosesc și liniile drepte.

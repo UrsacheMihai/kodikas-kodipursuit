@@ -4,8 +4,12 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
+import com.qualcomm.robotcore.hardware.Gamepad;
+import java.io.File;
 import org.firstinspires.ftc.robotcore.external.Telemetry;
+import org.junit.Rule;
 import org.junit.Test;
+import org.junit.rules.TemporaryFolder;
 import org.kodikas.ftclib.calibration.CameraExtrinsicSolver;
 import org.kodikas.ftclib.calibration.CameraMountSolver;
 import org.kodikas.ftclib.calibration.DriftCompensatedSpinSolver;
@@ -15,7 +19,9 @@ import org.kodikas.ftclib.calibration.KinematicArcCameraSolver;
 import org.kodikas.ftclib.calibration.OdometryScaleAndSkewSolver;
 import org.kodikas.ftclib.calibration.OriginReconciliationSolver;
 import org.kodikas.ftclib.calibration.TurretAimCalibrator;
+import org.kodikas.ftclib.hardware.KodiOpMode;
 import org.kodikas.ftclib.hardware.TelemetryCompact;
+import org.kodikas.ftclib.logging.DataLog;
 import org.kodikas.ftclib.pursuit.CubicBezier;
 import org.kodikas.ftclib.pursuit.HeadingController;
 import org.kodikas.ftclib.pursuit.KodiPathChain;
@@ -32,6 +38,65 @@ import org.kodikas.ftclib.math.Vec2d;
  * {@link DocExamplesTest} compares the pages with them.
  */
 public class DocReferenceTest {
+
+    @Rule
+    public final TemporaryFolder folder = new TemporaryFolder();
+
+    // doc:begin datalog
+    abstract static class LoggedTeleOp extends KodiOpMode {
+        File logFolder = DataLog.ROBOT_FOLDER;
+        DataLog log;
+        double wantedSpeed;
+        String mode = "WAIT";
+
+        @Override
+        protected void onInit() {
+            log = new DataLog("teleop")
+                    .addNumber("wanted_mps", () -> wantedSpeed)
+                    .addFlag("fast", () -> gamepad1.a)
+                    .addText("mode", () -> mode);
+        }
+
+        @Override
+        protected void onLoop(double dtSeconds) {
+            wantedSpeed = -gamepad1.left_stick_y * (gamepad1.a ? 1.5 : 0.8);
+            mode = wantedSpeed == 0.0 ? "WAIT" : "DRIVE";
+            log.record(dtSeconds);   // every loop, after your own code
+        }
+
+        @Override
+        protected void onStop() {
+            // Stop the motors first, then save.
+            if (log != null) {
+                log.save(logFolder);
+            }
+        }
+    }
+    // doc:end
+
+    @Test
+    public void anOpModeWritesItsLogAfterStop() throws Exception {
+        LoggedTeleOp opMode = new LoggedTeleOp() { };
+        opMode.gamepad1 = new Gamepad();
+        opMode.logFolder = folder.newFolder();
+        opMode.initialize();
+        opMode.startMatch();
+        opMode.gamepad1.left_stick_y = -1.0f;
+        opMode.gamepad1.a = true;
+        for (int i = 0; i < 100; i++) {
+            opMode.tickLoop(0.02);
+        }
+        opMode.stopMatch();
+        File file = new File(opMode.logFolder, "teleop_1.csv");
+        for (int i = 0; i < 500 && !file.isFile(); i++) {
+            Thread.sleep(10);
+        }
+        try (java.util.Scanner lines = new java.util.Scanner(file, "UTF-8")) {
+            assertEquals("time_s,wanted_mps,fast,mode", lines.nextLine());
+            assertEquals("0.02,1.5,1,DRIVE", lines.nextLine());
+        }
+        assertEquals(40, opMode.log.getRowCount(), 1);
+    }
 
     @Test
     public void theGyroCheckFindsDriftAndScale() {

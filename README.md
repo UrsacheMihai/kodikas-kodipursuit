@@ -16,11 +16,11 @@ repositories {
 }
 
 dependencies {
-    implementation 'org.kodikas:kodikas-pursuit-reimagined:2.0.0'
+    implementation 'org.kodikas:kodikas-pursuit-reimagined:2.1.0'
 }
 ```
 
-Version 2.0.0 was built and tested with FTC SDK 12.0.0. Your project's own SDK is used. The [setup page](https://kodikas-pursuit-reimagined.kodikas.site/pages/setup.html) starts from an empty PC.
+Version 2.1.0 was built and tested with FTC SDK 12.0.0. Your project's own SDK is used. The [setup page](https://kodikas-pursuit-reimagined.kodikas.site/pages/setup.html) starts from an empty PC.
 
 ## A first path
 

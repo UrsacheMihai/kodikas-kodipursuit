@@ -9,7 +9,7 @@ There is no warranty. Test everything on your own robot, with enough space aroun
 
 ## Which version
 
-This documentation belongs to version 2.0.0.
+This documentation belongs to version 2.1.0.
 
 ## Follow the team
 

@@ -9,7 +9,7 @@ Nu există nicio garanție. Testează totul pe robotul tău, cu destul spațiu �
 
 ## Ce versiune
 
-Această documentație este pentru versiunea 2.0.0.
+Această documentație este pentru versiunea 2.1.0.
 
 ## Urmărește echipa
 
