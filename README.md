@@ -33,11 +33,16 @@ KodiPathChain path = KodiPathChain.builder(Pose2d.of(0.30, 0.60, 0.0))
 
 The [lessons](https://ursachemihai.github.io/kodikas-kodipursuit/pages/lesson-drive.html) show the rest of the robot around it. All examples there are compiled and run as tests.
 
+## Auto builder
+
+[Draw an Auto in the browser](https://ursachemihai.github.io/kodikas-kodipursuit/auto-builder/), try it on the screen and take the code for Kodi Pursuit, Pedro Pathing or Road Runner. [How it works](https://ursachemihai.github.io/kodikas-kodipursuit/pages/auto-builder.html).
+
 ## What is in this repository
 
 | Folder | Content |
 |---|---|
 | `ftc-lib` | the library, its tests and the source of the website |
+| `auto-builder` | the Auto builder, plain HTML and JavaScript without a build |
 | `maven` | the finished library, which the website serves to Gradle |
 
 Run the tests with `gradlew testDebugUnitTest`. [Change the library](https://ursachemihai.github.io/kodikas-kodipursuit/pages/contribute.html) lists the rules and explains how to edit the website.
