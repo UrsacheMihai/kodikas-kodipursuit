@@ -3,11 +3,15 @@
 
 [Deschide constructorul de Auto](https://ursachemihai.github.io/kodikas-kodipursuit/auto-builder/)
 
+:::note
+Deocamdată totul este gândit întâi pentru POLLEN. Mai mult suport pentru NECTAR vine în curând.
+:::
+
 Se deschide cu un exemplu. Apasă **Pornește** ca să-l vezi, apoi modifică-l sau apasă **Nou**. Munca ta rămâne în acest browser. **Salvează** îți dă un fișier pentru un coleg sau pentru alt PC.
 
 ## 1. Descrie robotul tău
 
-Deschide **Robot și teren** și scrie mărimea, vitezele și accelerațiile robotului tău. Numerele pe care le găsești acolo sunt doar exemple. Ca să le măsori pe ale tale, condu în linie dreaptă cu viteza dorită în Auto și citește-o din [poziția](position) robotului.
+Deschide **Robot și teren** și scrie mărimea, vitezele și accelerațiile robotului tău. Numerele pe care le găsești acolo sunt doar exemple. Ca să le măsori pe ale tale, condu în linie dreaptă cu viteza dorită în Auto și citește-o din [poziția](position) robotului. Poți deschide și un fișier de robot din [simulator](tools).
 
 ## 2. Adaugă pașii
 
@@ -41,6 +45,8 @@ Pagina rulează Auto-ul cu același algoritm de urmărire ca Kodi Pursuit. Îți
 :::warn
 Aceasta este o simulare. Un robot real alunecă, este mai puțin exact și de obicei durează mai mult. Lasă câteva secunde libere la sfârșit.
 :::
+
+Ca să încerci Auto-ul cu aruncări, mingi și puncte, deschide [simulatorul](tools). Îți găsește singur Auto-ul în același browser.
 
 ## 4. Ia codul
 

@@ -3,11 +3,15 @@
 
 [Open the Auto builder](https://ursachemihai.github.io/kodikas-kodipursuit/auto-builder/)
 
+:::note
+POLLEN first for now. More NECTAR support is coming soon.
+:::
+
 It opens with an example. Press **Play** to watch it, then change it or press **New**. Your work stays in this browser. **Save** gives you a file for a friend or another PC.
 
 ## 1. Describe your robot
 
-Open **Robot and field** and enter the size, speeds and accelerations of your own robot. The numbers you find there are only examples. To measure yours, drive in a straight line at the speed you want in Auto and read it from the [position](position) of the robot.
+Open **Robot and field** and enter the size, speeds and accelerations of your own robot. The numbers you find there are only examples. To measure yours, drive in a straight line at the speed you want in Auto and read it from the [position](position) of the robot. You can also open a robot file from the [Simulator](tools).
 
 ## 2. Add the steps
 
@@ -41,6 +45,8 @@ The page plays the Auto with the same follower as Kodi Pursuit. It tells you whe
 :::warn
 This is a simulation. A real robot slips, is less exact and usually takes longer. Leave a few seconds free at the end.
 :::
+
+To try the Auto with shots, balls and points, open the [Simulator](tools). It finds your Auto by itself in the same browser.
 
 ## 4. Take the code
 

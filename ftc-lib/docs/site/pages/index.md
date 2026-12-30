@@ -6,8 +6,13 @@
 New to the library | setup | Install the tools, add the library and put your code on the robot.
 I want the robot to drive | lesson-drive | Five short lessons, from the first wheel turning to a tuned Auto.
 I want to plan an Auto | auto-builder | Draw it on the field, try it in the browser and take the code.
+I want to practise driving | tools | Play a match in the browser, with shots, faults and a replay.
 I want to draw a path | paths#try-it | Drag points on a field and copy the Java code.
 Something does not work | problems | Look up what you see and how to fix it.
+
+:::note
+The tools for this season are POLLEN first for now. More NECTAR support is coming soon.
+:::
 
 ## What the library does for you
 

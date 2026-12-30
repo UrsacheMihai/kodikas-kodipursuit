@@ -6,8 +6,13 @@
 Abia încep | setup | Instalează uneltele, adaugă biblioteca și pune codul tău pe robot.
 Vreau ca robotul să meargă | lesson-drive | Cinci lecții scurte, de la prima roată care se învârte la un Auto reglat.
 Vreau să plănuiesc un Auto | auto-builder | Desenează-l pe teren, încearcă-l în browser și ia codul.
+Vreau să exersez condusul | tools | Joacă un meci în browser, cu aruncări, defecte și reluare.
 Vreau să desenez un traseu | paths#incearca | Trage puncte pe un teren și copiază codul Java.
 Ceva nu merge | problems | Caută ce vezi și află cum se repară.
+
+:::note
+Uneltele pentru acest sezon sunt gândite deocamdată întâi pentru POLLEN. Mai mult suport pentru NECTAR vine în curând.
+:::
 
 ## Ce face biblioteca pentru tine
 

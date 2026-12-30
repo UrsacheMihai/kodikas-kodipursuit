@@ -37,12 +37,19 @@ The [lessons](https://ursachemihai.github.io/kodikas-kodipursuit/pages/lesson-dr
 
 [Draw an Auto in the browser](https://ursachemihai.github.io/kodikas-kodipursuit/auto-builder/), try it on the screen and take the code for Kodi Pursuit, Pedro Pathing or Road Runner. [How it works](https://ursachemihai.github.io/kodikas-kodipursuit/pages/auto-builder.html).
 
+## Simulator
+
+[Drive a robot on this season's field](https://ursachemihai.github.io/kodikas-kodipursuit/simulator/), shoot, practise with faults and watch the match again. [How it works](https://ursachemihai.github.io/kodikas-kodipursuit/pages/tools.html).
+
+Both tools are POLLEN first for now. More NECTAR support is coming soon.
+
 ## What is in this repository
 
 | Folder | Content |
 |---|---|
 | `ftc-lib` | the library, its tests and the source of the website |
 | `auto-builder` | the Auto builder, plain HTML and JavaScript without a build |
+| `simulator` | the Simulator, which also uses files from `auto-builder` |
 | `maven` | the finished library, which the website serves to Gradle |
 
 Run the tests with `gradlew testDebugUnitTest`. [Change the library](https://ursachemihai.github.io/kodikas-kodipursuit/pages/contribute.html) lists the rules and explains how to edit the website.
