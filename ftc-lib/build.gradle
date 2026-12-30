@@ -1,0 +1,76 @@
+apply plugin: 'com.android.library'
+apply plugin: 'maven-publish'
+
+group = 'org.kodikas'
+version = '1.0.0'
+
+android {
+    namespace = 'org.kodikas.ftclib'
+    compileSdk 30
+
+    defaultConfig {
+        minSdk 24
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+
+    testOptions {
+        unitTests.returnDefaultValues = true
+    }
+
+    publishing {
+        singleVariant('release') {
+            withSourcesJar()
+        }
+    }
+}
+
+repositories {
+    mavenCentral()
+    google()
+}
+
+// Every FTC project already contains the FTC SDK. The library compiles against it and does not bring its own.
+def ftcSdk = ['RobotCore', 'Hardware', 'FtcCommon'].collect { "org.firstinspires.ftc:$it:12.0.0" }
+
+dependencies {
+    ftcSdk.each {
+        compileOnly it
+        testImplementation it
+    }
+    testImplementation 'junit:junit:4.13.2'
+}
+
+// gradlew :ftc-lib:publish writes the finished library to the folder "maven", which the website serves.
+publishing {
+    publications {
+        release(MavenPublication) {
+            artifactId = 'kodi-pursuit'
+            afterEvaluate { from components.release }
+            pom {
+                name = 'Kodi Pursuit'
+                description = 'Path following, commands and calibration for FTC robots'
+                url = 'https://ursachemihai.github.io/kodikas-kodipursuit/'
+                licenses {
+                    license {
+                        name = 'MIT'
+                        url = 'https://opensource.org/license/mit'
+                    }
+                }
+                developers {
+                    developer { name = 'Mihai Ursache' }
+                }
+                scm { url = 'https://github.com/UrsacheMihai/kodikas-kodipursuit' }
+            }
+        }
+    }
+    repositories {
+        maven {
+            name = 'site'
+            url = rootProject.file('maven')
+        }
+    }
+}
