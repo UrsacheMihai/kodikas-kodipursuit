@@ -1,0 +1,78 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "org.kodikas",
+    "module": "kodi-pursuit",
+    "version": "1.0.0",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "9.1.0"
+    }
+  },
+  "variants": [
+    {
+      "name": "releaseVariantReleaseApiPublication",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.libraryelements": "aar",
+        "org.gradle.usage": "java-api"
+      },
+      "files": [
+        {
+          "name": "kodi-pursuit-1.0.0.aar",
+          "url": "kodi-pursuit-1.0.0.aar",
+          "size": 177804,
+          "sha512": "870437272b3d6265a41c1c3e7530704307abd96e9abe379e5e5a9724ffc3b419bcbb1dad3f7ea131a86634b34abf3925cc48bad50d654be9af38de8260e3d5c9",
+          "sha256": "4e114e3e5ab972ace879bf91c131c2b5cfcbdb544c4472b394a1d806c7a3d89a",
+          "sha1": "80455701739ffb035aa038ec859782eaae425647",
+          "md5": "1958b0820f2a64906dad134ab1948280"
+        }
+      ]
+    },
+    {
+      "name": "releaseVariantReleaseRuntimePublication",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.libraryelements": "aar",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "kodi-pursuit-1.0.0.aar",
+          "url": "kodi-pursuit-1.0.0.aar",
+          "size": 177804,
+          "sha512": "870437272b3d6265a41c1c3e7530704307abd96e9abe379e5e5a9724ffc3b419bcbb1dad3f7ea131a86634b34abf3925cc48bad50d654be9af38de8260e3d5c9",
+          "sha256": "4e114e3e5ab972ace879bf91c131c2b5cfcbdb544c4472b394a1d806c7a3d89a",
+          "sha1": "80455701739ffb035aa038ec859782eaae425647",
+          "md5": "1958b0820f2a64906dad134ab1948280"
+        }
+      ]
+    },
+    {
+      "name": "releaseVariantReleaseSourcePublication",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "kodi-pursuit-1.0.0-sources.jar",
+          "url": "kodi-pursuit-1.0.0-sources.jar",
+          "size": 165553,
+          "sha512": "4bd4fecd50ec901a57ed9b9035ea96b5ed7b5914993ed65c51f94bfe71a95ee370757a0f214824cf24c1998e9688c89883c4226cb7cf439847a468dbcfe4d881",
+          "sha256": "bd81653413e9bcd0b41f9f45d914ec71bb45faa0098797c2bfd45276bb27826e",
+          "sha1": "96e06dab83743c86368e5491655399ceebd73755",
+          "md5": "4f9f6ab20bddbed45d8d5b764c846d17"
+        }
+      ]
+    }
+  ]
+}
