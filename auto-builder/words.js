@@ -2,7 +2,7 @@
 (function (root) {
 'use strict';
 var ro = {
-'Auto builder': 'Constructor de Auto', 'Guide': 'Ghid', 'Save': 'Salvează', 'Open': 'Deschide', 'New': 'Nou', 'Steps': 'Pași', 'Robot and field': 'Robot și teren', 'Code': 'Cod', 'Undo': 'Anulează', 'Redo': 'Refă',
+'Auto builder': 'Constructor de Auto', 'POLLEN first for now. More NECTAR support is coming soon.': 'Deocamdată totul este gândit întâi pentru POLLEN. Mai mult suport pentru NECTAR vine în curând.', 'Guide': 'Ghid', 'UP': 'SUS', 'Robot opened': 'Am deschis robotul', 'Red alliance': 'Alianța roșie', 'Blue alliance': 'Alianța albastră', 'Save': 'Salvează', 'Open': 'Deschide', 'New': 'Nou', 'Steps': 'Pași', 'Robot and field': 'Robot și teren', 'Code': 'Cod', 'Undo': 'Anulează', 'Redo': 'Refă',
 'Change between light and dark': 'Schimbă între luminos și întunecat', 'Kodi Pursuit, first page': 'Kodi Pursuit, prima pagină', 'Name of the Auto': 'Numele Auto-ului',
 'Show the example': 'Arată exemplul', 'Play': 'Pornește', 'Pause': 'Pauză', 'Time in the Auto': 'Momentul din Auto', '{0} of {1} s': '{0} din {1} s',
 'Drive': 'Condu', 'Turn': 'Rotește', 'Wait': 'Așteaptă', 'Action': 'Acțiune', 'Start': 'Start', 'to': 'până la', 'curve': 'curbă', 'straight': 'drept', 'without a stop': 'fără oprire', 'to {0}°': 'la {0}°', 'looks to {0}°': 'privește la {0}°', 'no name yet': 'încă fără nume',

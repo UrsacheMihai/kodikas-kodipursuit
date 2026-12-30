@@ -12,7 +12,8 @@ var SEASON = {
     {side: 'red', kind: 'Loading Zone', box: [0, 2.4001, .2794, 2.9765]}, {side: 'blue', kind: 'Loading Zone', box: [3.3063, .6092, 3.5857, 1.1856]}
   ],
   flowers: [[.06464, 1.19869], [1.19869, 3.52108], [2.38703, .06464], [3.52108, 2.38703]], flowerRadius: .061,
-  hive: [1.16475, 1.29815, 2.42095, 2.28755], foot: .0502
+  hive: [1.16475, 1.29815, 2.42095, 2.28755], foot: .0502, tape: .0508, hiveX: {red: 1.469, blue: 2.1167},
+  raised: {red: -1, blue: 1}, areas: {red: [-1.3716, .5633, 0, 3.0225], blue: [3.5857, .5633, 4.9573, 3.0225]}
 };
 SEASON.solid = [[SEASON.hive[0], SEASON.hive[1], SEASON.hive[0] + SEASON.foot, SEASON.hive[3]], [SEASON.hive[2] - SEASON.foot, SEASON.hive[1], SEASON.hive[2], SEASON.hive[3]]];
 
@@ -38,15 +39,15 @@ function clean(raw) {
     })};
 }
 function example() {
-  return clean({kind: 'kodi-pursuit-auto', version: 1, name: 'Example', field: 'season', robot: {}, start: {x: .9, y: .28, h: 90}, steps: [
-    {type: 'drive', x: .6, y: 1.55, curve: true, a0: 90, a1: 90, look: 'linear', h: 60, events: [{name: 'speed up shooter', before: .6}]},
-    {type: 'action', name: 'shoot', sec: 1.5},
-    {type: 'drive', x: .8, y: 2.55, curve: true, a0: 60, a1: 45, look: 'tangent', through: true, events: [{name: 'intake on', before: .1}]},
-    {type: 'drive', x: 1.95, y: 3.15, curve: true, a0: 45, a1: 0, look: 'tangent', speed: .8},
-    {type: 'wait', sec: .5},
-    {type: 'drive', x: .62, y: 2.35, look: 'linear', h: -30, curve: false},
-    {type: 'action', name: 'shoot', sec: 1.5},
-    {type: 'turn', h: 180}
+  return clean({kind: 'kodi-pursuit-auto', version: 1, name: 'Example', field: 'season', robot: {}, start: {x: .9, y: .218, h: 90}, steps: [
+    {type: 'drive', x: 1.05, y: .62, curve: true, a0: 90, a1: 60, look: 'linear', h: 60, events: [{name: 'speed up shooter', before: .3}]},
+    {type: 'action', name: 'shoot', sec: 2.5},
+    {type: 'drive', x: .8, y: 2.6, curve: true, a0: 150, a1: 60, k0: 1.2, look: 'linear', h: 60, through: true, events: [{name: 'intake on', before: .1}]},
+    {type: 'drive', x: 1.19, y: 3.23, curve: true, a0: 60, a1: 90, look: 'tangent', speed: .8},
+    {type: 'wait', sec: 1.5},
+    {type: 'drive', x: 1, y: 3, look: 'linear', h: -60, curve: false},
+    {type: 'action', name: 'shoot', sec: 2.5},
+    {type: 'drive', x: .32, y: 2.7, look: 'constant', curve: false}
   ]});
 }
 function empty(robot, field) { return clean({kind: 'kodi-pursuit-auto', version: 1, name: 'My Auto', field: field, robot: robot, steps: []}); }

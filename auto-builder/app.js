@@ -1,7 +1,7 @@
 /* The page itself: field, steps, playback, files and code. */
 (function () {
 'use strict';
-var A = window.KodiAuto, P = window.KodiPath, C = window.KodiCode, W = window.KodiWords, F = A.FIELD, RAD = A.RAD, INCH = .0254;
+var A = window.KodiAuto, P = window.KodiPath, C = window.KodiCode, W = window.KodiWords, F = A.FIELD, D = window.KodiField, RAD = A.RAD, INCH = .0254;
 var auto, sim, notes, sel = null, tab = 'steps', library = 'kodi', unit = 'cm', time = 0, playing = false, undo = [], redo = [], lastKey = '', px = .004;
 function $(id) { return document.getElementById(id); }
 function read(key) { try { return localStorage.getItem('kodi-pursuit-' + key); } catch (e) { return null; } }
@@ -152,7 +152,7 @@ function drawSteps() {
     (q.type === 'action' ? [q] : q.events || []).forEach(function (e) { if (e.name && !seen['_' + e.name]) { seen['_' + e.name] = true; used.appendChild(el('option', {value: e.name})); } });
   });
   put(clear($('add')), {}, [hint(auto.steps.length ? T('Add after step {0}:', [place() || T('Start')]) : T('Add:'))].concat(['drive', 'turn', 'wait', 'action'].map(function (t) { return el('button', {type: 'button', 'data-f': 'add' + t, text: T(KIND[t]), onclick: function () { add(t); }}); }),
-    [hint(T('Double-click the field to drive there. Drag the round points to move them.')), auto.steps.length ? null : plain(T('Show the example'), function () { sel = null; change(function () { auto = A.example(); }); }, 'example')]));
+    [hint(T('Double-click the field to drive there. Drag the round points to move them.')), hint(T('POLLEN first for now. More NECTAR support is coming soon.')), auto.steps.length ? null : plain(T('Show the example'), function () { sel = null; change(function () { auto = A.example(); }); }, 'example')]));
   if (reveal) { reveal = false; var s = list.querySelector('.sel'); if (s && innerWidth > 860) s.scrollIntoView({block: 'nearest'}); }
 }
 
@@ -211,22 +211,23 @@ function drawPanel() {
 }
 
 /* ---------- field ---------- */
-var svg, ground, paths, robot, grips, EDGE = .1, VIEW = F + 2 * EDGE + .1;
+var svg, ground, paths, robot, grips, EDGE = .02, SIDE = .26, VIEW = F + 2 * EDGE + .14;
 function X(x) { return +x.toFixed(4); } function Y(y) { return +(F - y).toFixed(4); }
 function rect(b, props) { props.x = X(b[0]); props.y = Y(b[3]); props.width = X(b[2] - b[0]); props.height = X(b[3] - b[1]); return sv('rect', props); }
 function label(x, y, s, size, props) { props = props || {}; props.x = X(x); props.y = Y(y); props['font-size'] = size * px; props.text = s; props['text-anchor'] = props['text-anchor'] || 'middle'; return sv('text', props); }
+/* Draws the shapes of field.js as SVG. */
+function figure(o) {
+  var stroke = {fill: o.fill || 'none', 'fill-opacity': o.alpha, stroke: o.line, 'stroke-width': o.m || (o.w ? o.w * px : null), 'stroke-dasharray': o.dash ? o.dash.map(function (d) { return d * px; }).join(' ') : null};
+  if (o.t) return label(o.at[0], o.at[1] - o.size * .36 * px, T(o.t), o.size, {fill: o.fill, 'font-weight': 600});
+  if (o.c) { stroke.cx = X(o.c[0]); stroke.cy = Y(o.c[1]); stroke.r = o.c[2]; return sv('circle', stroke); }
+  stroke.d = 'M' + o.p.map(function (p) { return X(p[0]) + ' ' + Y(p[1]); }).join('L') + (o.close ? 'Z' : ''); return sv('path', stroke);
+}
 function drawField() {
-  clear(ground); var S = A.SEASON, side = {red: '#ff5a63', blue: '#58a6ff'}, i;
-  ground.appendChild(rect([0, 0, F, F], {fill: '#2d1522', stroke: '#c9a9bb', 'stroke-width': .025}));
-  for (i = -2; i <= 2; i++) { var p = F / 2 + i * .597; ground.appendChild(sv('path', {d: 'M' + X(p) + ' 0V' + F + 'M0 ' + Y(p) + 'H' + F, stroke: '#4a2a3c', 'stroke-width': .012})); }
-  if (auto.field === 'season') {
-    S.zones.forEach(function (z) { ground.appendChild(rect(z.box, {fill: side[z.side], 'fill-opacity': .22, stroke: side[z.side], 'stroke-width': .016}, [])); });
-    S.flowers.forEach(function (f) { ground.appendChild(sv('circle', {cx: X(f[0]), cy: Y(f[1]), r: S.flowerRadius, fill: '#ffd34d', stroke: '#2d1522', 'stroke-width': .012})); });
-    ground.appendChild(rect(S.hive, {fill: '#ffd34d', 'fill-opacity': .1, stroke: '#ffd34d', 'stroke-width': .01, 'stroke-dasharray': '.04 .03'}));
-    S.solid.forEach(function (b) { ground.appendChild(rect(b, {fill: '#ffd34d'})); });
-    ground.appendChild(label(F / 2, F / 2 - 5 * px, 'Hive', 15, {fill: '#ffe9a8'}));
-  }
-  ground.appendChild(label(F / 2, -.13, T('Audience'), 13, {fill: '#d9c2ce'}));
+  var season = auto.field === 'season', up = A.SEASON.raised, all = D.floor(season); clear(ground);
+  if (season) all = all.concat(D.flowers([D.POLLEN, D.POLLEN, D.POLLEN, D.POLLEN]), D.hive(up.red, up.blue));
+  all.forEach(function (o) { ground.appendChild(figure(o)); });
+  if (season) [['Red alliance', -.14, -90], ['Blue alliance', F + .14, 90]].forEach(function (o) { var n = label(o[1], F / 2, T(o[0]), 13, {fill: '#e7ece9', 'font-weight': 600, 'dominant-baseline': 'middle'}); n.setAttribute('transform', 'rotate(' + o[2] + ' ' + X(o[1]) + ' ' + Y(F / 2) + ')'); ground.appendChild(n); });
+  ground.appendChild(label(F / 2, -18 * px, T('Audience'), 13, {fill: '#e7ece9'}));
 }
 function trace(q, b) { var c = A.curveOf(q, b), d = '', n = q.curve ? 60 : 1; for (var i = 0; i <= n; i++) { var p = c.at(i / n); d += (i ? 'L' : 'M') + X(p[0]) + ' ' + Y(p[1]); } return d; }
 function arrow(x, y, h, reach) { return [x + reach * Math.cos(h * RAD), y + reach * Math.sin(h * RAD)]; }
@@ -237,6 +238,7 @@ function drawPath() {
   sim.legs.forEach(function (l, n) { if (!l.segs) return; var f = null; for (var k = sim.frames.length - 1; k >= 0; k--) if (sim.frames[k][5] === n) { f = sim.frames[k]; break; } if (f) paths.appendChild(sv('path', {d: shape(f[1], f[2], f[3]), fill: 'none', stroke: '#fff', 'stroke-opacity': .35, 'stroke-width': 1.5 * px})); });
   auto.steps.forEach(function (q, i) {
     if (q.type !== 'drive') return; var d = trace(q, at[i]), on = sel === i;
+    paths.appendChild(sv('path', {d: d, fill: 'none', stroke: '#141816', 'stroke-width': (on ? 9 : 6.5) * px, 'stroke-linecap': 'round', 'stroke-linejoin': 'round'}));
     paths.appendChild(sv('path', {d: d, fill: 'none', stroke: bad[i] ? '#ff8ac6' : '#b3fa3c', 'stroke-width': (on ? 6 : 3.5) * px, 'stroke-linecap': 'round', 'stroke-linejoin': 'round'}));
     paths.appendChild(sv('path', {d: d, fill: 'none', stroke: 'transparent', 'stroke-width': 18 * px, style: 'cursor:pointer', onclick: function () { choose(i); }}));
   });
@@ -267,8 +269,8 @@ function armBack(b, reach) { return P.clamp((reach - 24 * px) * 3 / Math.max(b.c
 function shape(x, y, h) { return 'M' + A.corners(x, y, h, auto.robot.length, auto.robot.width).map(function (p) { return X(p[0]) + ' ' + Y(p[1]); }).join('L') + 'Z'; }
 function frame() { return sim.frames[Math.max(0, Math.min(sim.frames.length - 1, Math.round(time / P.DT)))]; }
 function moveRobot() {
-  var f = frame(), L = auto.robot.length, c = Math.cos(f[3]), s = Math.sin(f[3]), hits = [[.42, 0], [.16, .24], [.16, -.24]].map(function (p) { return X(f[1] + L * (p[0] * c - p[1] * s)) + ' ' + Y(f[2] + L * (p[0] * s + p[1] * c)); });
-  robot.firstChild.setAttribute('d', shape(f[1], f[2], f[3])); robot.lastChild.setAttribute('d', 'M' + hits.join('L') + 'Z');
+  var f = frame(), L = auto.robot.length, c = Math.cos(f[3]), s = Math.sin(f[3]), W2 = auto.robot.width * .4, hits = [[L / 2, W2], [L / 2, -W2], [L / 2 - .035, -W2], [L / 2 - .035, W2]].map(function (p) { return X(f[1] + p[0] * c - p[1] * s) + ' ' + Y(f[2] + p[0] * s + p[1] * c); });
+  robot.firstChild.setAttribute('d', shape(f[1], f[2], f[3])); robot.firstChild.setAttribute('fill', auto.start.x < F / 2 ? '#8c1d18' : '#1f3a99'); robot.lastChild.setAttribute('d', 'M' + hits.join('L') + 'Z');
   $('clock').textContent = T('{0} of {1} s', [time.toFixed(1), sim.total.toFixed(1)]);
   $('scrub').value = time; $('scrub').setAttribute('aria-valuetext', time.toFixed(1) + ' s');
   var i = current(), kids = $('blocks').children; for (var n = 0; n < kids.length; n++) if (kids[n].tagName === 'I') kids[n].classList.toggle('on', kids[n].getAttribute('data-i') === String(i));
@@ -324,8 +326,8 @@ function keys(e, id) {
   return true;
 }
 function build() {
-  svg = sv('svg', {viewBox: -EDGE + ' ' + -EDGE + ' ' + (F + 2 * EDGE) + ' ' + VIEW, role: 'group'}); ground = sv('g', {'pointer-events': 'none'}); paths = sv('g'); grips = sv('g');
-  robot = sv('g', {'pointer-events': 'none'}, [sv('path', {fill: '#d94194', 'fill-opacity': .82, stroke: '#fff', 'stroke-width': .012}), sv('path', {fill: '#fff'})]);
+  svg = sv('svg', {viewBox: -SIDE + ' ' + -EDGE + ' ' + (F + 2 * SIDE) + ' ' + VIEW, role: 'group'}); ground = sv('g', {'pointer-events': 'none'}); paths = sv('g'); grips = sv('g');
+  robot = sv('g', {'pointer-events': 'none'}, [sv('path', {'fill-opacity': .85, stroke: '#fff', 'stroke-width': .012}), sv('path', {fill: '#7ddc8a'})]);
   put(svg, {}, [ground, robot, paths, grips]); $('field').appendChild(svg);
   svg.addEventListener('pointerdown', function (e) {
     var g = e.target.closest && e.target.closest('.grab'); if (!g || e.button) return; var id = g.getAttribute('data-g'), p = point(e), c = g.querySelector('.hit');
@@ -335,7 +337,7 @@ function build() {
   ['pointerup', 'pointercancel'].forEach(function (n) { svg.addEventListener(n, function () { drag = null; }); });
   svg.addEventListener('dblclick', function (e) { if (e.target.closest('.grab')) return; var p = point(e); if (p[0] > 0 && p[1] > 0 && p[0] < F && p[1] < F) add('drive', p[0], p[1]); });
   svg.addEventListener('keydown', function (e) { if (e.ctrlKey || e.metaKey) return; var g = e.target.closest('.grab'); if (g && keys(e, g.getAttribute('data-g'))) e.stopPropagation(); });
-  function size() { var b = svg.getBoundingClientRect(), w = Math.min(b.width / (F + 2 * EDGE), b.height / VIEW); drawBar(); moveRobot(); if (w > 20 && Math.abs(1 / w - px) > px * .01) { px = 1 / w; drawField(); drawPath(); } }
+  function size() { var b = svg.getBoundingClientRect(), w = Math.min(b.width / (F + 2 * SIDE), b.height / VIEW); drawBar(); moveRobot(); if (w > 20 && Math.abs(1 / w - px) > px * .01) { px = 1 / w; drawField(); drawPath(); } }
   if (window.ResizeObserver) new ResizeObserver(size).observe($('field')); else addEventListener('resize', size); size();
 }
 
@@ -354,7 +356,7 @@ function speak() {
 }
 function openFile(file) {
   if (!file) return; if (file.size > 1e6) { toast(T('This is not an Auto file from this page.')); return; }
-  file.text().then(function (s) { var a = null; try { a = A.clean(JSON.parse(s)); } catch (e) { a = null; } if (!a) { toast(T('This is not an Auto file from this page.')); return; } play(false); sel = null; time = 0; change(function () { auto = a; }); drawField(); toast(T('Opened {0}', [a.name])); }, function () { toast(T('This is not an Auto file from this page.')); });
+  file.text().then(function (s) { var a = null, raw = null; try { raw = JSON.parse(s); a = A.clean(raw); } catch (e) { a = null; } if (raw && raw.kind === 'kodi-pursuit-robot' && raw.version === 1) { change(function (q) { ['length', 'width', 'speed', 'accel', 'brake', 'turn', 'limit'].forEach(function (k) { q.robot[k] = raw[k]; }); }); setTab('robot'); toast(T('Robot opened')); return; } if (!a) { toast(T('This is not an Auto file from this page.')); return; } play(false); sel = null; time = 0; change(function () { auto = a; }); drawField(); toast(T('Opened {0}', [a.name])); }, function () { toast(T('This is not an Auto file from this page.')); });
 }
 function save() { download((C.className(auto.name) || 'Auto') + '.json', JSON.stringify(auto, null, 1) + '\n', 'application/json'); }
 

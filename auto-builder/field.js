@@ -1,0 +1,46 @@
+/* The picture of the field, shared by the Auto builder and the Simulator. It only lists shapes in meters; each page draws them its own way.
+   A shape has p (points) or c (x, y, radius) or t (words, x, y, turn, size in pixels). w is a line width in pixels, m one in meters. */
+(function (root) {
+'use strict';
+var A = root.KodiAuto, S = A.SEASON, F = A.FIELD, RED = '#e53935', BLUE = '#3f6bff';
+function box(b, more) { more.p = [[b[0], b[1]], [b[2], b[1]], [b[2], b[3]], [b[0], b[3]]]; more.close = true; return more; }
+function paint(side) { return side === 'red' ? RED : BLUE; }
+function floor(season) {
+  var out = [], i, areas = S.areas;
+  if (season) ['red', 'blue'].forEach(function (s) { out.push(box(areas[s], {fill: paint(s), alpha: .25})); });
+  out.push(box([0, 0, F, F], {fill: '#767a78'}));
+  for (i = -2; i <= 2; i++) { var q = F / 2 + i * .597; out.push({p: [[q, 0], [q, F]], line: '#5c605e', w: 1}, {p: [[0, q], [F, q]], line: '#5c605e', w: 1}); }
+  if (season) S.zones.forEach(function (z) {
+    var b = z.box, c = paint(z.side), h = S.tape / 2, red = z.side === 'red';
+    if (z.kind === 'Garden') { out.push(box(b, {fill: c})); return; }
+    out.push(box(b, {fill: c, alpha: .2}));
+    var wall = red ? b[0] : b[2], inner = red ? b[2] - h : b[0] + h;
+    out.push({p: [[wall, b[1] + h], [inner, b[1] + h], [inner, b[3] - h], [wall, b[3] - h]], line: c, m: S.tape});
+  });
+  out.push(box([0, 0, F, F], {line: '#1b1e1c', w: 4}));
+  return out;
+}
+/* full: for each Flower, the colour of the ball seen from above, or null when it is empty */
+function flowers(full) {
+  var out = [];
+  S.flowers.forEach(function (f, i) { out.push({c: [f[0], f[1], S.flowerRadius], fill: '#caa14a', line: '#2b2412', w: 1.5}, {c: [f[0], f[1], .0356], fill: full && full[i] || '#4a4d4b'}); });
+  return out;
+}
+/* tilt: 1 when the cell away from the audience is up, -1 when the one toward the audience is up, or something between while the Hive tips */
+function hive(red, blue) {
+  var h = S.hive, y = (h[1] + h[3]) / 2, out = [box(h, {line: '#e8ebe9', w: 1, dash: [5, 4]})], cells = [];
+  S.solid.forEach(function (b) { out.push(box(b, {fill: '#d5d9d7'})); });
+  out.push({p: [[h[0], y], [h[2], y]], line: '#d5d9d7', w: 1.5, dash: [3, 4]});
+  [['red', red], ['blue', blue]].forEach(function (o) { [1, -1].forEach(function (side) { cells.push({side: side, color: paint(o[0]), x: S.hiveX[o[0]], up: (1 + side * o[1]) / 2}); }); });
+  cells.sort(function (a, b) { return a.up - b.up; }).forEach(function (c) {
+    /* seen from above: back wall, start of the roof and its tip, first lowered and then raised */
+    function at(low, high) { return y + c.side * (low + (high - low) * c.up); }
+    var back = at(.2071, .4721), edge = at(.5687, .1106), tip = at(.6499, .0294), up = c.up > .5;
+    out.push({p: [[c.x - .2667, back], [c.x + .2667, back], [c.x + .2667, edge], [c.x, tip], [c.x - .2667, edge]], close: true, fill: c.color, alpha: up ? .62 : .16});
+    out.push({p: [[c.x - .2667, back], [c.x + .2667, back], [c.x + .2667, edge], [c.x, tip], [c.x - .2667, edge]], close: true, line: c.color, w: up ? 3 : 1.5});
+    if (c.up > .99) out.push({t: 'UP', at: [c.x, y + c.side * .41], size: 12, bold: true, fill: '#fff'});
+  });
+  return out;
+}
+root.KodiField = {RED: RED, BLUE: BLUE, POLLEN: '#ffe100', EDGE: '#6b5d00', floor: floor, flowers: flowers, hive: hive};
+})(window);
