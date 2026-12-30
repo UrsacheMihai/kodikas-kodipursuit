@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang=en data-root="../"><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Calibration | Kodi Pursuit</title><meta name=description content="Measure the robot in this order. Every step needs the ones before it."><meta property="og:title" content="Calibration | Kodi Pursuit"><meta property="og:description" content="Measure the robot in this order. Every step needs the ones before it."><meta property="og:type" content=website><link rel=alternate hreflang=en href="https://ursachemihai.github.io/kodikas-kodipursuit/pages/calibration.html"><link rel=alternate hreflang=ro href="https://ursachemihai.github.io/kodikas-kodipursuit/ro/pages/calibration.html"><script>try{var t=localStorage.getItem('kodi-pursuit-theme');if(t)document.documentElement.dataset.theme=t;localStorage.setItem('kodi-pursuit-lang','en')}catch(e){}</script><link rel=icon href="../pages/icon.svg"><link rel=stylesheet href="../pages/site.css"></head><body class=""><a class=skip href="#main">Skip to the text</a><header><button id=menu aria-label="Open the list of pages" aria-expanded=false><span></span></button><a class=logo href="../index.html" aria-label="Kodi Pursuit, first page"><img src="../pages/logo.svg" alt=""><svg class=wide viewBox="0 0 139 10" shape-rendering=crispEdges aria-hidden=true><path fill=#fff d="M0 0h4v1h-4zM7 0h5v1h-5zM31 0h9v1h-9zM43 0h10v1h-10zM0 1h4v1h-4zM6 1h6v1h-6zM31 1h10v1h-10zM43 1h10v1h-10zM0 2h4v1h-4zM5 2h6v1h-6zM31 2h4v1h-4zM37 2h5v1h-5zM46 2h4v1h-4zM0 3h10v1h-10zM31 3h4v1h-4zM38 3h4v1h-4zM46 3h4v1h-4zM0 4h9v1h-9zM31 4h4v1h-4zM38 4h4v1h-4zM46 4h4v1h-4zM0 5h9v1h-9zM31 5h4v1h-4zM38 5h4v1h-4zM46 5h4v1h-4zM0 6h10v1h-10zM31 6h4v1h-4zM38 6h4v1h-4zM46 6h4v1h-4zM0 7h4v1h-4zM5 7h6v1h-6zM31 7h4v1h-4zM37 7h5v1h-5zM46 7h4v1h-4zM0 8h4v1h-4zM6 8h6v1h-6zM31 8h10v1h-10zM43 8h10v1h-10zM0 9h4v1h-4zM7 9h5v1h-5zM31 9h9v1h-9zM43 9h10v1h-10zM58 0h10v1h-10zM70 0h4v1h-4zM77 0h4v1h-4zM82 0h10v1h-10zM95 0h10v1h-10zM106 0h4v1h-4zM113 0h4v1h-4zM118 0h10v1h-10zM129 0h10v1h-10zM58 1h11v1h-11zM70 1h4v1h-4zM77 1h4v1h-4zM82 1h11v1h-11zM94 1h11v1h-11zM106 1h4v1h-4zM113 1h4v1h-4zM118 1h10v1h-10zM129 1h10v1h-10zM58 2h4v1h-4zM65 2h4v1h-4zM70 2h4v1h-4zM77 2h4v1h-4zM82 2h4v1h-4zM89 2h4v1h-4zM94 2h4v1h-4zM106 2h4v1h-4zM113 2h4v1h-4zM121 2h4v1h-4zM132 2h4v1h-4zM58 3h4v1h-4zM65 3h4v1h-4zM70 3h4v1h-4zM77 3h4v1h-4zM82 3h4v1h-4zM89 3h4v1h-4zM94 3h4v1h-4zM106 3h4v1h-4zM113 3h4v1h-4zM121 3h4v1h-4zM132 3h4v1h-4zM58 4h11v1h-11zM70 4h4v1h-4zM77 4h4v1h-4zM82 4h11v1h-11zM94 4h10v1h-10zM106 4h4v1h-4zM113 4h4v1h-4zM121 4h4v1h-4zM132 4h4v1h-4zM58 5h10v1h-10zM70 5h4v1h-4zM77 5h4v1h-4zM82 5h10v1h-10zM95 5h10v1h-10zM106 5h4v1h-4zM113 5h4v1h-4zM121 5h4v1h-4zM132 5h4v1h-4zM58 6h4v1h-4zM70 6h4v1h-4zM77 6h4v1h-4zM82 6h4v1h-4zM87 6h4v1h-4zM101 6h4v1h-4zM106 6h4v1h-4zM113 6h4v1h-4zM121 6h4v1h-4zM132 6h4v1h-4zM58 7h4v1h-4zM70 7h4v1h-4zM77 7h4v1h-4zM82 7h4v1h-4zM88 7h4v1h-4zM101 7h4v1h-4zM106 7h4v1h-4zM113 7h4v1h-4zM121 7h4v1h-4zM132 7h4v1h-4zM58 8h4v1h-4zM70 8h11v1h-11zM82 8h4v1h-4zM89 8h4v1h-4zM94 8h11v1h-11zM106 8h11v1h-11zM118 8h10v1h-10zM132 8h4v1h-4zM58 9h4v1h-4zM71 9h9v1h-9zM82 9h4v1h-4zM89 9h4v1h-4zM94 9h10v1h-10zM107 9h9v1h-9zM118 9h10v1h-10zM132 9h4v1h-4z"/><path fill=#b3fa3c d="M17 0h4v1h-4zM22 0h4v1h-4zM16 1h5v1h-5zM22 1h5v1h-5zM15 2h5v1h-5zM23 2h5v1h-5zM14 3h5v1h-5zM24 3h5v1h-5zM13 4h5v1h-5zM25 4h5v1h-5zM13 5h5v1h-5zM25 5h5v1h-5zM14 6h5v1h-5zM24 6h5v1h-5zM15 7h5v1h-5zM23 7h5v1h-5zM16 8h5v1h-5zM22 8h5v1h-5zM17 9h4v1h-4zM22 9h4v1h-4z"/></svg><svg class=tall viewBox="0 0 81 22" shape-rendering=crispEdges aria-hidden=true><path fill=#fff d="M0 0h4v1h-4zM7 0h5v1h-5zM31 0h9v1h-9zM43 0h10v1h-10zM0 1h4v1h-4zM6 1h6v1h-6zM31 1h10v1h-10zM43 1h10v1h-10zM0 2h4v1h-4zM5 2h6v1h-6zM31 2h4v1h-4zM37 2h5v1h-5zM46 2h4v1h-4zM0 3h10v1h-10zM31 3h4v1h-4zM38 3h4v1h-4zM46 3h4v1h-4zM0 4h9v1h-9zM31 4h4v1h-4zM38 4h4v1h-4zM46 4h4v1h-4zM0 5h9v1h-9zM31 5h4v1h-4zM38 5h4v1h-4zM46 5h4v1h-4zM0 6h10v1h-10zM31 6h4v1h-4zM38 6h4v1h-4zM46 6h4v1h-4zM0 7h4v1h-4zM5 7h6v1h-6zM31 7h4v1h-4zM37 7h5v1h-5zM46 7h4v1h-4zM0 8h4v1h-4zM6 8h6v1h-6zM31 8h10v1h-10zM43 8h10v1h-10zM0 9h4v1h-4zM7 9h5v1h-5zM31 9h9v1h-9zM43 9h10v1h-10zM0 12h10v1h-10zM12 12h4v1h-4zM19 12h4v1h-4zM24 12h10v1h-10zM37 12h10v1h-10zM48 12h4v1h-4zM55 12h4v1h-4zM60 12h10v1h-10zM71 12h10v1h-10zM0 13h11v1h-11zM12 13h4v1h-4zM19 13h4v1h-4zM24 13h11v1h-11zM36 13h11v1h-11zM48 13h4v1h-4zM55 13h4v1h-4zM60 13h10v1h-10zM71 13h10v1h-10zM0 14h4v1h-4zM7 14h4v1h-4zM12 14h4v1h-4zM19 14h4v1h-4zM24 14h4v1h-4zM31 14h4v1h-4zM36 14h4v1h-4zM48 14h4v1h-4zM55 14h4v1h-4zM63 14h4v1h-4zM74 14h4v1h-4zM0 15h4v1h-4zM7 15h4v1h-4zM12 15h4v1h-4zM19 15h4v1h-4zM24 15h4v1h-4zM31 15h4v1h-4zM36 15h4v1h-4zM48 15h4v1h-4zM55 15h4v1h-4zM63 15h4v1h-4zM74 15h4v1h-4zM0 16h11v1h-11zM12 16h4v1h-4zM19 16h4v1h-4zM24 16h11v1h-11zM36 16h10v1h-10zM48 16h4v1h-4zM55 16h4v1h-4zM63 16h4v1h-4zM74 16h4v1h-4zM0 17h10v1h-10zM12 17h4v1h-4zM19 17h4v1h-4zM24 17h10v1h-10zM37 17h10v1h-10zM48 17h4v1h-4zM55 17h4v1h-4zM63 17h4v1h-4zM74 17h4v1h-4zM0 18h4v1h-4zM12 18h4v1h-4zM19 18h4v1h-4zM24 18h4v1h-4zM29 18h4v1h-4zM43 18h4v1h-4zM48 18h4v1h-4zM55 18h4v1h-4zM63 18h4v1h-4zM74 18h4v1h-4zM0 19h4v1h-4zM12 19h4v1h-4zM19 19h4v1h-4zM24 19h4v1h-4zM30 19h4v1h-4zM43 19h4v1h-4zM48 19h4v1h-4zM55 19h4v1h-4zM63 19h4v1h-4zM74 19h4v1h-4zM0 20h4v1h-4zM12 20h11v1h-11zM24 20h4v1h-4zM31 20h4v1h-4zM36 20h11v1h-11zM48 20h11v1h-11zM60 20h10v1h-10zM74 20h4v1h-4zM0 21h4v1h-4zM13 21h9v1h-9zM24 21h4v1h-4zM31 21h4v1h-4zM36 21h10v1h-10zM49 21h9v1h-9zM60 21h10v1h-10zM74 21h4v1h-4z"/><path fill=#b3fa3c d="M17 0h4v1h-4zM22 0h4v1h-4zM16 1h5v1h-5zM22 1h5v1h-5zM15 2h5v1h-5zM23 2h5v1h-5zM14 3h5v1h-5zM24 3h5v1h-5zM13 4h5v1h-5zM25 4h5v1h-5zM13 5h5v1h-5zM25 5h5v1h-5zM14 6h5v1h-5zM24 6h5v1h-5zM15 7h5v1h-5zM23 7h5v1h-5zM16 8h5v1h-5zM22 8h5v1h-5zM17 9h4v1h-4zM22 9h4v1h-4z"/></svg></a><button id=find><span>Search</span><kbd>Ctrl K</kbd></button><a id=lang href="../ro/pages/calibration.html" lang=ro hreflang=ro aria-label="Română">RO</a><button id=theme aria-label="Change between light and dark"><svg viewBox="0 0 24 24" aria-hidden=true><circle cx=12 cy=12 r=8 /><path d="M12 4a8 8 0 0 1 0 16z"/></svg></button></header><div class=frame><nav id=side aria-label="All pages"><div class=group><b>Start here</b><a href="../index.html">Overview</a><a href="../pages/setup.html">Set up your computer</a><a href="../pages/first-opmode.html">Your first OpMode</a><a href="../pages/ideas.html">How Kodi Pursuit works</a></div><div class=group><b>Lessons</b><a href="../pages/lesson-drive.html">1. Make the robot drive</a><a href="../pages/lesson-position.html">2. Know where the robot is</a><a href="../pages/lesson-path.html">3. Follow a path in Auto</a><a href="../pages/lesson-tune.html">4. Tune the path following</a><a href="../pages/lesson-test.html">5. Test without a robot</a></div><div class=group><b>Guides</b><a href="../pages/units.html">Units and directions</a><a href="../pages/commands.html">Commands</a><a href="../pages/buttons.html">Buttons</a><a href="../pages/paths.html">Build paths</a><a href="../pages/following.html">How path following works</a><a href="../pages/position.html">Robot position</a><a href="../pages/shooting.html">Shoot while moving</a><a href="../pages/hardware.html">Motors, servos and battery</a><a href="../pages/calibration.html" aria-current=page>Calibration</a><a href="../pages/maths.html">Maths tools</a></div><div class=group><b>Tools</b><a href="../pages/tools.html">Auto builder and Simulator</a></div><div class=group><b>Help</b><a href="../pages/problems.html">When something goes wrong</a><a href="../pages/words.html">Word list</a><a href="../pages/contribute.html">Change the library</a><a href="../pages/about.html">About and licence</a></div><div class=group><b>Reference</b><a href="../pages/classes.html">Every class</a></div></nav><main id=main><h1>Calibration</h1>
+<p class=lead>Measure the robot in this order. Every step needs the ones before it.</p>
+<p>The classes only calculate. Your OpMode collects the measurements and passes them in, which means you can test it on a PC too.</p>
+<div class="steps"><h3 id="the-gyro">The gyro<a class=anchor href="#the-gyro" aria-label="Link to this part">#</a></h3>
+<p><a class=cls data-c="calibration.ImuYawScalarCalibrator" href="../api/calibration.ImuYawScalarCalibrator.html"><code>ImuYawScalarCalibrator</code></a> checks drift and noise while the robot stands still. Then you turn it around several times in both directions, and it finds the scale.</p>
+<figure class=code><figcaption><span>Java</span><button class=copy>Copy</button></figcaption><pre><code data-example="gyro"><i class=t>ImuYawScalarCalibrator</i> gyro = <i class=k>new</i> <i class=t>ImuYawScalarCalibrator</i>();
+
+<i class=c>// 1. The robot stands still. Record time and heading in every loop, at least 10 s long.</i>
+<i class=k>for</i> (<i class=k>int</i> i = <i class=n>0</i>; i &lt;= <i class=n>600</i>; i++) {
+    <i class=k>double</i> seconds = i * <i class=n>0.02</i>;
+    gyro.<i class=f>recordStaticSample</i>(seconds, <i class=n>0.0001</i> * seconds);
+}
+<i class=k>double</i> drift = gyro.<i class=f>evaluateStaticAudit</i>().staticBiasRadPerSec;
+
+<i class=c>// 2. Turn exactly 5 times to the left, then exactly 5 times to the right.</i>
+<i class=k>double</i> leftTurn = <i class=t>Math</i>.<i class=f>toRadians</i>(<i class=n>5</i> * <i class=n>360</i> * <i class=n>0.99</i>);    <i class=c>// what the gyro counted</i>
+<i class=k>double</i> rightTurn = <i class=t>Math</i>.<i class=f>toRadians</i>(-<i class=n>5</i> * <i class=n>360</i> * <i class=n>0.99</i>);
+<i class=t>ImuYawScalarCalibrator</i>.<i class=t>YawScalarResult</i> result =
+        gyro.<i class=f>solveBidirectional</i>(<i class=n>1.0</i>, <i class=n>5</i>, leftTurn, <i class=n>20.0</i>, rightTurn, <i class=n>20.0</i>, drift);
+<i class=c>// This gyro counts 1 % too little, so result.combinedScalar is about 1.01</i></code></pre></figure>
+<h3 id="odometry-distance">Odometry distance<a class=anchor href="#odometry-distance" aria-label="Link to this part">#</a></h3>
+<p><a class=cls data-c="calibration.OdometryScaleAndSkewSolver" href="../api/calibration.OdometryScaleAndSkewSolver.html"><code>OdometryScaleAndSkewSolver</code></a> works with pushes along a wall. It finds the distance scale, a pod mounted at an angle and swapped cables.</p>
+<figure class=code><figcaption><span>Java</span><button class=copy>Copy</button></figcaption><pre><code data-example="scale"><i class=t>OdometryScaleAndSkewSolver</i> odometry = <i class=k>new</i> <i class=t>OdometryScaleAndSkewSolver</i>();
+
+<i class=c>// 1. Push the robot 200 mm forward, then 200 mm to the left. This finds the directions.</i>
+odometry.<i class=f>recordForwardAxisPush</i>(<i class=n>3980</i>, <i class=n>12</i>);
+odometry.<i class=f>recordStrafeAxisPush</i>(-<i class=n>9</i>, <i class=n>3975</i>);
+
+<i class=c>// 2. Slide it 2400 mm along a wall, there and back, in both directions.</i>
+<i class=k>double</i> turned = <i class=n>0.0</i>;       <i class=c>// how much the heading changed on the way, radians</i>
+<i class=k>double</i> largestTurn = <i class=n>0.001</i>;
+odometry.<i class=f>recordForwardWallRun</i>(<i class=n>2400</i>, <i class=n>47760</i>, <i class=n>0</i>, turned, largestTurn);
+odometry.<i class=f>recordForwardWallRun</i>(-<i class=n>2400</i>, -<i class=n>47760</i>, <i class=n>0</i>, turned, largestTurn);
+odometry.<i class=f>recordStrafeWallRun</i>(<i class=n>2400</i>, <i class=n>0</i>, <i class=n>47760</i>, turned, largestTurn);
+odometry.<i class=f>recordStrafeWallRun</i>(-<i class=n>2400</i>, <i class=n>0</i>, -<i class=n>47760</i>, turned, largestTurn);
+
+<i class=t>OdometryScaleAndSkewSolver</i>.<i class=t>ScaleAndSkewResult</i> result = odometry.<i class=f>solve</i>();
+<i class=c>// result.ticksPerMmMean is 19.9. If result.passed is false, result.faultCode says why.</i></code></pre></figure>
+<h3 id="pod-offsets">Pod offsets<a class=anchor href="#pod-offsets" aria-label="Link to this part">#</a></h3>
+<p>Turn the robot on the spot and compare how far each pod rolled.</p>
+<figure class=code><figcaption><span>Java</span><button class=copy>Copy</button></figcaption><pre><code data-example="spin"><i class=t>DeadWheelSpinCalibrator</i> calibrator = <i class=k>new</i> <i class=t>DeadWheelSpinCalibrator</i>();
+<i class=k>for</i> (<i class=k>int</i> i = <i class=n>1</i>; i &lt;= <i class=n>200</i>; i++) {
+    <i class=k>double</i> turned = i * <i class=n>0.10</i>;             <i class=c>// heading since the start, radians</i>
+    <i class=k>double</i> forwardPod = -<i class=n>0.060</i> * turned;  <i class=c>// what this pod measured, meters</i>
+    <i class=k>double</i> strafePod = -<i class=n>0.120</i> * turned;
+    calibrator.<i class=f>recordSpinSample</i>(turned, forwardPod, strafePod);
+}
+<i class=t>DeadWheelSpinCalibrator</i>.<i class=t>SpinCalibrationResult</i> result = calibrator.<i class=f>solveSpinRegression</i>();
+<i class=c>// result.yFwdOffset is 0.060 and result.xStrafeOffset is -0.120</i></code></pre></figure>
+<p>Use <a class=cls data-c="calibration.DriftCompensatedSpinSolver" href="../api/calibration.DriftCompensatedSpinSolver.html"><code>DriftCompensatedSpinSolver</code></a> if the robot creeps sideways while it turns.</p>
+<figure class=code><figcaption><span>Java</span><button class=copy>Copy</button></figcaption><pre><code data-example="bothspins"><i class=t>DriftCompensatedSpinSolver</i> spins = <i class=k>new</i> <i class=t>DriftCompensatedSpinSolver</i>();
+<i class=k>double</i> step = <i class=n>0.02</i>;              <i class=c>// radians per loop</i>
+
+<i class=k>for</i> (<i class=k>int</i> i = <i class=n>0</i>; i &lt;= <i class=n>900</i>; i++) { <i class=c>// about 3 turns to the left</i>
+    spins.<i class=f>recordTick</i>(i * <i class=n>0.02</i>, i * step, i == <i class=n>0</i> ? <i class=n>0</i> : -<i class=n>60</i> * step, i == <i class=n>0</i> ? <i class=n>0</i> : -<i class=n>120</i> * step);
+}
+spins.<i class=f>latchCurrentAsCcw</i>();       <i class=c>// keep this spin</i>
+
+spins.<i class=f>reset</i>();
+<i class=k>for</i> (<i class=k>int</i> i = <i class=n>0</i>; i &lt;= <i class=n>900</i>; i++) { <i class=c>// the same to the right</i>
+    spins.<i class=f>recordTick</i>(i * <i class=n>0.02</i>, -i * step, i == <i class=n>0</i> ? <i class=n>0</i> : <i class=n>60</i> * step, i == <i class=n>0</i> ? <i class=n>0</i> : <i class=n>120</i> * step);
+}
+spins.<i class=f>latchCurrentAsCw</i>();
+
+<i class=t>DriftCompensatedSpinSolver</i>.<i class=t>BidirectionalSpinResult</i> result = spins.<i class=f>solveBidirectional</i>();
+<i class=c>// result.yFwdRotMm is 60 and result.xStrafeRotMm is -120</i></code></pre></figure>
+<h3 id="the-middle-of-the-robot">The middle of the robot<a class=anchor href="#the-middle-of-the-robot" aria-label="Link to this part">#</a></h3>
+<p>A robot does not turn exactly around its middle. <a class=cls data-c="calibration.OriginReconciliationSolver" href="../api/calibration.OriginReconciliationSolver.html"><code>OriginReconciliationSolver</code></a> moves the offsets to the real middle.</p>
+<figure class=code><figcaption><span>Java</span><button class=copy>Copy</button></figcaption><pre><code data-example="middle"><i class=t>OriginReconciliationSolver</i> middle = <i class=k>new</i> <i class=t>OriginReconciliationSolver</i>();
+middle.<i class=f>reset</i>(<i class=n>0.0</i>);               <i class=c>// the robot starts in the corner, heading 0</i>
+
+<i class=c>// Turn the robot by 90 degrees each time and push it back into the same corner.</i>
+<i class=c>// Millimeters: what the odometry says, then where the middle of the robot really is.</i>
+middle.<i class=f>recordCornerStop</i>(<i class=t>Math</i>.<i class=f>toRadians</i>(<i class=n>90</i>), <i class=n>215</i>, <i class=n>235</i>, <i class=n>225</i>, <i class=n>225</i>, <i class=k>false</i>);
+middle.<i class=f>recordCornerStop</i>(<i class=t>Math</i>.<i class=f>toRadians</i>(<i class=n>180</i>), <i class=n>205</i>, <i class=n>225</i>, <i class=n>225</i>, <i class=n>225</i>, <i class=k>false</i>);
+middle.<i class=f>recordCornerStop</i>(<i class=t>Math</i>.<i class=f>toRadians</i>(<i class=n>270</i>), <i class=n>215</i>, <i class=n>215</i>, <i class=n>225</i>, <i class=n>225</i>, <i class=k>false</i>);
+middle.<i class=f>recordCornerStop</i>(<i class=n>0.0</i>, <i class=n>225</i>, <i class=n>225</i>, <i class=n>225</i>, <i class=n>225</i>, <i class=k>true</i>);  <i class=c>// back to the first heading</i>
+
+<i class=t>OriginReconciliationSolver</i>.<i class=t>Result</i> result = middle.<i class=f>solve</i>(<i class=n>60</i>, -<i class=n>120</i>);
+<i class=c>// The robot turns around a point result.dxCorMm = 10 mm in front of its middle.</i>
+<i class=c>// Use result.yFwdGeomMm and result.xStrGeomMm as the pod offsets.</i></code></pre></figure>
+<h3 id="the-camera">The camera<a class=anchor href="#the-camera" aria-label="Link to this part">#</a></h3>
+<div class=table><table><tr><th>Your camera</th><th>Use</th></tr><tr><td>does not move</td><td><a class=cls data-c="calibration.CameraMountSolver" href="../api/calibration.CameraMountSolver.html"><code>CameraMountSolver</code></a></td></tr><tr><td>tilts with a servo</td><td><a class=cls data-c="calibration.CameraExtrinsicSolver" href="../api/calibration.CameraExtrinsicSolver.html"><code>CameraExtrinsicSolver</code></a></td></tr><tr><td>swings around a hinge</td><td><a class=cls data-c="calibration.KinematicArcCameraSolver" href="../api/calibration.KinematicArcCameraSolver.html"><code>KinematicArcCameraSolver</code></a></td></tr></table></div>
+<figure class=code><figcaption><span>Java</span><button class=copy>Copy</button></figcaption><pre><code data-example="fixedcamera"><i class=t>CameraMountSolver</i> camera = <i class=k>new</i> <i class=t>CameraMountSolver</i>();
+
+<i class=c>// Look at the tags from both sides. Record every tag in every picture.</i>
+<i class=k>double</i>[][] robots = {{<i class=n>1.0</i>, <i class=n>0.3</i>, <i class=n>0.0</i>}, {<i class=n>1.0</i>, -<i class=n>0.3</i>, <i class=n>0.2</i>}, {<i class=n>4.0</i>, <i class=n>0.3</i>, <i class=t>Math</i>.PI}, {<i class=n>4.0</i>, -<i class=n>0.3</i>, <i class=n>2.9</i>}};
+<i class=k>double</i>[][] tags = {{<i class=n>2.5</i>, <i class=n>0.4</i>, <i class=n>1.2</i>}, {<i class=n>2.5</i>, -<i class=n>0.4</i>, <i class=n>1.2</i>}, {<i class=n>2.5</i>, <i class=n>0.0</i>, <i class=n>0.9</i>}};
+<i class=k>for</i> (<i class=k>double</i>[] robot : robots) {
+    <i class=k>for</i> (<i class=k>double</i>[] tag : tags) {
+        <i class=k>double</i>[] seen = <i class=f>picture</i>(robot, tag);   <i class=c>// right, down and forward from the camera</i>
+        camera.<i class=f>record</i>(robot[<i class=n>0</i>], robot[<i class=n>1</i>], robot[<i class=n>2</i>], tag[<i class=n>0</i>], tag[<i class=n>1</i>], tag[<i class=n>2</i>], seen[<i class=n>0</i>], seen[<i class=n>1</i>], seen[<i class=n>2</i>]);
+    }
+}
+
+<i class=c>// Start from what you measured with a ruler: forward, left, height, tilt, yaw.</i>
+<i class=t>CameraMountSolver</i>.<i class=t>Result</i> mount = camera.<i class=f>solve</i>(<i class=n>0.10</i>, <i class=n>0.0</i>, <i class=n>0.25</i>, <i class=t>Math</i>.<i class=f>toRadians</i>(<i class=n>15</i>), <i class=n>0.0</i>);
+<i class=c>// mount.forwardM is 0.12, mount.heightM is 0.30 and mount.pitchRad is 0.349, which is 20 degrees</i></code></pre></figure>
+<h3 id="the-turret">The turret<a class=anchor href="#the-turret" aria-label="Link to this part">#</a></h3>
+<p><a class=cls data-c="calibration.TurretAimCalibrator" href="../api/calibration.TurretAimCalibrator.html"><code>TurretAimCalibrator</code></a> finds its centre, its scale and the play in the gears. Aim at the same mark from both sides.</p>
+<figure class=code><figcaption><span>Java</span><button class=copy>Copy</button></figcaption><pre><code data-example="turret"><i class=t>TurretAimCalibrator</i> turret = <i class=k>new</i> <i class=t>TurretAimCalibrator</i>();
+turret.<i class=f>setNominalHardwareSpecs</i>(<i class=n>350.0</i>, <i class=n>2.75</i>);     <i class=c>// servo travel in degrees, gear ratio</i>
+turret.<i class=f>setSolvePivotOffsetX</i>(<i class=k>false</i>);              <i class=c>// you measured where the turret turns:</i>
+turret.<i class=f>setFixedTurretOffsetXMeters</i>(<i class=n>0.0</i>);         <i class=c>// in the middle of the robot</i>
+turret.<i class=f>setFixedTurretOffsetYMeters</i>(<i class=n>0.0</i>);
+
+<i class=c>// The mark is 2 m away. Turn the robot, then aim the turret at the mark by hand:</i>
+<i class=c>// once from the right side (1) and once from the left side (-1).</i>
+<i class=k>double</i> range = <i class=t>Math</i>.<i class=f>toRadians</i>(<i class=n>350.0</i> / <i class=n>2.75</i>);     <i class=c>// turret angle for the whole servo range</i>
+<i class=k>for</i> (<i class=k>double</i> degrees = -<i class=n>30</i>; degrees &lt;= <i class=n>30</i>; degrees += <i class=n>15</i>) {
+    <i class=k>double</i> heading = <i class=t>Math</i>.<i class=f>toRadians</i>(degrees);
+    <i class=k>for</i> (<i class=k>int</i> side = -<i class=n>1</i>; side &lt;= <i class=n>1</i>; side += <i class=n>2</i>) {
+        <i class=k>double</i> servo = <i class=n>0.51</i> + (-heading + side * <i class=n>0.004</i>) / range;   <i class=c>// where you stopped</i>
+        turret.<i class=f>recordObservation</i>(heading, servo, <i class=n>2.0</i>, side);
+    }
+}
+
+<i class=t>TurretAimCalibrator</i>.<i class=t>TurretCalibrationResult</i> result = turret.<i class=f>solve</i>();
+<i class=c>// result.centerPwm is 0.51: this servo position points straight ahead.</i>
+<i class=c>// result.backlashHalfAngleRad is 0.004: half of the play in the gears.</i></code></pre></figure>
+<h3 id="shots">Shots<a class=anchor href="#shots" aria-label="Link to this part">#</a></h3>
+<p>First the <a href="../pages/shooting.html#make-your-table">table</a> with the robot standing still, then <a class=cls data-c="calibration.DynamicSotmCalibrator" href="../api/calibration.DynamicSotmCalibrator.html"><code>DynamicSotmCalibrator</code></a> for shots while driving.</p>
+<figure class=code><figcaption><span>Java</span><button class=copy>Copy</button></figcaption><pre><code data-example="movingshots"><i class=t>DynamicSotmCalibrator</i> shots = <i class=k>new</i> <i class=t>DynamicSotmCalibrator</i>();
+
+<i class=c>// Drive sideways at a steady speed and shoot. Measure where each shot lands.</i>
+<i class=c>// Speed to the left in m/s, turning speed, and the miss in meters: plus is left.</i>
+shots.<i class=f>recordStrafeShot</i>(<i class=n>0.8</i>, <i class=n>0.0</i>, <i class=n>0.07</i>);
+shots.<i class=f>recordStrafeShot</i>(<i class=n>1.0</i>, <i class=n>0.0</i>, <i class=n>0.09</i>);
+shots.<i class=f>recordStrafeShot</i>(-<i class=n>0.8</i>, <i class=n>0.0</i>, -<i class=n>0.09</i>);
+shots.<i class=f>recordStrafeShot</i>(-<i class=n>1.0</i>, <i class=n>0.0</i>, -<i class=n>0.11</i>);
+
+<i class=k>double</i> timeInTable = <i class=n>0.45</i>;                       <i class=c>// seconds, for this distance</i>
+<i class=t>DynamicSotmCalibrator</i>.<i class=t>StrafeTofResult</i> result = shots.<i class=f>solveStrafeTeff</i>(timeInTable);
+<i class=c>// The shots fly 0.10 s longer than the table says: result.solvedTeffSec is 0.55.</i>
+<i class=c>// They also land 1 cm to the right when the robot stands still: result.staticBiasMeters.</i></code></pre></figure>
+</div>
+<h2 id="is-the-result-good">Is the result good?<a class=anchor href="#is-the-result-good" aria-label="Link to this part">#</a></h2>
+<p>Every solver says whether its result passed, for example <code>regressionPassed</code>. Do not use a result that failed, even when the numbers look right. Measure again.</p>
+<div class="box note"><p>Repeat a measurement three times. If the three results differ more than you can accept on the field, the way you measure is the problem.</p>
+</div>
+<div class=next><a href="../pages/hardware.html"><small>Back</small>Motors, servos and battery</a><a class=fwd href="../pages/maths.html"><small>Next</small>Maths tools</a></div><p class=made>Kodi Pursuit, <a href="https://kodikas.site/">Kodikas Robotics #24032</a>. <a href="../pages/about.html">MIT licence</a> · <a href="https://github.com/UrsacheMihai/kodikas-kodipursuit">GitHub</a></p></main><aside aria-label="On this page"><b>On this page</b><a class=l3 href="#the-gyro">The gyro</a><a class=l3 href="#odometry-distance">Odometry distance</a><a class=l3 href="#pod-offsets">Pod offsets</a><a class=l3 href="#the-middle-of-the-robot">The middle of the robot</a><a class=l3 href="#the-camera">The camera</a><a class=l3 href="#the-turret">The turret</a><a class=l3 href="#shots">Shots</a><a class=l2 href="#is-the-result-good">Is the result good?</a></aside></div><script src="../pages/data.js"></script><script src="../pages/site.js"></script></body></html>

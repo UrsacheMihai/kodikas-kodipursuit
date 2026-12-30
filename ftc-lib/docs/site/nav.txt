@@ -1,0 +1,31 @@
+Start here
+  index | Overview
+  setup | Set up your computer
+  first-opmode | Your first OpMode
+  ideas | How Kodi Pursuit works
+Lessons
+  lesson-drive | 1. Make the robot drive
+  lesson-position | 2. Know where the robot is
+  lesson-path | 3. Follow a path in Auto
+  lesson-tune | 4. Tune the path following
+  lesson-test | 5. Test without a robot
+Guides
+  units | Units and directions
+  commands | Commands
+  buttons | Buttons
+  paths | Build paths
+  following | How path following works
+  position | Robot position
+  shooting | Shoot while moving
+  hardware | Motors, servos and battery
+  calibration | Calibration
+  maths | Maths tools
+Tools
+  tools | Auto builder and Simulator
+Help
+  problems | When something goes wrong
+  words | Word list
+  contribute | Change the library
+  about | About and licence
+Reference
+  classes | Every class

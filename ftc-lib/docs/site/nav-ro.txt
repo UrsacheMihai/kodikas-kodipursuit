@@ -1,0 +1,31 @@
+Primii pași
+  index | Prezentare
+  setup | Pregătește calculatorul
+  first-opmode | Primul tău OpMode
+  ideas | Cum funcționează Kodi Pursuit
+Lecții
+  lesson-drive | 1. Fă robotul să meargă
+  lesson-position | 2. Află unde este robotul
+  lesson-path | 3. Urmează un traseu în Auto
+  lesson-tune | 4. Reglează urmărirea traseului
+  lesson-test | 5. Testează fără robot
+Ghiduri
+  units | Unități și direcții
+  commands | Comenzi
+  buttons | Butoane
+  paths | Construiește trasee
+  following | Cum este urmat un traseu
+  position | Poziția robotului
+  shooting | Trage din mers
+  hardware | Motoare, servouri și baterie
+  calibration | Calibrare
+  maths | Unelte matematice
+Unelte
+  tools | Auto builder și Simulator
+Ajutor
+  problems | Când ceva nu merge
+  words | Dicționar
+  contribute | Modifică biblioteca
+  about | Despre proiect și licență
+Referință
+  classes | Toate clasele

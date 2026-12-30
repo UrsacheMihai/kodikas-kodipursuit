@@ -1,0 +1,27 @@
+# About Kodi Pursuit
+> Written by Mihai Ursache for Kodikas Robotics, FTC team #24032. Free for every team.
+
+## What you may do
+
+Kodi Pursuit has the MIT licence. You may use it in your robot, change it and pass it on, also in competitions. There is one condition: when you share the code, keep the copyright notice in the file `LICENSE`.
+
+There is no warranty. Test everything on your own robot, with enough space around it.
+
+## Which version
+
+This documentation belongs to version 1.0.0.
+
+## Follow the team
+
+- [kodikas.site](https://kodikas.site/), the team's website
+- [Instagram](https://www.instagram.com/team_kodikas)
+- [YouTube](https://www.youtube.com/@kodikasrobotics)
+- [Facebook](https://www.facebook.com/kodikas.robotics/)
+
+## Report a mistake
+
+Did you find a mistake in the library or on a page? [Report it on GitHub](https://github.com/UrsacheMihai/kodikas-kodipursuit/issues). Write what you did, what you expected and what happened. For a build error, add the complete message.
+
+## Not an official FIRST project
+
+FIRST and FIRST Tech Challenge are trademarks of FIRST. Kodi Pursuit is made by students. FIRST did not make it, check it or approve it.
