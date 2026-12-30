@@ -29,6 +29,7 @@ jobs:
           cp -r ftc-lib/docs/index.html ftc-lib/docs/pages ftc-lib/docs/api ftc-lib/docs/ro site/
           cp -r maven site/maven
           cp -r auto-builder site/auto-builder
+          cp -r simulator site/simulator
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
