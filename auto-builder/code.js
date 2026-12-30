@@ -24,7 +24,7 @@ function imports(list) {
 function names(auto) { var all = []; auto.steps.forEach(function (q) { (q.type === 'action' ? [q] : q.events || []).forEach(function (e) { var n = methodName(e.name); if (all.indexOf(n) < 0) all.push(n); }); }); return all; }
 function methods(auto) { return names(auto).map(function (n) { return '\n    private void ' + n + '() {\n        // Your code goes here. It must return at once and never wait.\n    }\n'; }).join(''); }
 
-/* ---------- Kodi Pursuit 1.0.0: meters from the field corner ---------- */
+/* ---------- Pursuit 2.0.0: meters from the field corner ---------- */
 function kodi(auto) {
   var at = A.walk(auto), name = className(auto.name), body = '', order = [], n = 0, drives = false, waits = false, r = auto.robot;
   function v(x, y) { return 'Vec2d.of(' + fix(x, 3) + ', ' + fix(y, 3) + ')'; }
@@ -52,8 +52,8 @@ function kodi(auto) {
     order.push('follow(' + id + ')');
   });
   var list = ['com.qualcomm.robotcore.eventloop.opmode.Autonomous', 'org.kodikas.ftclib.command.Command', 'org.kodikas.ftclib.command.Commands', 'org.kodikas.ftclib.hardware.KodiOpMode', 'org.kodikas.ftclib.math.Pose2d'];
-  if (drives) list.push('org.kodikas.ftclib.kodipursuit.KodiPathChain', 'org.kodikas.ftclib.kodipursuit.PathConstraints', 'org.kodikas.ftclib.math.Vec2d');
-  return 'package org.firstinspires.ftc.teamcode;\n\n' + imports(list) + '\n// Made with the Kodi Pursuit Auto builder for Kodi Pursuit 1.0.0.\n// Meters from the bottom left field corner, seen from the audience. 0 degrees points right.\n' +
+  if (drives) list.push('org.kodikas.ftclib.pursuit.KodiPathChain', 'org.kodikas.ftclib.pursuit.PathConstraints', 'org.kodikas.ftclib.math.Vec2d');
+  return 'package org.firstinspires.ftc.teamcode;\n\n' + imports(list) + '\n// Made with the Kodikas Pursuit Reimagined Auto builder for Pursuit 2.0.0.\n// Meters from the bottom left field corner, seen from the audience. 0 degrees points right.\n' +
     '@Autonomous(name = ' + text(auto.name) + ')\npublic class ' + name + ' extends KodiOpMode {\n    private final Pose2d start = ' + pose(auto.start) + ';\n    private Robot robot;\n    private Command routine;\n\n' +
     '    @Override\n    protected void onInit() {\n        robot = new Robot(hardwareMap, getScheduler());\n' + body + '\n        routine = Commands.sequence(\n                ' + ['Commands.waitUntil(robot.odometry::isReady)'].concat(order).join(',\n                ') + ');\n    }\n' +
     '\n    @Override\n    protected void onStart() {\n        robot.odometry.startAt(start);\n        getScheduler().schedule(routine);\n    }\n\n    @Override\n    protected void onStop() {\n        if (robot != null) {\n            robot.drive.stop();\n        }\n    }\n' + methods(auto) +
@@ -92,7 +92,7 @@ function pedro(auto) {
   if (use.run) help += '\n    /** Starts an action, but never after STOP. */\n    private void run(Runnable action) {\n        if (opModeIsActive()) {\n            action.run();\n        }\n    }\n';
   if (use.pause) help += '\n    /** Waits, while the robot keeps its place. */\n    private void pause(double seconds) {\n        ElapsedTime time = new ElapsedTime();\n        while (opModeIsActive() && time.seconds() < seconds) {\n            follower.update();\n        }\n    }\n';
   if (use.events) help += '\n    /** Starts something once, a distance before the end of one part of a path. */\n    private final class OnTheWay {\n        private final int part;\n        private final double inchesBefore;\n        private final Runnable action;\n        private boolean done;\n\n        OnTheWay(int part, double inchesBefore, Runnable action) {\n            this.part = part;\n            this.inchesBefore = inchesBefore;\n            this.action = action;\n        }\n\n        void check() {\n            int now = follower.pathIndex();\n            boolean passed = !follower.following() || now > part;\n            if (!done && (passed || (now == part && follower.remainingDistance() <= inchesBefore))) {\n                done = true;\n                action.run();\n            }\n        }\n    }\n';
-  return 'package org.firstinspires.ftc.teamcode;\n\n' + imports(list) + (statics ? '\n' + statics : '') + '\n// Made with the Kodi Pursuit Auto builder for Pedro Pathing 3.0.2.\n// Inches from the bottom left field corner, seen from the audience. 0 degrees points right.\n' +
+  return 'package org.firstinspires.ftc.teamcode;\n\n' + imports(list) + (statics ? '\n' + statics : '') + '\n// Made with the Kodikas Pursuit Reimagined Auto builder for Pedro Pathing 3.0.2.\n// Inches from the bottom left field corner, seen from the audience. 0 degrees points right.\n' +
     '@Autonomous(name = ' + text(auto.name) + ')\npublic class ' + name + ' extends LinearOpMode {\n' + (use.drive || use.turn ? '    private static final double LIMIT_SECONDS = ' + fix(auto.robot.limit, 1) + ';\n' : '') + '    private Follower follower;\n\n    @Override\n    public void runOpMode() {\n        follower = Constants.create(hardwareMap);\n        Pose start = ' + pose(auto.start.x, auto.start.y, auto.start.h) + ';\n' + body +
     '\n        waitForStart();\n        if (isStopRequested()) {\n            return;\n        }\n        follower.setPose(start);\n        follower.hold(start);\n' + order + '        follower.stop();\n        follower.update();\n    }\n' + methods(auto) + help + '}\n';
 }
@@ -129,7 +129,7 @@ function road(auto) {
     turned = false;
   });
   if (drives) list.push('com.acmerobotics.roadrunner.AccelConstraint', 'com.acmerobotics.roadrunner.AngularVelConstraint', 'com.acmerobotics.roadrunner.MinVelConstraint', 'com.acmerobotics.roadrunner.ProfileAccelConstraint', 'com.acmerobotics.roadrunner.TranslationalVelConstraint', 'com.acmerobotics.roadrunner.Vector2d', 'com.acmerobotics.roadrunner.VelConstraint', 'java.util.Arrays');
-  return 'package org.firstinspires.ftc.teamcode;\n\n' + imports(list) + '\n// Made with the Kodi Pursuit Auto builder for Road Runner 1.0 (ftc 0.1.25, core and actions 1.0.1).\n// Inches from the field center. The audience is at the bottom and 0 degrees points right.\n' +
+  return 'package org.firstinspires.ftc.teamcode;\n\n' + imports(list) + '\n// Made with the Kodikas Pursuit Reimagined Auto builder for Road Runner 1.0 (ftc 0.1.25, core and actions 1.0.1).\n// Inches from the field center. The audience is at the bottom and 0 degrees points right.\n' +
     '@Autonomous(name = ' + text(auto.name) + ')\npublic class ' + name + ' extends LinearOpMode {\n    @Override\n    public void runOpMode() {\n        Pose2d start = ' + pose(auto.start.x, auto.start.y, auto.start.h) + ';\n        MecanumDrive drive = new MecanumDrive(hardwareMap, start);\n' + (drives ? '        AccelConstraint accel = new ProfileAccelConstraint(-' + i2(r.brake) + ', ' + i2(r.accel) + ');\n' : '') +
     '\n        Action auto = drive.actionBuilder(start)\n' + body + '                .build();\n\n        waitForStart();\n        if (isStopRequested()) {\n            return;\n        }\n        Actions.runBlocking(auto);\n    }\n' + methods(auto) +
     (drives ? '\n    private static VelConstraint speed(MecanumDrive drive, double inchesPerSecond) {\n        return new MinVelConstraint(Arrays.asList(\n                drive.kinematics.new WheelVelConstraint(MecanumDrive.PARAMS.maxWheelVel),\n                new TranslationalVelConstraint(inchesPerSecond),\n                new AngularVelConstraint(' + rad2(r.turn) + ')));\n    }\n' : '') + '}\n';

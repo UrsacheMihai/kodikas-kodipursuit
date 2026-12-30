@@ -1,7 +1,7 @@
 # Simulator
 > Condu un robot pe terenul acestui sezon, trage, marchează și revezi meciul. Merge în browser, pentru orice robot FTC cu roți mecanum.
 
-[Deschide simulatorul](https://ursachemihai.github.io/kodikas-kodipursuit/simulator/)
+[Deschide simulatorul](https://kodikas-pursuit-reimagined.kodikas.site/simulator/)
 
 Folosește un PC cu tastatură sau gamepad. Pe telefon poți juca cu două manete pe ecran. Nu se instalează și nu se trimite nimic.
 
@@ -56,7 +56,7 @@ După meci, apasă **Redă** și trage bara la orice moment. Semnele de pe ea ar
 
 ## Ce este real și ce este presupus
 
-Terenul, cronometrul și punctele vin din manualul BIOBUZZ, versiunea TU09. Restul este un model scris pentru browser. Este aproape de matematica din Kodi Pursuit, dar nu rulează codul robotului tău.
+Terenul, cronometrul și punctele vin din manualul BIOBUZZ, versiunea TU09. Restul este un model scris pentru browser. Este aproape de matematica din Pursuit, dar nu rulează codul robotului tău.
 
 - Manualul nu spune câte mingi înclină stupul. Încearcă pe un stup real și schimbă cele două numere din **Meci**.
 - Greutatea mingilor, aerul, săriturile și rostogolirea sunt presupuse.

@@ -59,9 +59,9 @@ Show these on the Driver Station while you tune:
 
 | Method | Tells you |
 |---|---|
-| `KodiPursuitFollower.getLastSignedCrossTrackError` | meters beside the path, positive when the robot is left of it |
-| `KodiPursuitFollower.getLastHeadingErrorRad` | how far the heading is off, in radians |
-| `KodiPursuitFollower.getCommandedSpeedMPerS` | the speed it wants |
-| `KodiPursuitFollower.getCurrentT` | where on the current segment it is, 0 to 1 |
+| `PursuitFollower.getLastSignedCrossTrackError` | meters beside the path, positive when the robot is left of it |
+| `PursuitFollower.getLastHeadingErrorRad` | how far the heading is off, in radians |
+| `PursuitFollower.getCommandedSpeedMPerS` | the speed it wants |
+| `PursuitFollower.getCurrentT` | where on the current segment it is, 0 to 1 |
 
 To understand why these values matter, read [how path following works](following).

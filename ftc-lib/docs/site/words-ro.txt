@@ -13,7 +13,7 @@ Pick a class to see all its methods. The hover card on any class name in this do
 A free robot library for FTC teams, by Kodikas Robotics #24032 = O bibliotecă gratuită pentru roboții echipelor FTC, de la Kodikas Robotics #24032
 Skip to the text = Sari la text
 Open the list of pages = Deschide lista de pagini
-Kodi Pursuit, first page = Kodi Pursuit, prima pagină
+Pursuit, first page = Pursuit, prima pagină
 Search = Caută
 Change between light and dark = Schimbă între luminos și întunecat
 All pages = Toate paginile

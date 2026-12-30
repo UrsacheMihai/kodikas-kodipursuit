@@ -4,8 +4,8 @@
 var A = window.KodiAuto, P = window.KodiPath, C = window.KodiCode, W = window.KodiWords, F = A.FIELD, D = window.KodiField, RAD = A.RAD, INCH = .0254;
 var auto, sim, notes, sel = null, tab = 'steps', library = 'kodi', unit = 'cm', time = 0, playing = false, undo = [], redo = [], lastKey = '', px = .004;
 function $(id) { return document.getElementById(id); }
-function read(key) { try { return localStorage.getItem('kodi-pursuit-' + key); } catch (e) { return null; } }
-function write(key, value) { try { localStorage.setItem('kodi-pursuit-' + key, value); } catch (e) { /* private window: nothing is remembered */ } }
+function read(key) { try { return localStorage.getItem('pursuit-' + key); } catch (e) { return null; } }
+function write(key, value) { try { localStorage.setItem('pursuit-' + key, value); } catch (e) { /* private window: nothing is remembered */ } }
 /* Text always goes in as text, never as HTML, because names come from files. */
 function put(node, props, kids) {
   Object.keys(props || {}).forEach(function (k) { var v = props[k]; if (v === null || v === undefined || v === false) return; if (k === 'text') node.textContent = v; else if (k.slice(0, 2) === 'on') node.addEventListener(k.slice(2), v); else node.setAttribute(k, v === true ? '' : v); });
@@ -177,7 +177,7 @@ function download(name, content, type) { var u = URL.createObjectURL(new Blob([c
 function drawCode() {
   var code = C[library](auto), name = C.className(auto.name) + '.java', tips = [], drives = auto.steps.filter(function (q) { return q.type === 'drive'; }), box = clear($('p-code'));
   function tip(s, more) { tips.push(el('p', {text: s})); if (more) tips.push(more); }
-  if (library === 'kodi') tip(T('Needs Kodi Pursuit 1.0.0 and the classes Robot, FollowPath and WaitSeconds from the lessons.'), el('p', {}, [el('a', {href: docs('pages/lesson-path.html'), text: T('Open the lesson')})]));
+  if (library === 'kodi') tip(T('Needs Pursuit 2.0.0 and the classes Robot, FollowPath and WaitSeconds from the lessons.'), el('p', {}, [el('a', {href: docs('pages/lesson-path.html'), text: T('Open the lesson')})]));
   if (library === 'pedro') { tip(T('Needs Pedro Pathing 3.0.2 and your own tuned Constants class from its Quickstart. Pedro Pathing takes its speeds from there, not from this page.')); if (drives.some(function (q) { return q.speed !== null; })) tip(T('This code leaves out your slower speeds. Set speeds in your Constants class.')); }
   if (library === 'road') {
     tip(T('Needs Road Runner 1.0 and the tuned MecanumDrive class from its Quickstart.'));
@@ -190,7 +190,7 @@ function drawCode() {
   var same = Object.create(null); auto.steps.forEach(function (q) { (q.type === 'action' ? [q] : q.events || []).forEach(function (e) { var m = C.methodName(e.name); same[m] = same[m] || []; if (same[m].indexOf(e.name) < 0) same[m].push(e.name); }); });
   Object.keys(same).forEach(function (m) { if (same[m].length > 1) tip(T('Two actions become the same method {0}(): {1}', [m, same[m].join(', ')])); });
   var pre = paint(code);
-  put(box, {}, [seg(T('Library'), [['kodi', 'Kodi Pursuit'], ['pedro', 'Pedro Pathing'], ['road', 'Road Runner']], library, function (v) { library = v; write('library', v); later(); }, 'library'), el('div', {class: 'box'}, tips),
+  put(box, {}, [seg(T('Library'), [['kodi', 'Pursuit'], ['pedro', 'Pedro Pathing'], ['road', 'Road Runner']], library, function (v) { library = v; write('library', v); later(); }, 'library'), el('div', {class: 'box'}, tips),
     el('figure', {class: 'code'}, [el('figcaption', {}, [el('span', {text: 'TeamCode / ' + name}), plain(T('Copy'), function () { copy(code, pre); }, 'copy'), plain(T('Download'), function () { download(name, code, 'text/x-java-source'); }, 'download')]), pre]),
     hint(T('Try it slowly first, with free space around the robot and a finger on STOP. The screen shows a simulation, not your robot.'))]);
 }
@@ -347,10 +347,10 @@ var local = location.protocol === 'file:';
 function findDocs() { if (!local && !/\.github\.io$/.test(location.hostname) && window.fetch) fetch('../pages/auto-builder.html', {method: 'HEAD'}).then(function (r) { if (!r.ok) { local = true; speak(); later(); } }, function () { /* offline: the links stay as they are */ }); }
 function docs(path) { var home = local ? '../ftc-lib/docs/' : '../'; return home + (W.lang === 'ro' ? 'ro/' : '') + path; }
 function speak() {
-  document.documentElement.lang = W.lang; document.title = T('Auto builder') + ' | Kodi Pursuit';
+  document.documentElement.lang = W.lang; document.title = T('Auto builder') + ' | Pursuit';
   Array.prototype.forEach.call(document.querySelectorAll('[data-t]'), function (n) { n.textContent = T(n.getAttribute('data-t')); });
   function name(id, s) { $(id).setAttribute('aria-label', T(s)); $(id).title = T(s); }
-  name('undo', 'Undo'); name('redo', 'Redo'); name('theme', 'Change between light and dark'); $('home').setAttribute('aria-label', T('Kodi Pursuit, first page')); $('name').setAttribute('aria-label', T('Name of the Auto')); $('scrub').setAttribute('aria-label', T('Time in the Auto'));
+  name('undo', 'Undo'); name('redo', 'Redo'); name('theme', 'Change between light and dark'); $('home').setAttribute('aria-label', T('Pursuit, first page')); $('name').setAttribute('aria-label', T('Name of the Auto')); $('scrub').setAttribute('aria-label', T('Time in the Auto'));
   svg.setAttribute('aria-label', T('Field from above. The points can be dragged or moved with the arrow keys.'));
   $('lang').textContent = W.lang === 'ro' ? 'EN' : 'RO'; $('lang').setAttribute('aria-label', W.lang === 'ro' ? 'English' : 'Română'); $('home').href = docs('index.html'); $('docs2').href = $('docs').href = docs('pages/auto-builder.html'); $('play').textContent = T(playing ? 'Pause' : 'Play');
 }

@@ -3,7 +3,7 @@
 
 ## A command that follows a path
 
-`KodiPursuitFollower` compares the position with the path and says how fast the robot should move. This command passes that on to the drive in every loop.
+`PursuitFollower` compares the position with the path and says how fast the robot should move. This command passes that on to the drive in every loop.
 
 @code followpath
 

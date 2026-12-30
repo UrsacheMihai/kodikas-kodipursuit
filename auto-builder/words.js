@@ -3,7 +3,7 @@
 'use strict';
 var ro = {
 'Auto builder': 'Constructor de Auto', 'POLLEN first for now. More NECTAR support is coming soon.': 'Deocamdată totul este gândit întâi pentru POLLEN. Mai mult suport pentru NECTAR vine în curând.', 'Guide': 'Ghid', 'UP': 'SUS', 'Robot opened': 'Am deschis robotul', 'Red alliance': 'Alianța roșie', 'Blue alliance': 'Alianța albastră', 'Save': 'Salvează', 'Open': 'Deschide', 'New': 'Nou', 'Steps': 'Pași', 'Robot and field': 'Robot și teren', 'Code': 'Cod', 'Undo': 'Anulează', 'Redo': 'Refă',
-'Change between light and dark': 'Schimbă între luminos și întunecat', 'Kodi Pursuit, first page': 'Kodi Pursuit, prima pagină', 'Name of the Auto': 'Numele Auto-ului',
+'Change between light and dark': 'Schimbă între luminos și întunecat', 'Pursuit, first page': 'Pursuit, prima pagină', 'Name of the Auto': 'Numele Auto-ului',
 'Show the example': 'Arată exemplul', 'Play': 'Pornește', 'Pause': 'Pauză', 'Time in the Auto': 'Momentul din Auto', '{0} of {1} s': '{0} din {1} s',
 'Drive': 'Condu', 'Turn': 'Rotește', 'Wait': 'Așteaptă', 'Action': 'Acțiune', 'Start': 'Start', 'to': 'până la', 'curve': 'curbă', 'straight': 'drept', 'without a stop': 'fără oprire', 'to {0}°': 'la {0}°', 'looks to {0}°': 'privește la {0}°', 'no name yet': 'încă fără nume',
 'Add after step {0}:': 'Adaugă după pasul {0}:', 'Add:': 'Adaugă:', 'Double-click the field to drive there. Drag the round points to move them.': 'Fă dublu clic pe teren ca robotul să conducă acolo. Trage de punctele rotunde ca să le muți.',
@@ -22,7 +22,7 @@ var ro = {
 'Changes the whole Auto to the other side of the field.': 'Mută tot Auto-ul pe cealaltă parte a terenului.', 'Turn by 180° (this season)': 'Rotește cu 180° (sezonul acesta)', 'Mirror left and right': 'Oglindește stânga-dreapta',
 '(0, 0) is the bottom left corner of the field, seen from the audience. 0° points right and 90° points up.': '(0, 0) este colțul din stânga jos al terenului, văzut dinspre public. 0° este spre dreapta, iar 90° în sus.',
 'Copy': 'Copiază', 'Copied': 'Copiat', 'Select it by hand': 'Selectează manual', 'Download': 'Descarcă', 'Library': 'Bibliotecă',
-'Needs Kodi Pursuit 1.0.0 and the classes Robot, FollowPath and WaitSeconds from the lessons.': 'Are nevoie de Kodi Pursuit 1.0.0 și de clasele Robot, FollowPath și WaitSeconds din lecții.', 'Open the lesson': 'Deschide lecția',
+'Needs Pursuit 2.0.0 and the classes Robot, FollowPath and WaitSeconds from the lessons.': 'Are nevoie de Pursuit 2.0.0 și de clasele Robot, FollowPath și WaitSeconds din lecții.', 'Open the lesson': 'Deschide lecția',
 'Needs Pedro Pathing 3.0.2 and your own tuned Constants class from its Quickstart. Pedro Pathing takes its speeds from there, not from this page.': 'Are nevoie de Pedro Pathing 3.0.2 și de clasa ta Constants, deja reglată, din Quickstart. Pedro Pathing ia vitezele de acolo, nu de pe această pagină.',
 'Needs Road Runner 1.0 and the tuned MecanumDrive class from its Quickstart.': 'Are nevoie de Road Runner 1.0 și de clasa MecanumDrive, deja reglată, din Quickstart.',
 'Try it slowly first, with free space around the robot and a finger on STOP. The screen shows a simulation, not your robot.': 'Încearcă întâi încet, cu spațiu liber în jurul robotului și cu degetul pe STOP. Ecranul arată o simulare, nu robotul tău.',

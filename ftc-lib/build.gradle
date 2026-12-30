@@ -2,7 +2,7 @@ apply plugin: 'com.android.library'
 apply plugin: 'maven-publish'
 
 group = 'org.kodikas'
-version = '1.0.0'
+version = '2.0.0'
 
 android {
     namespace = 'org.kodikas.ftclib'
@@ -48,12 +48,12 @@ dependencies {
 publishing {
     publications {
         release(MavenPublication) {
-            artifactId = 'kodi-pursuit'
+            artifactId = 'kodikas-pursuit-reimagined'
             afterEvaluate { from components.release }
             pom {
-                name = 'Kodi Pursuit'
+                name = 'Kodikas Pursuit Reimagined'
                 description = 'Path following, commands and calibration for FTC robots'
-                url = 'https://ursachemihai.github.io/kodikas-kodipursuit/'
+                url = 'https://kodikas-pursuit-reimagined.kodikas.site/'
                 licenses {
                     license {
                         name = 'MIT'

@@ -2,7 +2,7 @@ Primii pași
   index | Prezentare
   setup | Pregătește calculatorul
   first-opmode | Primul tău OpMode
-  ideas | Cum funcționează Kodi Pursuit
+  ideas | Cum funcționează Pursuit
 Lecții
   lesson-drive | 1. Fă robotul să meargă
   lesson-position | 2. Află unde este robotul

@@ -1,4 +1,4 @@
-<section class=hero><div class=herotext><h1 aria-label="Kodi Pursuit">@wordmark</h1><p>The robot library of Kodikas Robotics, team #24032. It drives smooth paths, runs your commands, knows where the robot is and protects the battery, in every FTC season. It is free for every team.</p><p class=go><a class=main href="pages/setup.html">Set up your computer</a><a href="pages/first-opmode.html">Write your first OpMode</a></p></div><div class=demo data-demo=hero></div></section>
+<section class=hero><div class=herotext><h1 aria-label="Kodikas Pursuit Reimagined">@wordmark</h1><p>The robot library of Kodikas Robotics, team #24032. It drives smooth paths, runs your commands, knows where the robot is and protects the battery, in every FTC season. It is free for every team.</p><p class=go><a class=main href="pages/setup.html">Set up your computer</a><a href="pages/first-opmode.html">Write your first OpMode</a></p></div><div class=demo data-demo=hero></div></section>
 
 ## Start with what you need
 

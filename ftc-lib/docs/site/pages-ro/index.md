@@ -1,4 +1,4 @@
-<section class=hero><div class=herotext><h1 aria-label="Kodi Pursuit">@wordmark</h1><p>Biblioteca de robotică a echipei Kodikas Robotics #24032. Urmează trasee line, îți rulează comenzile, știe unde este robotul și protejează bateria, în orice sezon FTC. Este gratuită pentru orice echipă.</p><p class=go><a class=main href="pages/setup.html">Pregătește calculatorul</a><a href="pages/first-opmode.html">Scrie primul tău OpMode</a></p></div><div class=demo data-demo=hero></div></section>
+<section class=hero><div class=herotext><h1 aria-label="Kodikas Pursuit Reimagined">@wordmark</h1><p>Biblioteca de robotică a echipei Kodikas Robotics #24032. Urmează trasee line, îți rulează comenzile, știe unde este robotul și protejează bateria, în orice sezon FTC. Este gratuită pentru orice echipă.</p><p class=go><a class=main href="pages/setup.html">Pregătește calculatorul</a><a href="pages/first-opmode.html">Scrie primul tău OpMode</a></p></div><div class=demo data-demo=hero></div></section>
 
 ## Începe cu ce ai nevoie
 

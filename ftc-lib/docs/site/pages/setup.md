@@ -22,18 +22,18 @@ Pick a folder with a short path and no spaces or accents, such as `C:\ftc\robot`
 
 Android Studio then downloads the FTC SDK. The first time takes several minutes. It is ready when the bar at the bottom is empty. If it asks to update the Android Gradle plugin, say no. The FTC project chooses that version.
 
-### Add Kodi Pursuit
+### Add Pursuit
 
 Open `TeamCode/build.gradle`. It already has a `dependencies` block. Add the new line there, and the `repositories` block above it:
 
 ```TeamCode/build.gradle
 repositories {
-    maven { url = 'https://ursachemihai.github.io/kodikas-kodipursuit/maven' }
+    maven { url = 'https://kodikas-pursuit-reimagined.kodikas.site/maven' }
 }
 
 dependencies {
     implementation project(':FtcRobotController')
-    implementation 'org.kodikas:kodi-pursuit:1.0.0'
+    implementation 'org.kodikas:kodikas-pursuit-reimagined:2.0.0'
 }
 ```
 
@@ -61,7 +61,11 @@ Save the configuration and activate it.
 :::
 
 :::note
-Kodi Pursuit 1.0.0 was built and tested with FTC SDK 12.0.0. It always uses the SDK of your own project. If a later SDK changes something the library needs, the build shows an error.
+Pursuit 2.0.0 was built and tested with FTC SDK 12.0.0. It always uses the SDK of your own project. If a later SDK changes something the library needs, the build shows an error.
+:::
+
+:::note
+You use version 1.0.0, which was called Kodi Pursuit? Take the new address and the new `implementation` line from above. Then rename `org.kodikas.ftclib.kodipursuit` to `org.kodikas.ftclib.pursuit` and `KodiPursuitFollower` to `PursuitFollower` in your code. Nothing else changed.
 :::
 
 ## Prepare tests on the PC
@@ -123,7 +127,7 @@ Press **Sync Project with Gradle Files**.
 :::
 
 :::note
-The library is called **Kodi Pursuit**. Its folder is named `ftc-lib`, and its Java packages start with `org.kodikas.ftclib`. All three are the same thing.
+The library is called **Kodikas Pursuit Reimagined**. Its folder is named `ftc-lib`, and its Java packages start with `org.kodikas.ftclib`. All three are the same thing.
 :::
 
 ## Next

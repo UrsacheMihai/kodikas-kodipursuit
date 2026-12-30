@@ -1,5 +1,5 @@
 # Modifică biblioteca
-> Kodi Pursuit trebuie să meargă și în sezonul următor. Regulile acestea o păstrează așa, iar testele verifică majoritatea lor.
+> Pursuit trebuie să meargă și în sezonul următor. Regulile acestea o păstrează așa, iar testele verifică majoritatea lor.
 
 ## Reguli
 

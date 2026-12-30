@@ -8,7 +8,7 @@
 | `SDK location not found` | Deschide proiectul o dată în Android Studio. El scrie `local.properties` cu locul corect. |
 | `JAVA_HOME is not set` | Setează-l cum arată pagina de [pregătire](setup#pregateste-testele-pe-calculator). |
 | un mesaj că Gradle are nevoie de Java 17 sau mai nou | `JAVA_HOME` duce la o versiune veche de Java. Folosește-o pe cea din Android Studio. |
-| `Could not find org.kodikas:kodi-pursuit` | Lipsește blocul `repositories` din `TeamCode/build.gradle`, adresa lui este scrisă greșit sau calculatorul nu are internet. |
+| `Could not find org.kodikas:kodikas-pursuit-reimagined` | Lipsește blocul `repositories` din `TeamCode/build.gradle`, adresa lui este scrisă greșit sau calculatorul nu are internet. |
 | `Project with path ':ftc-lib' could not be found` | Lipsește `include ':ftc-lib'` din `settings.gradle` sau folderul nu este la locul lui. |
 | `package org.kodikas.ftclib… does not exist` | Lipsește linia `implementation` pentru bibliotecă din `TeamCode/build.gradle`. |
 | Control Hub-ul nu este în lista de dispozitive | Folosește un cablu USB care transmite date și verifică dacă hubul este pornit. |

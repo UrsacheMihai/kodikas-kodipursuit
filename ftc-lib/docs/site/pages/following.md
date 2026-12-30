@@ -1,7 +1,7 @@
 # How path following works
 > You do not need this page to use paths. Read it when you tune them, or when you want to explain your robot to a judge.
 
-In every loop, `KodiPursuitFollower` answers four questions.
+In every loop, `PursuitFollower` answers four questions.
 
 :::steps
 ### Where on the path am I?

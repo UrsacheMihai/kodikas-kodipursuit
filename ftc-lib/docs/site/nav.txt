@@ -2,7 +2,7 @@ Start here
   index | Overview
   setup | Set up your computer
   first-opmode | Your first OpMode
-  ideas | How Kodi Pursuit works
+  ideas | How Pursuit works
 Lessons
   lesson-drive | 1. Make the robot drive
   lesson-position | 2. Know where the robot is

@@ -16,7 +16,7 @@ header{display:flex;align-items:center;gap:16px;height:64px;padding:0 20px;backg
 header :focus-visible{outline-color:#fff}
 .logo{display:flex;align-items:center;gap:14px;text-decoration:none}
 .logo img{width:48px;height:48px;display:block}
-.logo .wide{height:20px;width:auto;display:block}.logo .tall{display:none;height:33px;width:auto}
+.logo .wide,.logo .brief{height:20px;width:auto;display:block}.logo .brief{display:none}
 h1{font:700 1.3rem var(--head);margin:0 auto 0 0;padding-left:16px;border-left:2px solid #ffffff70;line-height:28px;white-space:nowrap}
 header nav{display:flex;align-items:center;gap:4px}
 #docs{font-weight:700;font-size:19px;padding:8px 12px;border-radius:4px;text-decoration:none}
@@ -115,9 +115,9 @@ pre i{font-style:normal}.k{color:var(--k)}.s{color:var(--s)}.c{color:var(--c)}.t
 .box p{margin:0}.box p+p,.box p+button{margin-top:8px}
 #toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--ink);color:var(--paper);border-radius:8px;padding:12px 20px;font-weight:600;max-width:calc(100vw - 32px);opacity:0;pointer-events:none;transition:opacity .15s}
 #toast.on{opacity:1}
-@media(max-width:1080px){main{grid-template-columns:minmax(0,1fr) 380px}}
+@media(max-width:1080px){.logo .wide{display:none}.logo .brief{display:block}main{grid-template-columns:minmax(0,1fr) 380px}}
 @media(max-width:860px){header{padding:0 8px;gap:8px}main{display:block;height:auto}#stage{padding:8px 8px 10px}#field svg{height:auto;aspect-ratio:1}#panel{border:0}[role=tabpanel],#notes{overflow:visible;max-height:none}
 .tools button,.plain,.seg button,.del,.unit input[type=text],select,input[type=text]{min-height:44px}.icon{width:44px}.del{width:44px}.event{grid-template-columns:minmax(0,1fr) 112px 44px}#add button{min-height:46px}#bar{gap:10px}#play{min-width:88px;padding:0 12px}}
-@media(max-width:620px){.logo .wide,.logo .tall,header #docs{display:none}.logo img{width:44px;height:44px}h1{font-size:1.18rem;padding-left:10px;overflow:hidden;text-overflow:ellipsis}header nav{gap:0}.phone{display:block!important}#file,[role=tabpanel],#tabs{padding-left:14px;padding-right:14px}#tabs button{padding:11px 10px}#notes button{padding:10px 14px}}
+@media(max-width:620px){.logo img,header #docs{display:none}.logo .brief{height:14px}h1{font-size:1.18rem;padding-left:10px;overflow:hidden;text-overflow:ellipsis}header nav{gap:0}.phone{display:block!important}#file,[role=tabpanel],#tabs{padding-left:14px;padding-right:14px}#tabs button{padding:11px 10px}#notes button{padding:10px 14px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 .phone{display:none;align-self:center;padding:10px 6px}

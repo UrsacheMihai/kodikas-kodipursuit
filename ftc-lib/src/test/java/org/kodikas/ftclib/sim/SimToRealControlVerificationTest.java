@@ -16,9 +16,9 @@ import org.kodikas.ftclib.ballistics.SotmSolver;
 import org.kodikas.ftclib.hardware.CachedMotor;
 import org.kodikas.ftclib.hardware.LynxHubManager;
 import org.kodikas.ftclib.hardware.PowerBudgeter;
-import org.kodikas.ftclib.kodipursuit.KodiPathChain;
-import org.kodikas.ftclib.kodipursuit.KodiPursuitFollower;
-import org.kodikas.ftclib.kodipursuit.PathConstraints;
+import org.kodikas.ftclib.pursuit.KodiPathChain;
+import org.kodikas.ftclib.pursuit.PursuitFollower;
+import org.kodikas.ftclib.pursuit.PathConstraints;
 import org.kodikas.ftclib.localization.PoseEstimator;
 import org.kodikas.ftclib.localization.VisionMeasurement;
 import org.kodikas.ftclib.math.ChassisSpeeds;
@@ -223,7 +223,7 @@ public class SimToRealControlVerificationTest {
         PoseEstimator poseEstimator = new PoseEstimator(startPose);
         poseEstimator.setGyroBiasRadPerSec(plant.gyroBiasRadPerSec);
 
-        KodiPursuitFollower follower = new KodiPursuitFollower();
+        PursuitFollower follower = new PursuitFollower();
         follower.setMinTranslationalSpeedMPerS(0.0);
         follower.start(chain);
 

@@ -20,11 +20,11 @@ if (document.body.classList.contains('api') && window.NAV) {
     if (page && a.closest('.used')) { a.textContent = page[1]; a.lang = 'ro'; }
   });
   [['.skip', 'Skip to the text'], ['#find span', 'Search'], ['aside b', 'On this page'], ['.made a[href*=about]', 'MIT licence'], ['.copy', 'Copy'], ['.copyfile', 'Copy whole file']].forEach(function (p) { all(p[0]).forEach(function (e, i) { if (!i || p[0].indexOf('.copy') === 0) { e.textContent = T(p[1]); e.lang = 'ro'; } }); });
-  [['#menu', 'Open the list of pages'], ['.logo', 'Kodi Pursuit, first page'], ['#theme', 'Change between light and dark'], ['#side', 'All pages'], ['aside', 'On this page']].forEach(function (p) { $(p[0]).setAttribute('aria-label', T(p[1])); $(p[0]).lang = 'ro'; });
+  [['#menu', 'Open the list of pages'], ['.logo', 'Pursuit, first page'], ['#theme', 'Change between light and dark'], ['#side', 'All pages'], ['aside', 'On this page']].forEach(function (p) { $(p[0]).setAttribute('aria-label', T(p[1])); $(p[0]).lang = 'ro'; });
   $('.logo').href = root + 'ro/index.html';
   var lang = $('#lang');
   /* With storage the same class page opens again with the English menu, without it the English list of classes. */
-  lang.onclick = function () { try { localStorage.setItem('kodi-pursuit-lang', 'en'); } catch (e) { return true; } location.reload(); return false; };
+  lang.onclick = function () { try { localStorage.setItem('pursuit-lang', 'en'); } catch (e) { return true; } location.reload(); return false; };
   lang.textContent = 'EN'; lang.href = root + 'pages/classes.html'; lang.lang = lang.hreflang = 'en'; lang.setAttribute('aria-label', 'English');
 }
 
@@ -33,7 +33,7 @@ $('#theme').onclick = function () {
   var now = document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
   var next = now === 'dark' ? 'light' : 'dark';
   document.documentElement.dataset.theme = next;
-  try { localStorage.setItem('kodi-pursuit-theme', next); } catch (e) { /* private window */ }
+  try { localStorage.setItem('pursuit-theme', next); } catch (e) { /* private window */ }
 };
 var menu = $('#menu');
 function drawer(open) { document.body.classList.toggle('drawer', open); menu.setAttribute('aria-expanded', open); }

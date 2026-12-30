@@ -24,9 +24,9 @@ import org.kodikas.ftclib.hardware.CachedServo;
 import org.kodikas.ftclib.hardware.LynxHubManager;
 import org.kodikas.ftclib.hardware.PowerBudgeter;
 import org.kodikas.ftclib.hardware.TelemetryCompact;
-import org.kodikas.ftclib.kodipursuit.KodiPathChain;
-import org.kodikas.ftclib.kodipursuit.KodiPursuitFollower;
-import org.kodikas.ftclib.kodipursuit.PathConstraints;
+import org.kodikas.ftclib.pursuit.KodiPathChain;
+import org.kodikas.ftclib.pursuit.PursuitFollower;
+import org.kodikas.ftclib.pursuit.PathConstraints;
 import org.kodikas.ftclib.localization.PoseEstimator;
 import org.kodikas.ftclib.localization.VisionMeasurement;
 import org.kodikas.ftclib.math.ChassisSpeeds;
@@ -35,7 +35,7 @@ import org.kodikas.ftclib.math.Vec2d;
 
 /**
  * Audits zero-allocation hot-loop execution ({@code 0 bytes/tick}) across 10,000 simulated
- * control loop ticks of {@link KodiScheduler}, {@link KodiPursuitFollower}, {@link PoseEstimator},
+ * control loop ticks of {@link KodiScheduler}, {@link PursuitFollower}, {@link PoseEstimator},
  * {@link SotmSolver}, {@link PowerBudgeter}, {@link CachedMotor}, and {@link CachedServo}.
  */
 public class ZeroAllocationAuditTest {
@@ -135,7 +135,7 @@ public class ZeroAllocationAuditTest {
             double dt,
             double[] simState3,
             KodiPathChain pathChain,
-            KodiPursuitFollower follower,
+            PursuitFollower follower,
             PoseEstimator poseEstimator,
             VisionMeasurement visionMeasurement,
             ChassisSpeeds measuredSpeeds,
@@ -200,7 +200,7 @@ public class ZeroAllocationAuditTest {
             double simY,
             double simTheta,
             KodiPathChain pathChain,
-            KodiPursuitFollower follower,
+            PursuitFollower follower,
             PoseEstimator poseEstimator,
             VisionMeasurement visionMeasurement,
             ChassisSpeeds measuredSpeeds,
@@ -298,7 +298,7 @@ public class ZeroAllocationAuditTest {
                 .lineTo(Vec2d.of(2.10, 1.50))
                 .withEndVelocity(0.0)
                 .build();
-        final KodiPursuitFollower follower = new KodiPursuitFollower();
+        final PursuitFollower follower = new PursuitFollower();
         final ChassisSpeeds measuredSpeeds = new ChassisSpeeds();
         final ChassisSpeeds commandedSpeeds = new ChassisSpeeds();
 
@@ -491,7 +491,7 @@ public class ZeroAllocationAuditTest {
                 .withConstraints(constraints)
                 .withEndVelocity(0.0)
                 .build();
-        final KodiPursuitFollower follower = new KodiPursuitFollower();
+        final PursuitFollower follower = new PursuitFollower();
         follower.setMinTranslationalSpeedMPerS(0.0);
         follower.start(pathChain);
 
@@ -601,7 +601,7 @@ public class ZeroAllocationAuditTest {
             Vec2d targetPos,
             ShotSolution shotSolution,
             KodiPathChain pathChain,
-            KodiPursuitFollower follower,
+            PursuitFollower follower,
             ChassisSpeeds commandedSpeeds,
             double[] prevDrivePower) {
         double simX = 0.30;

@@ -59,9 +59,9 @@ Arată aceste valori pe Driver Station cât timp reglezi:
 
 | Metodă | Îți spune |
 |---|---|
-| `KodiPursuitFollower.getLastSignedCrossTrackError` | câți metri este lângă traseu, pozitiv când robotul este la stânga lui |
-| `KodiPursuitFollower.getLastHeadingErrorRad` | cât de mare este eroarea de orientare, în radiani |
-| `KodiPursuitFollower.getCommandedSpeedMPerS` | viteza pe care o vrea |
-| `KodiPursuitFollower.getCurrentT` | unde se află pe segmentul curent, de la 0 la 1 |
+| `PursuitFollower.getLastSignedCrossTrackError` | câți metri este lângă traseu, pozitiv când robotul este la stânga lui |
+| `PursuitFollower.getLastHeadingErrorRad` | cât de mare este eroarea de orientare, în radiani |
+| `PursuitFollower.getCommandedSpeedMPerS` | viteza pe care o vrea |
+| `PursuitFollower.getCurrentT` | unde se află pe segmentul curent, de la 0 la 1 |
 
 Ca să înțelegi de ce contează aceste valori, citește [cum este urmat un traseu](following).

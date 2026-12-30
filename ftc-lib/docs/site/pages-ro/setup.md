@@ -22,18 +22,18 @@ Alege un folder cu o cale scurtă, fără spații sau diacritice, de exemplu `C:
 
 Android Studio descarcă apoi SDK-ul FTC. Prima dată durează câteva minute. Este gata când bara de jos este goală. Dacă te întreabă dacă vrei să actualizezi Android Gradle plugin, spune nu. Proiectul FTC alege acea versiune.
 
-### Adaugă Kodi Pursuit
+### Adaugă Pursuit
 
 Deschide `TeamCode/build.gradle`. Are deja un bloc `dependencies`. Adaugă acolo linia nouă, iar deasupra lui blocul `repositories`:
 
 ```TeamCode/build.gradle
 repositories {
-    maven { url = 'https://ursachemihai.github.io/kodikas-kodipursuit/maven' }
+    maven { url = 'https://kodikas-pursuit-reimagined.kodikas.site/maven' }
 }
 
 dependencies {
     implementation project(':FtcRobotController')
-    implementation 'org.kodikas:kodi-pursuit:1.0.0'
+    implementation 'org.kodikas:kodikas-pursuit-reimagined:2.0.0'
 }
 ```
 
@@ -61,7 +61,11 @@ Salvează configurația și activeaz-o.
 :::
 
 :::note
-Kodi Pursuit 1.0.0 a fost construită și testată cu FTC SDK 12.0.0. Folosește mereu SDK-ul din proiectul tău. Dacă un SDK mai nou schimbă ceva de care biblioteca are nevoie, vei vedea o eroare la construire.
+Pursuit 2.0.0 a fost construită și testată cu FTC SDK 12.0.0. Folosește mereu SDK-ul din proiectul tău. Dacă un SDK mai nou schimbă ceva de care biblioteca are nevoie, vei vedea o eroare la construire.
+:::
+
+:::note
+Folosești versiunea 1.0.0, care se numea Kodi Pursuit? Ia de mai sus noua adresă și noua linie `implementation`. Apoi redenumește în codul tău `org.kodikas.ftclib.kodipursuit` în `org.kodikas.ftclib.pursuit` și `KodiPursuitFollower` în `PursuitFollower`. Altceva nu s-a schimbat.
 :::
 
 ## Pregătește testele pe calculator
@@ -123,7 +127,7 @@ Apasă **Sync Project with Gradle Files**.
 :::
 
 :::note
-Biblioteca se numește **Kodi Pursuit**. Folderul ei se numește `ftc-lib`, iar pachetele Java încep cu `org.kodikas.ftclib`. Toate trei înseamnă același lucru.
+Biblioteca se numește **Kodikas Pursuit Reimagined**. Folderul ei se numește `ftc-lib`, iar pachetele Java încep cu `org.kodikas.ftclib`. Toate trei înseamnă același lucru.
 :::
 
 ## Mai departe

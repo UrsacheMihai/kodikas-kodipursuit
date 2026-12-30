@@ -23,8 +23,8 @@ li{margin:.3em 0}
 header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;height:64px;padding:0 24px;background:var(--pink);color:#fff}
 .logo{display:flex;align-items:center;gap:14px;text-decoration:none;margin-right:auto}
 .logo img{width:48px;height:48px;display:block}
-.logo .wide{height:20px;width:auto;display:block}
-.logo .tall{height:33px;width:auto;display:none}
+.logo .wide,.logo .brief{height:20px;width:auto;display:block}
+.logo .brief,.logo .tall{display:none}
 #find{display:flex;align-items:center;justify-content:space-between;gap:12px;width:min(300px,38vw);height:42px;padding:0 8px 0 14px;background:#fff;border:0;border-radius:7px;color:#5c4553}
 #find:hover{background:var(--lime);color:var(--night)}
 #find kbd{background:none;border-color:currentColor;color:inherit}
@@ -176,7 +176,7 @@ td:first-child{min-width:8.5em}
 .hero::after{background:var(--deep);right:190px;bottom:-250px}
 .hero h1{margin:0 0 .7em;line-height:1}
 .hero h1 svg{display:block;width:min(100%,560px);height:auto}
-.hero h1 .wide,.hero h1 img{display:none}
+.hero h1 .wide,.hero h1 .brief,.hero h1 img{display:none}
 .hero p{font-size:1.5rem;line-height:1.4;max-width:24em;font-weight:700}
 .hero .demo{margin:0;padding:26px;border-radius:28px;z-index:1}
 .go{display:flex;flex-wrap:wrap;gap:14px 26px;align-items:center;margin-top:1.3em}
@@ -186,19 +186,20 @@ td:first-child{min-width:8.5em}
 .go .main:hover{background:#fff}
 
 
-@media(max-width:1180px){.frame{grid-template-columns:248px minmax(0,1fr)}aside{display:none}}
+@media(max-width:1180px){.logo .wide{display:none}.logo .brief{display:block}.frame{grid-template-columns:248px minmax(0,1fr)}aside{display:none}}
 @media(max-width:860px){.frame{display:block}#menu{display:block}main{padding:28px 20px 64px}header{padding:0 10px 0 8px;gap:4px}#side,.home #side{position:fixed}
 .hero{grid-template-columns:minmax(0,1fr);padding:28px 20px 40px}.hero p{font-size:1.35rem}.hero::before{width:180px;height:180px;right:-90px;bottom:-110px}.hero::after{display:none}.home main>:not(.hero){width:calc(100% - 40px)}}
 @media(min-width:861px){body:not(.home) #side{display:block!important}}
 .home #side,body.drawer #side{background:var(--paper);color:var(--ink);z-index:19;left:0;width:300px;border-right:1px solid var(--line)}
 .home:not(.drawer) #side{display:none}
 @media(max-width:860px){body:not(.drawer) #side{display:none}body.drawer #side{width:100%}body.drawer{overflow:hidden}}
-@media(max-width:620px){.logo img{display:none}.logo .wide{display:none}.logo .tall{display:block}.hero .demo{padding:12px;border-radius:18px}body{font-size:16.5px}kbd{display:none}#find{width:auto;flex:none;margin-right:4px}.steps>:not(h3){margin-left:0}.lead{font-size:1.15rem}
+@media(max-width:620px){.logo img{display:none}.logo .brief{height:14px}.hero .demo{padding:12px;border-radius:18px}body{font-size:16.5px}kbd{display:none}#find{width:auto;flex:none;margin-right:4px}.steps>:not(h3){margin-left:0}.lead{font-size:1.15rem}
 .cards a{grid-template-columns:minmax(0,1fr) 24px}.cards span{grid-column:1;grid-row:2}
 .demo{padding:12px;margin-left:-8px;margin-right:-8px}.demo .split{grid-template-columns:minmax(0,1fr)}.demo ol li{grid-template-columns:24px minmax(0,1fr)}.demo ol span{grid-column:2}.demo .bar{grid-template-columns:104px minmax(0,1fr) 50px;gap:8px}
 .code figcaption{padding-left:12px}pre{padding:14px 12px}pre code{font-size:13.5px}.member dl{grid-template-columns:minmax(0,1fr)}.member dd{margin-bottom:6px}
 table{font-size:15.5px}td,th{padding-right:12px}td:first-child{min-width:6.5em}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+@media(max-width:350px){.logo .brief{height:10px}}
 @media print{header,#side,aside,.next,.code button,.demo,.anchor{display:none!important}.frame{display:block}main{max-width:none;padding:0}body{font-size:11pt}pre{white-space:pre-wrap}}
 .inner,.crumb+h1{overflow-wrap:anywhere}
 @media(max-width:620px){.fields,.fields tbody,.fields tr,.fields td{display:block}.fields th{display:none}.fields td{border:0;padding:0 0 2px;min-width:0}.fields tr{border-bottom:1px solid var(--line);padding:10px 0}.doc{overflow-wrap:anywhere}}

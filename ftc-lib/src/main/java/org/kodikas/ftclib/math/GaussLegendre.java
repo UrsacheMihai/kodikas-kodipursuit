@@ -1,6 +1,6 @@
 package org.kodikas.ftclib.math;
 
-import org.kodikas.ftclib.kodipursuit.BezierCurve;
+import org.kodikas.ftclib.pursuit.BezierCurve;
 
 /**
  * Precomputed 5-point and 8-point Gauss-Legendre numerical quadrature abscissae and weights

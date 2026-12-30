@@ -3,9 +3,9 @@ package org.kodikas.ftclib;
 import org.junit.Test;
 import org.kodikas.ftclib.command.Command;
 import org.kodikas.ftclib.command.KodiScheduler;
-import org.kodikas.ftclib.kodipursuit.KodiPathChain;
-import org.kodikas.ftclib.kodipursuit.KodiPursuitFollower;
-import org.kodikas.ftclib.kodipursuit.PathConstraints;
+import org.kodikas.ftclib.pursuit.KodiPathChain;
+import org.kodikas.ftclib.pursuit.PursuitFollower;
+import org.kodikas.ftclib.pursuit.PathConstraints;
 import org.kodikas.ftclib.math.ChassisSpeeds;
 import org.kodikas.ftclib.math.Pose2d;
 import org.kodikas.ftclib.math.Twist2d;
@@ -16,9 +16,9 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 /**
- * Pure-JVM closed-loop kinematic simulation test suite for {@link KodiPursuitFollower},
- * {@link org.kodikas.ftclib.kodipursuit.GuidedVectorField}, and
- * {@link org.kodikas.ftclib.kodipursuit.VelocityEnvelope}.
+ * Pure-JVM closed-loop kinematic simulation test suite for {@link PursuitFollower},
+ * {@link org.kodikas.ftclib.pursuit.GuidedVectorField}, and
+ * {@link org.kodikas.ftclib.pursuit.VelocityEnvelope}.
  *
  * <p>Simulates a robot starting at a {@code 0.80 m} lateral cross-track offset from a quintic
  * S-curve trajectory and verifies smooth asymptotic convergence ({@code crossTrackError < 0.01 m}),
@@ -40,7 +40,7 @@ public class GuidedVectorFieldTest {
                 .withEndVelocity(0.0)
                 .build();
 
-        KodiPursuitFollower follower = new KodiPursuitFollower();
+        PursuitFollower follower = new PursuitFollower();
         follower.start(chain);
 
         // Start robot at a 0.80 m lateral offset (+Y) from the path origin
@@ -130,7 +130,7 @@ public class GuidedVectorFieldTest {
                 .build();
 
         KodiScheduler scheduler = new KodiScheduler();
-        KodiPursuitFollower follower = new KodiPursuitFollower();
+        PursuitFollower follower = new PursuitFollower();
         follower.start(redChain);
 
         Pose2d pose = Pose2d.of(0.2, 0.2, 0.0);
@@ -193,7 +193,7 @@ public class GuidedVectorFieldTest {
                 .withConstantHeading(0.0)
                 .withEndVelocity(0.0)
                 .build();
-        KodiPursuitFollower follower = new KodiPursuitFollower();
+        PursuitFollower follower = new PursuitFollower();
         follower.start(singleSeg);
 
         // Robot is inside positionToleranceM (0.985 m vs 1.00 m -> 0.015 m <= 0.032 m),

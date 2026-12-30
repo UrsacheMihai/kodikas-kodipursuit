@@ -1,4 +1,4 @@
-# How Kodi Pursuit works
+# How Pursuit works
 > Five ideas. With these, the rest of the documentation is easy to follow.
 
 ## One loop, always in the same order

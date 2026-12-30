@@ -1,7 +1,7 @@
 # Constructor de Auto
 > Desenează un Auto pe teren, încearcă-l pe ecran și ia codul Java cu tine. Merge în browser, pentru orice robot FTC cu roți mecanum.
 
-[Deschide constructorul de Auto](https://ursachemihai.github.io/kodikas-kodipursuit/auto-builder/)
+[Deschide constructorul de Auto](https://kodikas-pursuit-reimagined.kodikas.site/auto-builder/)
 
 :::note
 Deocamdată totul este gândit întâi pentru POLLEN. Mai mult suport pentru NECTAR vine în curând.
@@ -40,7 +40,7 @@ Fiecare drum are și câteva alegeri ale lui:
 
 ## 3. Citește avertismentele
 
-Pagina rulează Auto-ul cu același algoritm de urmărire ca Kodi Pursuit. Îți spune când robotul ar lovi un perete sau un picior al stupului (Hive), când un drum durează prea mult și când Auto-ul are nevoie de peste 30 de secunde.
+Pagina rulează Auto-ul cu același algoritm de urmărire ca Pursuit. Îți spune când robotul ar lovi un perete sau un picior al stupului (Hive), când un drum durează prea mult și când Auto-ul are nevoie de peste 30 de secunde.
 
 :::warn
 Aceasta este o simulare. Un robot real alunecă, este mai puțin exact și de obicei durează mai mult. Lasă câteva secunde libere la sfârșit.
@@ -54,11 +54,11 @@ Deschide **Cod**, alege biblioteca și copiază fișierul în `TeamCode`. Este u
 
 | Biblioteca | De ce ai nevoie înainte | Bine de știut |
 |---|---|---|
-| Kodi Pursuit 1.0.0 | `Robot`, `FollowPath` și `WaitSeconds` din [lecții](lesson-path) | Conduce cu vitezele de pe pagină. |
+| Pursuit 2.0.0 | `Robot`, `FollowPath` și `WaitSeconds` din [lecții](lesson-path) | Conduce cu vitezele de pe pagină. |
 | Pedro Pathing 3.0.2 | clasa ta `Constants`, deja reglată, din [Quickstart](https://github.com/Pedro-Pathing/Quickstart) | Ia vitezele din `Constants`, nu de pe pagină. |
 | Road Runner 1.0 | clasa ta `MecanumDrive`, deja reglată, din [Quickstart](https://github.com/acmerobotics/road-runner-quickstart) | Alege singur lungimea brațelor. Pagina îți spune cât diferă de desenul tău și poate potrivi desenul cu el. |
 
-Codul pentru Kodi Pursuit și Pedro Pathing renunță la un drum după timpul ales de tine, deci un robot blocat nu împinge la nesfârșit. Codul pentru Road Runner nu are o astfel de limită.
+Codul pentru Pursuit și Pedro Pathing renunță la un drum după timpul ales de tine, deci un robot blocat nu împinge la nesfârșit. Codul pentru Road Runner nu are o astfel de limită.
 
 ## 5. Încearcă-l pe robot
 

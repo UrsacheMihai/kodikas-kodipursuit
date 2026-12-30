@@ -1,5 +1,5 @@
 # Change the library
-> Kodi Pursuit must work next season as well. These rules keep it that way, and tests check most of them.
+> Pursuit must work next season as well. These rules keep it that way, and tests check most of them.
 
 ## Rules
 

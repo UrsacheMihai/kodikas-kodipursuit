@@ -6,6 +6,6 @@ pluginManagement {
     }
 }
 
-rootProject.name = 'kodi-pursuit'
+rootProject.name = 'kodikas-pursuit-reimagined'
 
 include ':ftc-lib'

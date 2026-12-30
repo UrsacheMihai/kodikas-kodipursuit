@@ -1,9 +1,9 @@
 package org.kodikas.ftclib;
 
 import org.junit.Test;
-import org.kodikas.ftclib.kodipursuit.ArcLengthTable;
-import org.kodikas.ftclib.kodipursuit.CubicBezier;
-import org.kodikas.ftclib.kodipursuit.QuinticBezier;
+import org.kodikas.ftclib.pursuit.ArcLengthTable;
+import org.kodikas.ftclib.pursuit.CubicBezier;
+import org.kodikas.ftclib.pursuit.QuinticBezier;
 import org.kodikas.ftclib.math.ChassisSpeeds;
 import org.kodikas.ftclib.math.GaussLegendre;
 import org.kodikas.ftclib.math.MathUtil;
@@ -18,7 +18,7 @@ import static org.junit.Assert.assertTrue;
 
 /**
  * Pure-JVM analytical verification suite for {@code org.kodikas.ftclib.math} and
- * {@code org.kodikas.ftclib.kodipursuit} Bezier splines, Gauss-Legendre arc-length
+ * {@code org.kodikas.ftclib.pursuit} Bezier splines, Gauss-Legendre arc-length
  * tables, and 3-step damped Newton-Raphson spatial projection.
  */
 public class BezierAndProjectionTest {

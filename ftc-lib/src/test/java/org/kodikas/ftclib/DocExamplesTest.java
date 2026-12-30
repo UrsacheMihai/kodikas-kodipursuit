@@ -32,9 +32,9 @@ import org.kodikas.ftclib.hardware.KodiOpMode;
 import org.kodikas.ftclib.hardware.LynxHubManager;
 import org.kodikas.ftclib.hardware.MotorShutdown;
 import org.kodikas.ftclib.hardware.PowerBudgeter;
-import org.kodikas.ftclib.kodipursuit.KodiPathChain;
-import org.kodikas.ftclib.kodipursuit.KodiPursuitFollower;
-import org.kodikas.ftclib.kodipursuit.PathConstraints;
+import org.kodikas.ftclib.pursuit.KodiPathChain;
+import org.kodikas.ftclib.pursuit.PursuitFollower;
+import org.kodikas.ftclib.pursuit.PathConstraints;
 import org.kodikas.ftclib.localization.PoseEstimator;
 import org.kodikas.ftclib.math.ChassisSpeeds;
 import org.kodikas.ftclib.math.Pose2d;
@@ -255,7 +255,7 @@ public class DocExamplesTest {
         ChassisSpeeds measured = new ChassisSpeeds();
         double dt = 0.01;
         // doc:begin follow
-        KodiPursuitFollower follower = new KodiPursuitFollower();
+        PursuitFollower follower = new PursuitFollower();
         ChassisSpeeds wanted = new ChassisSpeeds();
         follower.start(red);
         while (!follower.isFinished()) {

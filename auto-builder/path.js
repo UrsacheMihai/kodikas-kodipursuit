@@ -1,5 +1,5 @@
 /* Curves, the path follower and a simple robot. Meters, seconds and radians everywhere.
-   The follower is a copy of KodiPursuitFollower.java. Change both together. */
+   The follower is a copy of PursuitFollower.java. Change both together. */
 (function (root) {
 'use strict';
 var EPS = 1e-9, PI = Math.PI;
@@ -126,7 +126,7 @@ function prepare(segs) {
   return segs;
 }
 
-/* ---------- KodiPursuitFollower.java ---------- */
+/* ---------- PursuitFollower.java ---------- */
 function Follower(segs, fire) { this.segs = prepare(segs); this.fire = fire || function () {}; this.i = 0; this.t = 0; this.cmd = 0; this.done = !segs.length; this.fired = {}; this.reset(); }
 Follower.prototype.reset = function () { this.hold = this.ix = this.iy = this.ih = this.dwell = this.refD = this.refV = this.refA = 0; this.profile = this.captured = this.full = false; };
 Follower.prototype.events = function (left) { var me = this, i = this.i; (this.segs[i].events || []).forEach(function (e, n) { var key = i + '/' + n; if (!me.fired[key] && left <= Math.max(0, e.before)) { me.fired[key] = true; me.fire(e); } }); };

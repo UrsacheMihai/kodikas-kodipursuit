@@ -1,7 +1,7 @@
 # Cum este urmat un traseu
 > Nu ai nevoie de această pagină ca să folosești trasee. Citește-o când le reglezi sau când vrei să-i explici robotul unui arbitru.
 
-În fiecare buclă, `KodiPursuitFollower` răspunde la patru întrebări.
+În fiecare buclă, `PursuitFollower` răspunde la patru întrebări.
 
 :::steps
 ### Unde sunt pe traseu?

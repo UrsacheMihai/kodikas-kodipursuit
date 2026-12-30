@@ -25,13 +25,13 @@ import org.kodikas.ftclib.hardware.KodiOpMode;
 import org.kodikas.ftclib.hardware.LynxHubManager;
 import org.kodikas.ftclib.hardware.MotorShutdown;
 import org.kodikas.ftclib.hardware.PowerBudgeter;
-import org.kodikas.ftclib.kodipursuit.ArcLengthTable;
-import org.kodikas.ftclib.kodipursuit.GuidedVectorField;
-import org.kodikas.ftclib.kodipursuit.KodiPathChain;
-import org.kodikas.ftclib.kodipursuit.KodiPursuitFollower;
-import org.kodikas.ftclib.kodipursuit.PathConstraints;
-import org.kodikas.ftclib.kodipursuit.QuinticBezier;
-import org.kodikas.ftclib.kodipursuit.VelocityEnvelope;
+import org.kodikas.ftclib.pursuit.ArcLengthTable;
+import org.kodikas.ftclib.pursuit.GuidedVectorField;
+import org.kodikas.ftclib.pursuit.KodiPathChain;
+import org.kodikas.ftclib.pursuit.PursuitFollower;
+import org.kodikas.ftclib.pursuit.PathConstraints;
+import org.kodikas.ftclib.pursuit.QuinticBezier;
+import org.kodikas.ftclib.pursuit.VelocityEnvelope;
 import org.kodikas.ftclib.calibration.DeadWheelSpinCalibrator;
 import org.kodikas.ftclib.localization.PoseEstimator;
 import org.kodikas.ftclib.localization.VisionMeasurement;
@@ -249,7 +249,7 @@ public class DocLessonsTest {
 
     // doc:begin followpath
     static final class FollowPath implements Command {
-        private final KodiPursuitFollower follower = new KodiPursuitFollower();
+        private final PursuitFollower follower = new PursuitFollower();
         private final ChassisSpeeds wanted = new ChassisSpeeds();
         private final MecanumDrive drive;
         private final Odometry odometry;
@@ -581,7 +581,7 @@ public class DocLessonsTest {
                 .build();
         // doc:end
         KodiScheduler scheduler = new KodiScheduler();
-        KodiPursuitFollower follower = new KodiPursuitFollower();
+        PursuitFollower follower = new PursuitFollower();
         Pose2d pose = new Pose2d();
         ChassisSpeeds speed = new ChassisSpeeds();
         follower.start(path);

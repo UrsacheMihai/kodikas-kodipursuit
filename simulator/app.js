@@ -4,8 +4,8 @@
 var A = window.KodiAuto, P = window.KodiPath, G = window.KodiGame, B = window.KodiFlight, D = window.KodiField, W = window.KodiWords, S = A.SEASON, F = A.FIELD, RAD = A.RAD, INCH = .0254;
 var robot, set, auto, faults = {}, belief = true, unit = 'cm', tab = 'match', state = 'setup', game = null, tape = null, tapeTime = 0, playing = false, speed = 1, last = null, news = '', newsUntil = 0, sent = 0;
 function $(id) { return document.getElementById(id); }
-function read(key) { try { return localStorage.getItem('kodi-pursuit-' + key); } catch (e) { return null; } }
-function write(key, value) { try { localStorage.setItem('kodi-pursuit-' + key, value); } catch (e) { /* private window: nothing is remembered */ } }
+function read(key) { try { return localStorage.getItem('pursuit-' + key); } catch (e) { return null; } }
+function write(key, value) { try { localStorage.setItem('pursuit-' + key, value); } catch (e) { /* private window: nothing is remembered */ } }
 function parse(s) { try { return JSON.parse(s); } catch (e) { return null; } }
 /* Text always goes in as text, never as HTML, because names come from files. */
 function put(node, props, kids) {
@@ -310,7 +310,7 @@ function status() {
 /* ---------- files and the top of the page ---------- */
 function download(name, content) { var u = URL.createObjectURL(new Blob([content], {type: 'application/json'})), a = el('a', {href: u, download: name}); document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 5000); }
 function openFile(file) {
-  var bad = T('This is not a match, robot or Auto file from Kodi Pursuit.'); if (!file) return; if (file.size > 2e7) { toast(bad); return; }
+  var bad = T('This is not a match, robot or Auto file from Pursuit.'); if (!file) return; if (file.size > 2e7) { toast(bad); return; }
   file.text().then(function (s) {
     var raw = parse(s), m = G.openMatch(raw), r = G.openRobot(raw), a = A.clean(raw);
     if (m) { letGo(); playing = false; game = null; tape = new G.Tape(m); state = 'tape'; tapeTime = 0; far = 0; buttons(); setTab('match'); paint(); note(T('Press Play to watch the match.')); }
@@ -324,9 +324,9 @@ var local = location.protocol === 'file:', touch = window.matchMedia && matchMed
 function findDocs() { if (!local && !/\.github\.io$/.test(location.hostname) && window.fetch) fetch('../pages/tools.html', {method: 'HEAD'}).then(function (r) { if (!r.ok) { local = true; speak(); } }, function () { /* offline: the links stay as they are */ }); }
 function docs(path) { return (local ? '../ftc-lib/docs/' : '../') + (W.lang === 'ro' ? 'ro/' : '') + path; }
 function speak() {
-  document.documentElement.lang = W.lang; document.title = T('Simulator') + ' | Kodi Pursuit';
+  document.documentElement.lang = W.lang; document.title = T('Simulator') + ' | Pursuit';
   Array.prototype.forEach.call(document.querySelectorAll('[data-t]'), function (n) { n.textContent = T(n.getAttribute('data-t')); });
-  $('theme').setAttribute('aria-label', T('Change between light and dark')); $('theme').title = T('Change between light and dark'); $('home').setAttribute('aria-label', T('Kodi Pursuit, first page')); $('scrub').setAttribute('aria-label', T('Time in the match')); canvas.setAttribute('aria-label', T('Field from above')); $('field').setAttribute('aria-label', T('Field. The keys drive the robot while this is selected.'));
+  $('theme').setAttribute('aria-label', T('Change between light and dark')); $('theme').title = T('Change between light and dark'); $('home').setAttribute('aria-label', T('Pursuit, first page')); $('scrub').setAttribute('aria-label', T('Time in the match')); canvas.setAttribute('aria-label', T('Field from above')); $('field').setAttribute('aria-label', T('Field. The keys drive the robot while this is selected.'));
   $('lang').textContent = W.lang === 'ro' ? 'EN' : 'RO'; $('lang').setAttribute('aria-label', W.lang === 'ro' ? 'English' : 'Română'); $('home').href = docs('index.html'); $('docs').href = $('docs2').href = docs('pages/tools.html'); drawPads(); buttons();
 }
 robot = G.robot(parse(read('robot'))); set = G.setup(parse(read('sim')) || {auto: 'file'}); auto = A.clean(parse(read('auto'))); unit = read('unit') === 'in' ? 'in' : 'cm';

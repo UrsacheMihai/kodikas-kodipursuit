@@ -13,7 +13,7 @@ import javax.lang.model.util.ElementFilter;
 import jdk.javadoc.doclet.*;
 
 /**
- * Builds the Kodi Pursuit documentation: the guide pages in site/pages, one page for every public class, and the
+ * Builds the Pursuit documentation: the guide pages in site/pages, one page for every public class, and the
  * search list. The JDK's javadoc runs it, so it knows every class. Any broken link or missing example stops it.
  */
 public class Site implements Doclet {
@@ -28,7 +28,7 @@ public class Site implements Doclet {
     final Map<String, String> explain = new LinkedHashMap<>();  // "math.Pose2d" -> plain words
     final Map<String, TypeElement> classes = new TreeMap<>();   // "math.Pose2d" -> class
     final Map<String, String> bySimple = new HashMap<>();       // "Pose2d" -> "math.Pose2d"
-    static final String HOME = "https://ursachemihai.github.io/kodikas-kodipursuit/", CODE = "https://github.com/UrsacheMihai/kodikas-kodipursuit";
+    static final String HOME = "https://kodikas-pursuit-reimagined.kodikas.site/", CODE = "https://github.com/UrsacheMihai/kodikas-kodipursuit";
     List<String[]> nav = new ArrayList<>();                     // group, slug, title
     List<String[]> navRo = new ArrayList<>();                   // the same in Romanian
     final Map<String, String> briefsRo = new LinkedHashMap<>();
@@ -41,7 +41,7 @@ public class Site implements Doclet {
     DocTrees trees;
 
     public void init(Locale locale, Reporter reporter) { }
-    public String getName() { return "Kodi Pursuit site"; }
+    public String getName() { return "Pursuit site"; }
     public Set<? extends Option> getSupportedOptions() { return Set.of(); }
     public SourceVersion getSupportedSourceVersion() { return SourceVersion.latest(); }
 
@@ -656,23 +656,23 @@ public class Site implements Doclet {
         StringBuilder toc = new StringBuilder();
         for (String[] t : page.toc) toc.append("<a class=l").append(t[0]).append(" href=\"#").append(t[1]).append("\">").append(t[2]).append("</a>");
         boolean api = kind.equals("api");
-        String title = kind.equals("home") ? "Kodi Pursuit" : page.title + " | Kodi Pursuit";
+        String title = kind.equals("home") ? "Kodikas Pursuit Reimagined" : page.title + " | Pursuit";
         String about = kind.equals("home") ? t(lang, "A free robot library for FTC teams, by Kodikas Robotics #24032") : api ? strip(page.inline(briefs.getOrDefault(page.url.substring(4, page.url.length() - 5), ""), false)) : page.lead;
         String other = api ? "ro/pages/classes.html" : lang.equals("ro") ? page.url.substring(3) : "ro/" + page.url;
         String data = page.root + page.home + "pages/data.js";
         write(page.url, "<!DOCTYPE html>\n<html lang=" + lang + " data-root=\"" + page.root + "\"><head><meta charset=utf-8><meta name=viewport content=\"width=device-width,initial-scale=1\"><title>" + esc(title) + "</title>"
                 + "<meta name=description content=\"" + attr(about) + "\"><meta property=\"og:title\" content=\"" + attr(title) + "\"><meta property=\"og:description\" content=\"" + attr(about) + "\"><meta property=\"og:type\" content=website>"
                 + (api ? "" : "<link rel=alternate hreflang=" + lang + " href=\"" + HOME + page.url + "\"><link rel=alternate hreflang=" + (lang.equals("ro") ? "en" : "ro") + " href=\"" + HOME + other + "\">")
-                + "<script>try{var t=localStorage.getItem('kodi-pursuit-theme');if(t)document.documentElement.dataset.theme=t" + (api ? "" : ";localStorage.setItem('kodi-pursuit-lang','" + lang + "')") + "}catch(e){}</script>"
+                + "<script>try{var t=localStorage.getItem('pursuit-theme');if(t)document.documentElement.dataset.theme=t" + (api ? "" : ";localStorage.setItem('pursuit-lang','" + lang + "')") + "}catch(e){}</script>"
                 + "<link rel=icon href=\"" + page.root + "pages/icon.svg\"><link rel=stylesheet href=\"" + page.root + "pages/site.css\"></head><body class=\"" + kind + "\">"
                 + "<a class=skip href=\"#main\">" + t(lang, "Skip to the text") + "</a><header><button id=menu aria-label=\"" + t(lang, "Open the list of pages") + "\" aria-expanded=false><span></span></button>"
-                + "<a class=logo href=\"" + page.root + page.home + "index.html\" aria-label=\"" + t(lang, "Kodi Pursuit, first page") + "\"><img src=\"" + page.root + "pages/logo.svg\" alt=\"\">" + wordmark() + "</a>"
+                + "<a class=logo href=\"" + page.root + page.home + "index.html\" aria-label=\"" + t(lang, "Pursuit, first page") + "\"><img src=\"" + page.root + "pages/logo.svg\" alt=\"\">" + wordmark() + "</a>"
                 + "<button id=find><span>" + t(lang, "Search") + "</span><kbd>Ctrl K</kbd></button><a id=lang href=\"" + page.root + other + "\" " + (lang.equals("ro") ? "lang=en hreflang=en aria-label=\"English\">EN" : "lang=ro hreflang=ro aria-label=\"Română\">RO") + "</a><button id=theme aria-label=\"" + t(lang, "Change between light and dark") + "\"><svg viewBox=\"0 0 24 24\" aria-hidden=true><circle cx=12 cy=12 r=8 /><path d=\"M12 4a8 8 0 0 1 0 16z\"/></svg></button></header>"
                 + "<div class=frame><nav id=side aria-label=\"" + t(lang, "All pages") + "\">" + side + "</nav><main id=main>" + body
-                + "<p class=made>Kodi Pursuit, <a href=\"https://kodikas.site/\">Kodikas Robotics #24032</a>. <a href=\"" + page.root + page.home + "pages/about.html\">" + t(lang, "MIT licence") + "</a> · <a href=\"" + CODE + "\">GitHub</a></p></main>"
+                + "<p class=made>Kodikas Pursuit Reimagined, <a href=\"https://kodikas.site/\">Kodikas Robotics #24032</a>. <a href=\"" + page.root + page.home + "pages/about.html\">" + t(lang, "MIT licence") + "</a> · <a href=\"" + CODE + "\">GitHub</a></p></main>"
                 + (page.toc.size() > 1 && !kind.equals("home") ? "<aside aria-label=\"" + t(lang, "On this page") + "\"><b>" + t(lang, "On this page") + "</b>" + toc + "</aside>" : "<aside></aside>") + "</div>"
                 // Class pages exist in English only. Somebody who reads the guides in Romanian keeps the Romanian menu and search there.
-                + (api ? "<script>var l='';try{l=localStorage.getItem('kodi-pursuit-lang')}catch(e){}document.write('<script src=\"../'+(l==='ro'?'ro/':'')+'pages/data.js\"><\\/script>')</script>" : "<script src=\"" + data + "\"></script>") + "<script src=\"" + page.root + "pages/site.js\"></script></body></html>\n");
+                + (api ? "<script>var l='';try{l=localStorage.getItem('pursuit-lang')}catch(e){}document.write('<script src=\"../'+(l==='ro'?'ro/':'')+'pages/data.js\"><\\/script>')</script>" : "<script src=\"" + data + "\"></script>") + "<script src=\"" + page.root + "pages/site.js\"></script></body></html>\n");
     }
 
     String wordmark() throws Exception { return read(site.resolve("wordmark.html")).replace("\n", ""); }

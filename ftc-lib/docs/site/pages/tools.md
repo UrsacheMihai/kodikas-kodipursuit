@@ -1,7 +1,7 @@
 # Simulator
 > Drive a robot on this season's field, shoot, score and watch the match again. It runs in the browser, for any FTC robot with mecanum drive.
 
-[Open the Simulator](https://ursachemihai.github.io/kodikas-kodipursuit/simulator/)
+[Open the Simulator](https://kodikas-pursuit-reimagined.kodikas.site/simulator/)
 
 Use a PC with a keyboard or a gamepad. On a phone you can play with two sticks on the screen. Nothing is installed or sent anywhere.
 
@@ -56,7 +56,7 @@ After the match, press **Play** and drag the bar to any moment. The marks on it 
 
 ## What is real and what is assumed
 
-The field, the clock and the points come from the BIOBUZZ manual, version TU09. The rest is a model written for the browser. It is close to the maths of Kodi Pursuit, but it does not run your robot's code.
+The field, the clock and the points come from the BIOBUZZ manual, version TU09. The rest is a model written for the browser. It is close to the maths of Pursuit, but it does not run your robot's code.
 
 - The manual does not say how many balls tip the Hive. Test it on a real Hive and change the two numbers in **Match**.
 - The weight of the balls, the air, the bounces and the rolling are assumed.

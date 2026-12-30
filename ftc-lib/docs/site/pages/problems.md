@@ -8,7 +8,7 @@
 | `SDK location not found` | Open the project in Android Studio once. It writes `local.properties` with the right place. |
 | `JAVA_HOME is not set` | Set it as shown in the [setup](setup#prepare-tests-on-the-pc). |
 | a message that Gradle needs Java 17 or newer | `JAVA_HOME` points to an old Java. Use the one inside Android Studio. |
-| `Could not find org.kodikas:kodi-pursuit` | The `repositories` block is missing in `TeamCode/build.gradle`, its address has a typing mistake, or the PC has no internet. |
+| `Could not find org.kodikas:kodikas-pursuit-reimagined` | The `repositories` block is missing in `TeamCode/build.gradle`, its address has a typing mistake, or the PC has no internet. |
 | `Project with path ':ftc-lib' could not be found` | `include ':ftc-lib'` is missing in `settings.gradle`, or the folder is in the wrong place. |
 | `package org.kodikas.ftclib… does not exist` | The `implementation` line for the library is missing in `TeamCode/build.gradle`. |
 | the Control Hub is not in the device list | Use a USB cable that carries data, and check that the hub is on. |

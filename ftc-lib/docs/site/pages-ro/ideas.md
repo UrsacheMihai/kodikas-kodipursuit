@@ -1,4 +1,4 @@
-# Cum funcționează Kodi Pursuit
+# Cum funcționează Pursuit
 > Cinci idei. Cu ele, restul documentației este ușor de urmărit.
 
 ## O singură buclă, mereu în aceeași ordine

@@ -1,7 +1,7 @@
 # Auto builder
 > Draw an Auto on the field, try it on the screen and take the Java code with you. It runs in the browser, for any FTC robot with mecanum drive.
 
-[Open the Auto builder](https://ursachemihai.github.io/kodikas-kodipursuit/auto-builder/)
+[Open the Auto builder](https://kodikas-pursuit-reimagined.kodikas.site/auto-builder/)
 
 :::note
 POLLEN first for now. More NECTAR support is coming soon.
@@ -40,7 +40,7 @@ Each drive has a few choices of its own:
 
 ## 3. Read the warnings
 
-The page plays the Auto with the same follower as Kodi Pursuit. It tells you when the robot would hit a wall or a foot of the Hive, when a drive takes too long and when the Auto needs more than 30 seconds.
+The page plays the Auto with the same follower as Pursuit. It tells you when the robot would hit a wall or a foot of the Hive, when a drive takes too long and when the Auto needs more than 30 seconds.
 
 :::warn
 This is a simulation. A real robot slips, is less exact and usually takes longer. Leave a few seconds free at the end.
@@ -54,11 +54,11 @@ Open **Code**, choose your library and copy the file into `TeamCode`. It is a co
 
 | Library | What you need first | Good to know |
 |---|---|---|
-| Kodi Pursuit 1.0.0 | `Robot`, `FollowPath` and `WaitSeconds` from the [lessons](lesson-path) | Drives with the speeds from the page. |
+| Pursuit 2.0.0 | `Robot`, `FollowPath` and `WaitSeconds` from the [lessons](lesson-path) | Drives with the speeds from the page. |
 | Pedro Pathing 3.0.2 | your tuned `Constants` class from the [Quickstart](https://github.com/Pedro-Pathing/Quickstart) | Takes its speeds from `Constants`, not from the page. |
 | Road Runner 1.0 | your tuned `MecanumDrive` class from the [Quickstart](https://github.com/acmerobotics/road-runner-quickstart) | Chooses the length of the arms itself. The page says how far that is from your drawing and can fit the drawing to it. |
 
-The code for Kodi Pursuit and Pedro Pathing gives up on a drive after the time you choose, so a blocked robot does not push forever. The code for Road Runner has no such limit.
+The code for Pursuit and Pedro Pathing gives up on a drive after the time you choose, so a blocked robot does not push forever. The code for Road Runner has no such limit.
 
 ## 5. Try it on the robot
 

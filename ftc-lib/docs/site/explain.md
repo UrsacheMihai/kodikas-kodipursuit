@@ -369,7 +369,7 @@ You may call it in every loop. If it is not time to send yet, it skips the work.
 
 Use `addDouble`, `addInt`, `addBoolean` and `addPose2d`. `addNumber` takes a format such as `%.2f`. `addData` takes anything, but turning numbers into objects creates garbage.
 
-## kodipursuit.ArcLengthTable
+## pursuit.ArcLengthTable
 
 A curve is calculated with a number `t` from 0 to 1. But `t = 0.5` is not half of the way in meters. This table translates between the two.
 
@@ -385,7 +385,7 @@ A curve is calculated with a number `t` from 0 to 1. But `t = 0.5` is not half o
 
 `project` starts from the last answer and is fast. `projectGlobal` checks the whole curve and is safe after a jump.
 
-## kodipursuit.BezierCurve
+## pursuit.BezierCurve
 
 What every curve can answer: where a point is, which way the curve runs there and how sharply it bends. The curve is described by control points: it starts at the first, ends at the last, and is pulled towards those in between.
 
@@ -395,7 +395,7 @@ What every curve can answer: where a point is, which way the curve runs there an
 
 You usually build paths with `KodiPathChain` and never touch a curve directly.
 
-## kodipursuit.CubicBezier
+## pursuit.CubicBezier
 
 A curve with four control points: start, two that pull, end. It leaves towards the second point and arrives from the third.
 
@@ -405,7 +405,7 @@ A curve with four control points: start, two that pull, end. It leaves towards t
 
 If two curves meet, prefer `QuinticBezier`. It can also match the bend where they join, so that the robot does not jerk.
 
-## kodipursuit.GuidedVectorField
+## pursuit.GuidedVectorField
 
 Decides which way to drive when the robot is not exactly on the path. Think of arrows drawn all over the field: near the path they point along it, far away they point back to it.
 
@@ -415,7 +415,7 @@ How strongly the arrows bend back is `PathConstraints.kGvf`. Too small and the r
 
 After `computeInto`, `getLastSignedCrossTrackError` says how far beside the path the robot is. Plus means left of it.
 
-## kodipursuit.HeadingController
+## pursuit.HeadingController
 
 Works out how fast to turn so that the robot looks the right way. It adds two parts: the turning the path itself needs, and a correction for the error that is left.
 
@@ -430,7 +430,7 @@ Works out how fast to turn so that the robot looks the right way. It adds two pa
 
 The follower calls it for you. The two numbers to tune are `PathConstraints.kPHeading` and `PathConstraints.kDHeading`.
 
-## kodipursuit.KodiPathChain
+## pursuit.KodiPathChain
 
 A whole route. You build it once, in `onInit()`, from lines and curves.
 
@@ -440,7 +440,7 @@ A whole route. You build it once, in `onInit()`, from lines and curves.
 
 `mirrorForAlliance` gives you the same path for the other side of the field.
 
-## kodipursuit.KodiPathSegment
+## pursuit.KodiPathSegment
 
 One line or curve of a path, together with everything that belongs to it: where the robot looks, the limits, the speed at the end and commands that start on the way.
 
@@ -448,7 +448,7 @@ One line or curve of a path, together with everything that belongs to it: where 
 
 You normally set these with the `with…` and `on…` methods of the path builder. `resetTriggers` lets the events run again, and the follower calls it when a path starts.
 
-## kodipursuit.KodiPursuitFollower
+## pursuit.PursuitFollower
 
 Drives a path. Give it the position and the speed in every loop, and it answers with the speed the robot should drive at.
 
@@ -464,7 +464,7 @@ At a segment with an end speed it moves on within `setFlyByRadiusMeters` of the 
 
 If it finishes too late, read [how the end works](following#close-to-the-end).
 
-## kodipursuit.PathConstraints
+## pursuit.PathConstraints
 
 All numbers that decide how a path is driven. The values you find here are a start, not a truth. Change them with the [tuning lesson](lesson-tune).
 
@@ -481,7 +481,7 @@ In the names, `kP` reacts to the error, `kI` to an error that stays, and `kD` sl
 
 Do not change `DEFAULT`. Copy it first: `new PathConstraints(PathConstraints.DEFAULT)`.
 
-## kodipursuit.QuinticBezier
+## pursuit.QuinticBezier
 
 A curve with six control points. The two extra points let it match direction **and** bend at both ends, so curves join without a jerk.
 
@@ -491,7 +491,7 @@ You rarely place six points by hand. `fromWaypointsAutoC2` needs only two points
 
 In a path, use `hermiteQuinticTo`.
 
-## kodipursuit.VelocityEnvelope
+## pursuit.VelocityEnvelope
 
 Works out how fast the robot may be at this point of the path. It looks ahead like a driver: there is a bend in half a meter, so start braking now.
 

@@ -3,7 +3,7 @@
 
 ## O comandă care urmează un traseu
 
-`KodiPursuitFollower` compară poziția cu traseul și spune cât de repede trebuie să se miște robotul. Comanda transmite asta șasiului în fiecare buclă.
+`PursuitFollower` compară poziția cu traseul și spune cât de repede trebuie să se miște robotul. Comanda transmite asta șasiului în fiecare buclă.
 
 @code followpath
 
