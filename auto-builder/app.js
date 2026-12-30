@@ -1,0 +1,382 @@
+/* The page itself: field, steps, playback, files and code. */
+(function () {
+'use strict';
+var A = window.KodiAuto, P = window.KodiPath, C = window.KodiCode, W = window.KodiWords, F = A.FIELD, RAD = A.RAD, INCH = .0254;
+var auto, sim, notes, sel = null, tab = 'steps', library = 'kodi', unit = 'cm', time = 0, playing = false, undo = [], redo = [], lastKey = '', px = .004;
+function $(id) { return document.getElementById(id); }
+function read(key) { try { return localStorage.getItem('kodi-pursuit-' + key); } catch (e) { return null; } }
+function write(key, value) { try { localStorage.setItem('kodi-pursuit-' + key, value); } catch (e) { /* private window: nothing is remembered */ } }
+/* Text always goes in as text, never as HTML, because names come from files. */
+function put(node, props, kids) {
+  Object.keys(props || {}).forEach(function (k) { var v = props[k]; if (v === null || v === undefined || v === false) return; if (k === 'text') node.textContent = v; else if (k.slice(0, 2) === 'on') node.addEventListener(k.slice(2), v); else node.setAttribute(k, v === true ? '' : v); });
+  (kids || []).forEach(function (c) { if (c) node.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
+  return node;
+}
+function el(tag, props, kids) { return put(document.createElement(tag), props, kids); }
+function sv(tag, props, kids) { return put(document.createElementNS('http://www.w3.org/2000/svg', tag), props, kids); }
+function clear(n) { while (n.firstChild) n.removeChild(n.firstChild); return n; }
+function icon(d) { return sv('svg', {viewBox: '0 0 24 24', 'aria-hidden': 'true'}, [sv('path', {d: d})]); }
+var CROSS = 'M6 6l12 12M18 6L6 18', BACK = 'M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3', AGAIN = 'M15 14l5-5-5-5M20 9H10a6 6 0 0 0 0 12h3';
+function toast(s) { var t = $('toast'); t.textContent = s; t.className = 'on'; clearTimeout(toast.timer); toast.timer = setTimeout(function () { t.className = ''; }, 3500); }
+
+/* ---------- units ---------- */
+function len(v) { return unit === 'cm' ? (v * 100).toFixed(1).replace(/\.0$/, '') : (v / INCH).toFixed(1); }
+var KINDS = {
+  length: {of: function () { return unit === 'cm' ? .01 : INCH; }, digits: 1, step: 1, name: function () { return unit === 'cm' ? 'cm' : 'in'; }},
+  speed: {of: function () { return unit === 'cm' ? 1 : INCH; }, digits: 2, step: .1, name: function () { return unit === 'cm' ? 'm/s' : 'in/s'; }},
+  accel: {of: function () { return unit === 'cm' ? 1 : INCH; }, digits: 2, step: .1, name: function () { return unit === 'cm' ? 'm/s²' : 'in/s²'; }},
+  angle: {of: function () { return 1; }, digits: 1, step: 1, name: function () { return '°'; }},
+  turning: {of: function () { return 1; }, digits: 0, step: 10, name: function () { return '°/s'; }},
+  seconds: {of: function () { return 1; }, digits: 2, step: .1, name: function () { return 's'; }}
+};
+function show(v, kind) { return v === null ? '' : String(+(v / kind.of()).toFixed(kind.digits)); }
+
+/* ---------- changes ---------- */
+function text() { return JSON.stringify(auto); }
+/* "key" joins many small moves of the same thing into one step of Undo. */
+function change(edit, key, led) {
+  var before = text(); edit(auto); auto = A.clean(auto); A.tidy(auto, led);
+  if (text() !== before) { if (!key || key !== lastKey) { undo.push(before); if (undo.length > 200) undo.shift(); } redo = []; lastKey = key || ''; }
+  if (sel !== null && sel >= auto.steps.length) sel = auto.steps.length - 1;
+  update();
+}
+function step(from, to) { if (!from.length) return; to.push(text()); auto = A.clean(JSON.parse(from.pop())); lastKey = ''; if (sel >= auto.steps.length) sel = null; update(); }
+function update() {
+  sim = A.run(auto); notes = A.check(auto, sim); time = Math.min(time, sim.total);
+  write('auto', text()); drawPath(); drawBar(); later(); moveRobot();
+}
+/* The panel is rebuilt after the mouse button is up, so that a click is never lost, and the keyboard focus stays where it was. */
+var held = false, waiting = false;
+function later() { if (waiting) return; waiting = true; setTimeout(flush, 0); }
+function flush() { if (held) return; waiting = false; drawPanel(); }
+function release() { held = false; if (waiting) setTimeout(flush, 0); }
+addEventListener('pointerdown', function (e) { held = e.button === 0; }, true);
+addEventListener('keydown', release, true); addEventListener('blur', release);
+['pointerup', 'pointercancel'].forEach(function (n) { addEventListener(n, release, true); });
+function keep(draw) {
+  var a = document.activeElement, k = a && a.getAttribute && a.getAttribute('data-f'), whole = k && a.tagName === 'INPUT' && a.selectionStart === 0 && a.selectionEnd === a.value.length;
+  draw();
+  if (k && document.activeElement !== a) { var n = document.querySelector('[data-f="' + k + '"]'); if (!n || n.disabled) n = document.querySelector('#steps .sel .head') || document.querySelector('#steps .head'); if (n) { n.focus({preventScroll: true}); if (whole) n.select(); } }
+}
+function choose(i, quiet) { sel = i; lastKey = ''; if (tab !== 'steps' && !quiet) setTab('steps'); drawPath(); later(); if (!quiet) reveal = true; }
+var reveal = false;
+
+/* ---------- form parts ---------- */
+function field(label, kind, value, set, key, empty) {
+  var k = KINDS[kind], input = el('input', {type: 'text', inputmode: kind === 'angle' ? 'text' : 'decimal', autocomplete: 'off', 'data-f': key, value: show(value, k)});
+  function take(v) { set(v === null ? null : v * k.of()); }
+  input.addEventListener('focus', function () { input.select(); });
+  input.addEventListener('change', function () { var s = input.value.trim().replace(',', '.').replace(/\u2212/g, '-'); if (s === '' && empty) return take(null); if (!/^-?(\d+\.?\d*|\.\d+)$/.test(s)) { input.value = show(value, k); return; } take(+s); });
+  input.addEventListener('keydown', function (e) { if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return; var s = input.value.trim().replace(',', '.'); if (!isFinite(s) || s === '') return; e.preventDefault(); take(+(+s + (e.key === 'ArrowUp' ? 1 : -1) * k.step * (e.shiftKey ? 10 : 1)).toFixed(3)); });
+  return el('label', {}, [label, el('span', {class: 'unit'}, [input, el('span', {text: k.name()})])]);
+}
+function word(label, value, set, key) { return el('label', {}, [label, el('input', {type: 'text', maxlength: 40, list: 'used', autocomplete: 'off', 'data-f': key, value: value, onchange: function () { set(this.value); }})]); }
+function seg(label, options, value, set, key) {
+  return el('div', {class: 'lab', role: 'group', 'aria-label': label}, [el('span', {text: label}), el('div', {class: 'seg'}, options.map(function (o, n) {
+    return el('button', {type: 'button', 'aria-pressed': String(o[0] === value), disabled: o[2], 'data-f': key + n, text: o[1], onclick: function () { set(o[0]); }}); }))]);
+}
+function plain(label, run, key, off) { return el('button', {type: 'button', class: 'plain', disabled: off, 'data-f': key, text: label, onclick: run}); }
+function hint(s) { return el('p', {class: 'hint', text: s}); }
+
+/* ---------- steps ---------- */
+var KIND = {drive: 'Drive', turn: 'Turn', wait: 'Wait', action: 'Action'};
+function describe(q, b) {
+  function deg(h) { return String(+h.toFixed(1)).replace('-', '\u2212'); }
+  if (q.type === 'turn') return T('to {0}°', [deg(q.h)]);
+  if (q.type === 'wait') return q.sec + ' s';
+  if (q.type === 'action') return (q.name || T('no name yet')) + (q.sec ? ', ' + q.sec + ' s' : '');
+  var s = T('to') + ' (' + len(q.x) + ', ' + len(q.y) + ') ' + KINDS.length.name() + ', ' + T(q.curve ? 'curve' : 'straight');
+  s += ', ' + (q.look === 'tangent' ? T('along the path') : q.look === 'point' ? T('at a point') : T('looks to {0}°', [deg(b.end)]));
+  return s + (A.passes(auto, auto.steps.indexOf(q)) ? ', ' + T('without a stop') : '');
+}
+function edit(i, key, make, led) { return function (v) { change(function (a) { make(a.steps[i], v, a); }, key, led); }; }
+function stepForm(i, at) {
+  var q = auto.steps[i], b = at[i], id = 'f' + i, out = [];
+  function num(label, kind, name, empty, led) { return field(label, kind, q[name], edit(i, '', function (s, v) { s[name] = v; }, led), id + name, empty); }
+  if (q.type === 'turn') out.push(el('div', {class: 'row'}, [num(T('Turn to'), 'angle', 'h')]));
+  if (q.type === 'wait') out.push(el('div', {class: 'row'}, [num(T('How long'), 'seconds', 'sec')]));
+  if (q.type === 'action') out.push(word(T('What the robot does'), q.name, edit(i, '', function (s, v) { s.name = v; }), id + 'name'), el('div', {class: 'row'}, [num(T('How long it takes'), 'seconds', 'sec')]), hint(T('In the code this is a method with the same name. You fill it with your own commands.')));
+  if (q.type === 'drive') {
+    out.push(el('div', {class: 'row'}, [num(T('x, to the right'), 'length', 'x'), num(T('y, up'), 'length', 'y')]));
+    out.push(seg(T('Path'), [[false, T('Straight')], [true, T('Curve')]], q.curve, edit(i, '', function (s, v) { if (v && !s.curve) { s.a0 = b.dir; s.a1 = b.dir; s.k0 = s.k1 = 1; } s.curve = v; }), id + 'curve'));
+    if (q.curve) out.push(el('div', {class: 'row'}, [num(T('Leaves toward'), 'angle', 'a0', false, i), num(T('Arrives toward'), 'angle', 'a1', false, i)]), hint(T('Drag the two squares on the field to bend the curve. A longer arm makes a wider bend.')));
+    out.push(el('label', {}, [T('The robot looks'), el('select', {'data-f': id + 'look', onchange: function () { var v = this.value; edit(i, '', function (s) { if (v === 'linear' && s.look !== 'linear') s.h = A.angle(b.end); s.look = v; })(); }}, [['tangent', 'along the path'], ['constant', 'the same way as before'], ['linear', 'and turns evenly to'], ['point', 'at a point']].map(function (o) { return el('option', {value: o[0], selected: q.look === o[0], text: T(o[1])}); }))]));
+    if (q.look === 'linear') out.push(el('div', {class: 'row'}, [num(T('Heading at the end'), 'angle', 'h')]));
+    if (q.look === 'point') out.push(el('div', {class: 'row'}, [num(T('Point x'), 'length', 'px'), num(T('Point y'), 'length', 'py')]));
+    var can = A.canPass(auto, i);
+    out.push(seg(T('At the end'), [[false, T('Stop')], [true, T('Drive through'), !can]], can && q.through, edit(i, '', function (s, v) { s.through = v; }), id + 'through'));
+    if (!can) out.push(hint(T('The robot can only drive through when another drive follows and one of the two is a curve.')));
+    out.push(num(T('Slower here (empty: normal speed)'), 'speed', 'speed', true));
+    if (q.events.length) out.push(el('div', {class: 'lab', text: T('On the way')}));
+    q.events.forEach(function (e, n) {
+      out.push(el('div', {class: 'event'}, [word(T('Action name'), e.name, edit(i, '', function (s, v) { s.events[n].name = v; }), id + 'en' + n), field(T('Before the end'), 'length', e.before, edit(i, '', function (s, v) { s.events[n].before = v; }), id + 'eb' + n),
+        el('button', {type: 'button', class: 'del', 'data-f': id + 'ex' + n, 'aria-label': T('Remove this action'), title: T('Remove this action'), onclick: function () { edit(i, '', function (s) { s.events.splice(n, 1); })(); }}, [icon(CROSS)])]));
+    });
+  }
+  out.push(el('div', {class: 'foot'}, [
+    q.type === 'drive' ? plain(T('Add an action on the way'), edit(i, '', function (s) { s.events.push({name: '', before: .3}); }), id + 'ea', q.events.length >= A.MOST_EVENTS) : null,
+    plain(T('Move up'), function () { swap(i, i - 1); }, 'up', i === 0), plain(T('Move down'), function () { swap(i, i + 1); }, 'down', i === auto.steps.length - 1),
+    plain(T('Duplicate'), function () { insert(JSON.parse(JSON.stringify(auto.steps[i])), i + 1); }, 'dup'), plain(T('Delete'), function () { remove(i); }, 'del')]));
+  return el('div', {class: 'form'}, out);
+}
+function swap(i, j) { if (j < 0 || j >= auto.steps.length) return; sel = j; change(function (a) { var s = a.steps[i]; a.steps[i] = a.steps[j]; a.steps[j] = s; }); }
+function remove(i) { sel = i > 0 ? i - 1 : auto.steps.length > 1 ? 0 : null; change(function (a) { a.steps.splice(i, 1); }); }
+function insert(q, i) { if (auto.steps.length >= A.MOST_STEPS) { toast(T('An Auto has at most {0} steps.', [A.MOST_STEPS])); return; } sel = i; reveal = true; change(function (a) { a.steps.splice(i, 0, q); }); }
+function place() { return sel === null ? auto.steps.length : sel + 1; }
+/* Position and heading before the step that would be added now. */
+function here(i) { var at = A.walk(auto); if (i < at.length) return at[i]; if (!i) return auto.start; var q = auto.steps[i - 1], b = at[i - 1]; return q.type === 'drive' ? {x: q.x, y: q.y, h: b.end} : {x: b.x, y: b.y, h: q.type === 'turn' ? q.h : b.h}; }
+function add(type, x, y) {
+  var i = place(), b = here(i), r = Math.max(auto.robot.length, auto.robot.width) / 2 + .02;
+  if (type === 'turn') return insert({type: 'turn', h: A.angle(b.h + 90)}, i);
+  if (type === 'wait') return insert({type: 'wait', sec: 1}, i);
+  if (type === 'action') return insert({type: 'action', name: '', sec: 1}, i);
+  if (x === undefined) {
+    var c = Math.cos(b.h * RAD), s = Math.sin(b.h * RAD); x = P.clamp(b.x + .6 * c, r, F - r); y = P.clamp(b.y + .6 * s, r, F - r);
+    if (Math.hypot(x - b.x, y - b.y) < .2) { var d = Math.hypot(F / 2 - b.x, F / 2 - b.y) || 1; x = b.x + .6 * (F / 2 - b.x) / d; y = b.y + .6 * (F / 2 - b.y) / d; }
+  }
+  insert({type: 'drive', x: Math.round(x * 100) / 100, y: Math.round(y * 100) / 100, curve: false, a0: 0, a1: 0, k0: 1, k1: 1, look: 'constant', h: b.h, px: F / 2, py: F / 2, through: false, speed: null, events: []}, i);
+}
+function drawSteps() {
+  var at = A.walk(auto), bad = {}, list = clear($('steps')), used = clear($('used')), seen = {};
+  notes.forEach(function (n) { bad[n.step] = true; });
+  function row(i, mark, title, small, clock, form) {
+    var on = sel === i;
+    list.appendChild(el('li', {class: (on ? 'sel ' : '') + (bad[i] && i >= 0 ? 'bad' : '')}, [el('button', {type: 'button', class: 'head', 'aria-expanded': String(on), 'data-f': 'step' + i, onclick: function () { choose(on ? null : i, true); if (!on && i >= 0) { seek(sim.steps[i][0]); } }}, [el('i', {text: mark}), el('span', {}, [el('b', {text: title}), el('small', {text: small})]), el('em', {text: clock})]), on ? form() : null]));
+  }
+  row(-1, 'S', T('Start'), '(' + len(auto.start.x) + ', ' + len(auto.start.y) + ') ' + KINDS.length.name() + ', ' + T('looks to {0}°', [+auto.start.h.toFixed(1)]), '', function () {
+    function f(label, kind, name) { return field(label, kind, auto.start[name], function (v) { change(function (a) { a.start[name] = v; }); }, 'start' + name); }
+    return el('div', {class: 'form'}, [el('div', {class: 'row'}, [f(T('x, to the right'), 'length', 'x'), f(T('y, up'), 'length', 'y'), f(T('Direction'), 'angle', 'h')])]);
+  });
+  auto.steps.forEach(function (q, i) {
+    row(i, String(i + 1), T(KIND[q.type]), describe(q, at[i]), (sim.steps[i][1] - sim.steps[i][0]).toFixed(1) + ' s', function () { return stepForm(i, at); });
+    (q.type === 'action' ? [q] : q.events || []).forEach(function (e) { if (e.name && !seen['_' + e.name]) { seen['_' + e.name] = true; used.appendChild(el('option', {value: e.name})); } });
+  });
+  put(clear($('add')), {}, [hint(auto.steps.length ? T('Add after step {0}:', [place() || T('Start')]) : T('Add:'))].concat(['drive', 'turn', 'wait', 'action'].map(function (t) { return el('button', {type: 'button', 'data-f': 'add' + t, text: T(KIND[t]), onclick: function () { add(t); }}); }),
+    [hint(T('Double-click the field to drive there. Drag the round points to move them.')), auto.steps.length ? null : plain(T('Show the example'), function () { sel = null; change(function () { auto = A.example(); }); }, 'example')]));
+  if (reveal) { reveal = false; var s = list.querySelector('.sel'); if (s && innerWidth > 860) s.scrollIntoView({block: 'nearest'}); }
+}
+
+/* ---------- robot and field ---------- */
+function drawRobotTab() {
+  var r = auto.robot, box = clear($('p-robot'));
+  function f(label, kind, name) { return field(label, kind, r[name], function (v) { change(function (a) { a.robot[name] = v; }); }, 'robot' + name); }
+  put(box, {}, [el('h2', {text: T('Robot')}), hint(T('These are example numbers. Measure your own robot, or the times will be wrong.')),
+    el('div', {class: 'row'}, [f(T('Length'), 'length', 'length'), f(T('Width'), 'length', 'width')]), el('div', {class: 'row'}, [f(T('Top speed in Auto'), 'speed', 'speed'), f(T('Turning speed'), 'turning', 'turn')]),
+    el('div', {class: 'row'}, [f(T('Acceleration'), 'accel', 'accel'), f(T('Braking'), 'accel', 'brake')]), f(T('Give up on a drive after'), 'seconds', 'limit'),
+    el('h2', {text: T('Field')}), seg(T('Drawing'), [['season', 'BIOBUZZ 2026–2027'], ['empty', T('Empty field')]], auto.field, function (v) { change(function (a) { a.field = v; }); drawField(); }, 'drawing'),
+    seg(T('Units'), [['cm', T('Centimeters')], ['in', T('Inches')]], unit, function (v) { unit = v; write('unit', v); later(); }, 'units'),
+    hint(T('(0, 0) is the bottom left corner of the field, seen from the audience. 0° points right and 90° points up.')),
+    el('h2', {text: T('Other alliance')}), hint(T('Changes the whole Auto to the other side of the field.')),
+    el('div', {class: 'foot'}, [plain(T('Turn by 180° (this season)'), function () { change(function (a) { A.mirror(a, 'rotate'); }); }, 'half'), plain(T('Mirror left and right'), function () { change(function (a) { A.mirror(a, 'left'); }); }, 'mirror')])]);
+}
+
+/* ---------- code ---------- */
+var JAVA = /(\/\*[\s\S]*?\*\/|\/\/[^\n]*)|("(?:\\.|[^"\\\n])*")|(@\w+)|\b(\d[\d.]*)\b|\b(package|import|static|public|private|protected|final|class|extends|void|new|return|if|while|for|null|this|double|int|boolean|true|false)\b|\b([A-Z]\w*)\b|\b([a-z]\w*)(?=\()/g;
+function paint(code) { var pre = el('pre', {tabindex: 0}), from = 0; code.replace(JAVA, function (all) { var at = arguments[arguments.length - 2], kind; for (kind = 1; kind < 8 && arguments[kind] === undefined; kind++); if (at > from) pre.appendChild(document.createTextNode(code.slice(from, at))); pre.appendChild(el('i', {class: ' csanktf'.charAt(kind), text: all})); from = at + all.length; return all; }); pre.appendChild(document.createTextNode(code.slice(from))); return pre; }
+function download(name, content, type) { var u = URL.createObjectURL(new Blob([content], {type: type})), a = el('a', {href: u, download: name}); document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 5000); }
+function drawCode() {
+  var code = C[library](auto), name = C.className(auto.name) + '.java', tips = [], drives = auto.steps.filter(function (q) { return q.type === 'drive'; }), box = clear($('p-code'));
+  function tip(s, more) { tips.push(el('p', {text: s})); if (more) tips.push(more); }
+  if (library === 'kodi') tip(T('Needs Kodi Pursuit 1.0.0 and the classes Robot, FollowPath and WaitSeconds from the lessons.'), el('p', {}, [el('a', {href: docs('pages/lesson-path.html'), text: T('Open the lesson')})]));
+  if (library === 'pedro') { tip(T('Needs Pedro Pathing 3.0.2 and your own tuned Constants class from its Quickstart. Pedro Pathing takes its speeds from there, not from this page.')); if (drives.some(function (q) { return q.speed !== null; })) tip(T('This code leaves out your slower speeds. Set speeds in your Constants class.')); }
+  if (library === 'road') {
+    tip(T('Needs Road Runner 1.0 and the tuned MecanumDrive class from its Quickstart.'));
+    var at = A.walk(auto), far = Math.max.apply(null, [0].concat(auto.steps.map(function (q, i) { return q.type === 'drive' ? A.strayed(q, at[i]) : 0; })));
+    if (far > .01) tip(T('Road Runner chooses the length of the arms itself. Its path differs from your drawing by up to {0}.', [len(far) + ' ' + KINDS.length.name()]), plain(T('Fit the drawing to Road Runner'), function () { change(function (a) { a.steps.forEach(function (q) { if (q.type === 'drive') q.k0 = q.k1 = 1; }); }); }, 'fit'));
+    if (drives.some(function (q) { return q.look === 'point'; })) tip(T('Road Runner cannot look at a point. It turns evenly to the last direction instead.'));
+    if (auto.steps.some(function (q, i) { return A.passes(auto, i); })) tip(T('Road Runner turns smoothly between drives without a stop, so the robot may look a little different on the way.'));
+    if (auto.steps.some(function (q, i) { return q.type === 'drive' && q.look === 'tangent' && !(i > 0 && A.passes(auto, i - 1)) && Math.abs(P.wrap((at[i].out - at[i].h) * RAD)) > .5 * RAD; })) tip(T('Road Runner turns on the spot before a drive that looks along the path.'));
+  }
+  var same = Object.create(null); auto.steps.forEach(function (q) { (q.type === 'action' ? [q] : q.events || []).forEach(function (e) { var m = C.methodName(e.name); same[m] = same[m] || []; if (same[m].indexOf(e.name) < 0) same[m].push(e.name); }); });
+  Object.keys(same).forEach(function (m) { if (same[m].length > 1) tip(T('Two actions become the same method {0}(): {1}', [m, same[m].join(', ')])); });
+  var pre = paint(code);
+  put(box, {}, [seg(T('Library'), [['kodi', 'Kodi Pursuit'], ['pedro', 'Pedro Pathing'], ['road', 'Road Runner']], library, function (v) { library = v; write('library', v); later(); }, 'library'), el('div', {class: 'box'}, tips),
+    el('figure', {class: 'code'}, [el('figcaption', {}, [el('span', {text: 'TeamCode / ' + name}), plain(T('Copy'), function () { copy(code, pre); }, 'copy'), plain(T('Download'), function () { download(name, code, 'text/x-java-source'); }, 'download')]), pre]),
+    hint(T('Try it slowly first, with free space around the robot and a finger on STOP. The screen shows a simulation, not your robot.'))]);
+}
+function copy(code, pre) {
+  function byHand() { var r = document.createRange(); r.selectNodeContents(pre); var s = getSelection(); s.removeAllRanges(); s.addRange(r); var ok = false; try { ok = document.execCommand('copy'); } catch (e) { ok = false; } toast(T(ok ? 'Copied' : 'Select it by hand')); }
+  if (navigator.clipboard && isSecureContext) navigator.clipboard.writeText(code).then(function () { toast(T('Copied')); }, byHand); else byHand();
+}
+
+/* ---------- panel ---------- */
+function setTab(t) { tab = t; ['steps', 'robot', 'code'].forEach(function (n) { var on = n === t; $('t-' + n).setAttribute('aria-selected', String(on)); $('t-' + n).tabIndex = on ? 0 : -1; $('p-' + n).hidden = !on; }); later(); }
+function drawPanel() {
+  keep(function () {
+    $('undo').disabled = !undo.length; $('redo').disabled = !redo.length;
+    if (document.activeElement !== $('name')) $('name').value = auto.name;
+    put(clear($('notes')), {}, notes.map(function (n) { return el('button', {type: 'button', onclick: function () { if (n.step >= 0) { choose(n.step); seek(sim.steps[n.step][0]); } else choose(null); }}, [el('b', {text: n.step >= 0 ? T('Step {0}', [n.step + 1]) : '!'}), el('span', {text: T(n.text, n.values)})]); }));
+    if (tab === 'steps') drawSteps(); if (tab === 'robot') drawRobotTab(); if (tab === 'code') drawCode();
+  });
+}
+
+/* ---------- field ---------- */
+var svg, ground, paths, robot, grips, EDGE = .1, VIEW = F + 2 * EDGE + .1;
+function X(x) { return +x.toFixed(4); } function Y(y) { return +(F - y).toFixed(4); }
+function rect(b, props) { props.x = X(b[0]); props.y = Y(b[3]); props.width = X(b[2] - b[0]); props.height = X(b[3] - b[1]); return sv('rect', props); }
+function label(x, y, s, size, props) { props = props || {}; props.x = X(x); props.y = Y(y); props['font-size'] = size * px; props.text = s; props['text-anchor'] = props['text-anchor'] || 'middle'; return sv('text', props); }
+function drawField() {
+  clear(ground); var S = A.SEASON, side = {red: '#ff5a63', blue: '#58a6ff'}, i;
+  ground.appendChild(rect([0, 0, F, F], {fill: '#2d1522', stroke: '#c9a9bb', 'stroke-width': .025}));
+  for (i = -2; i <= 2; i++) { var p = F / 2 + i * .597; ground.appendChild(sv('path', {d: 'M' + X(p) + ' 0V' + F + 'M0 ' + Y(p) + 'H' + F, stroke: '#4a2a3c', 'stroke-width': .012})); }
+  if (auto.field === 'season') {
+    S.zones.forEach(function (z) { ground.appendChild(rect(z.box, {fill: side[z.side], 'fill-opacity': .22, stroke: side[z.side], 'stroke-width': .016}, [])); });
+    S.flowers.forEach(function (f) { ground.appendChild(sv('circle', {cx: X(f[0]), cy: Y(f[1]), r: S.flowerRadius, fill: '#ffd34d', stroke: '#2d1522', 'stroke-width': .012})); });
+    ground.appendChild(rect(S.hive, {fill: '#ffd34d', 'fill-opacity': .1, stroke: '#ffd34d', 'stroke-width': .01, 'stroke-dasharray': '.04 .03'}));
+    S.solid.forEach(function (b) { ground.appendChild(rect(b, {fill: '#ffd34d'})); });
+    ground.appendChild(label(F / 2, F / 2 - 5 * px, 'Hive', 15, {fill: '#ffe9a8'}));
+  }
+  ground.appendChild(label(F / 2, -.13, T('Audience'), 13, {fill: '#d9c2ce'}));
+}
+function trace(q, b) { var c = A.curveOf(q, b), d = '', n = q.curve ? 60 : 1; for (var i = 0; i <= n; i++) { var p = c.at(i / n); d += (i ? 'L' : 'M') + X(p[0]) + ' ' + Y(p[1]); } return d; }
+function arrow(x, y, h, reach) { return [x + reach * Math.cos(h * RAD), y + reach * Math.sin(h * RAD)]; }
+function drawPath() {
+  var active = document.activeElement && document.activeElement.getAttribute && document.activeElement.getAttribute('data-g'), at = A.walk(auto), r = auto.robot, bad = {}, big = 11 * px;
+  clear(paths); clear(grips); notes.forEach(function (n) { bad[n.step] = true; });
+  /* where the robot stands at every stop */
+  sim.legs.forEach(function (l, n) { if (!l.segs) return; var f = null; for (var k = sim.frames.length - 1; k >= 0; k--) if (sim.frames[k][5] === n) { f = sim.frames[k]; break; } if (f) paths.appendChild(sv('path', {d: shape(f[1], f[2], f[3]), fill: 'none', stroke: '#fff', 'stroke-opacity': .35, 'stroke-width': 1.5 * px})); });
+  auto.steps.forEach(function (q, i) {
+    if (q.type !== 'drive') return; var d = trace(q, at[i]), on = sel === i;
+    paths.appendChild(sv('path', {d: d, fill: 'none', stroke: bad[i] ? '#ff8ac6' : '#b3fa3c', 'stroke-width': (on ? 6 : 3.5) * px, 'stroke-linecap': 'round', 'stroke-linejoin': 'round'}));
+    paths.appendChild(sv('path', {d: d, fill: 'none', stroke: 'transparent', 'stroke-width': 18 * px, style: 'cursor:pointer', onclick: function () { choose(i); }}));
+  });
+  sim.marks.forEach(function (m) { var s = 6 * px; paths.appendChild(sv('path', {d: 'M' + X(m.x) + ' ' + (Y(m.y) - s) + 'l' + s + ' ' + s + 'l' + -s + ' ' + s + 'l' + -s + ' ' + -s + 'z', fill: '#ff8ac6', stroke: '#1f0a16', 'stroke-width': px})); if (m.event.name) paths.appendChild(label(m.x + 10 * px, m.y - 4 * px, m.event.name, 12, {fill: '#ffc4e2', 'text-anchor': 'start', stroke: '#1f0a16', 'stroke-width': 3 * px, 'paint-order': 'stroke'})); });
+  function grip(id, name, x, y, draw) {
+    var g = sv('g', {class: 'grab', tabindex: 0, role: 'button', 'aria-label': name, 'data-g': id}, [sv('circle', {class: 'hit', cx: X(x), cy: Y(y), r: 20 * px, fill: 'transparent'})].concat(draw)); grips.appendChild(g);
+  }
+  function round(x, y, s, on) { return [sv('circle', {class: 'ring', cx: X(x), cy: Y(y), r: big, fill: on ? '#b3fa3c' : '#fff', stroke: '#1f0a16', 'stroke-width': 2 * px}), label(x, y - 4.6 * px, s, 13, {fill: '#1f0a16', 'font-weight': 700, 'pointer-events': 'none'})]; }
+  function arm(id, name, x, y, tip, kind) {
+    var s = 7 * px; paths.appendChild(sv('path', {d: 'M' + X(x) + ' ' + Y(y) + 'L' + X(tip[0]) + ' ' + Y(tip[1]), stroke: '#fff', 'stroke-width': 1.5 * px, 'stroke-dasharray': kind === 'square' ? null : 4 * px + ' ' + 3 * px}));
+    grip(id, name, tip[0], tip[1], [kind === 'square' ? sv('rect', {class: 'ring', x: X(tip[0]) - s, y: Y(tip[1]) - s, width: 2 * s, height: 2 * s, fill: '#fff', stroke: '#1f0a16', 'stroke-width': 2 * px}) : sv('circle', {class: 'ring', cx: X(tip[0]), cy: Y(tip[1]), r: s, fill: '#ff8ac6', stroke: '#1f0a16', 'stroke-width': 2 * px})]);
+  }
+  var reach = r.length / 2 + 26 * px, q = sel !== null && sel >= 0 ? auto.steps[sel] : null, b = q && at[sel];
+  auto.steps.forEach(function (s, i) { if (s.type === 'drive' && i !== sel) grip('p' + i, T('End of step {0}', [i + 1]), s.x, s.y, round(s.x, s.y, String(i + 1))); });
+  grip('s', T('Start of the Auto'), auto.start.x, auto.start.y, round(auto.start.x, auto.start.y, 'S', sel === -1));
+  if (q && q.type === 'drive') grip('p' + sel, T('End of step {0}', [sel + 1]), q.x, q.y, round(q.x, q.y, String(sel + 1), true));
+  if (sel === -1) arm('sh', T('Heading at the start'), auto.start.x, auto.start.y, arrow(auto.start.x, auto.start.y, auto.start.h, reach));
+  if (q && q.type === 'turn') arm('h' + sel, T('Heading after step {0}', [sel + 1]), b.x, b.y, arrow(b.x, b.y, q.h, reach));
+  if (q && q.type === 'drive') {
+    if (q.look === 'linear') arm('h' + sel, T('Heading after step {0}', [sel + 1]), q.x, q.y, arrow(q.x, q.y, q.h, reach));
+    if (q.look === 'point') arm('t' + sel, T('Point to look at'), q.x, q.y, [q.px, q.py]);
+    if (q.curve) { arm('a' + sel, T('Direction in which the curve leaves'), b.x, b.y, arrow(b.x, b.y, q.a0, armLength(b, q.k0)), 'square'); arm('b' + sel, T('Direction in which the curve arrives'), q.x, q.y, arrow(q.x, q.y, q.a1 + 180, armLength(b, q.k1)), 'square'); }
+  }
+  if (active) { var again = grips.querySelector('[data-g="' + active + '"]') || grips.querySelector('[data-g="' + (sel >= 0 && q && q.type === 'drive' ? 'p' + sel : 's') + '"]'); if (again) again.focus({preventScroll: true}); }
+}
+function armLength(b, k) { return 24 * px + k * Math.max(b.chord, .05) / 3; }
+function armBack(b, reach) { return P.clamp((reach - 24 * px) * 3 / Math.max(b.chord, .05), .1, 5); }
+function shape(x, y, h) { return 'M' + A.corners(x, y, h, auto.robot.length, auto.robot.width).map(function (p) { return X(p[0]) + ' ' + Y(p[1]); }).join('L') + 'Z'; }
+function frame() { return sim.frames[Math.max(0, Math.min(sim.frames.length - 1, Math.round(time / P.DT)))]; }
+function moveRobot() {
+  var f = frame(), L = auto.robot.length, c = Math.cos(f[3]), s = Math.sin(f[3]), hits = [[.42, 0], [.16, .24], [.16, -.24]].map(function (p) { return X(f[1] + L * (p[0] * c - p[1] * s)) + ' ' + Y(f[2] + L * (p[0] * s + p[1] * c)); });
+  robot.firstChild.setAttribute('d', shape(f[1], f[2], f[3])); robot.lastChild.setAttribute('d', 'M' + hits.join('L') + 'Z');
+  $('clock').textContent = T('{0} of {1} s', [time.toFixed(1), sim.total.toFixed(1)]);
+  $('scrub').value = time; $('scrub').setAttribute('aria-valuetext', time.toFixed(1) + ' s');
+  var i = current(), kids = $('blocks').children; for (var n = 0; n < kids.length; n++) if (kids[n].tagName === 'I') kids[n].classList.toggle('on', kids[n].getAttribute('data-i') === String(i));
+  $('now').textContent = !auto.steps.length ? '' : i < 0 ? T('Simulated. A real robot takes longer and is less exact.') : T('Step {0}', [i + 1]) + ': ' + T(KIND[auto.steps[i].type]) + (auto.steps[i].type === 'action' && auto.steps[i].name ? ' (' + auto.steps[i].name + ')' : '') + '. ' + T('Speed {0} m/s', [f[4].toFixed(1)]);
+}
+function current() { if (time <= 0 || time >= sim.total - 1e-6) return -1; for (var i = 0; i < sim.steps.length; i++) if (time >= sim.steps[i][0] && time < sim.steps[i][1]) return i; return -1; }
+function drawBar() {
+  var wide = $('line').clientWidth;
+  var all = Math.max(sim.total, A.AUTO_SECONDS), box = clear($('blocks'));
+  $('scrub').max = all;
+  sim.steps.forEach(function (s, i) { if (s[1] > s[0]) box.appendChild(el('i', {class: auto.steps[i].type, 'data-i': i, style: 'left:' + 100 * s[0] / all + '%;width:' + 100 * (s[1] - s[0]) / all + '%', text: wide * (s[1] - s[0]) / all < 15 ? '' : String(i + 1)})); });
+  if (sim.total > A.AUTO_SECONDS) box.appendChild(el('u', {style: 'left:' + 100 * A.AUTO_SECONDS / all + '%'}));
+}
+function seek(t) { time = P.clamp(t, 0, sim.total); moveRobot(); }
+function play(on) {
+  playing = on; $('play').textContent = T(on ? 'Pause' : 'Play'); if (!on) return;
+  if (time >= sim.total - .01) time = 0; var last = null;
+  requestAnimationFrame(function tick(now) { if (!playing) return; if (last !== null) seek(time + Math.min(.1, (now - last) / 1000)); last = now; if (time >= sim.total) play(false); else requestAnimationFrame(tick); });
+}
+
+/* ---------- mouse, touch and keys on the field ---------- */
+function point(e) { var m = svg.getScreenCTM(), p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; p = p.matrixTransform(m.inverse()); return [p.x, F - p.y]; }
+function snap(h, free) { var near = Math.round(h / 45) * 45; return A.angle(!free && Math.abs(h - near) < 4 ? near : Math.round(h)); }
+function cm(v) { return P.clamp(Math.round(v * 100) / 100, 0, F); }
+var drag = null, turnNo = 0;
+function moveTo(id, x, y, key, free) {
+  var i = +id.slice(1), kind = id === 'sh' ? 'sh' : id.charAt(0), at = A.walk(auto)[i];
+  change(function (a) {
+    var q = a.steps[i], from;
+    if (kind === 's') { a.start.x = cm(x); a.start.y = cm(y); }
+    if (kind === 'sh') a.start.h = snap(Math.atan2(y - a.start.y, x - a.start.x) / RAD, free);
+    if (kind === 'p') { q.x = cm(x); q.y = cm(y); }
+    if (kind === 't') { q.px = cm(x); q.py = cm(y); }
+    if (kind === 'h') { from = q.type === 'turn' ? at : q; q.h = snap(Math.atan2(y - from.y, x - from.x) / RAD, free); }
+    if (kind === 'a') { q.a0 = snap(Math.atan2(y - at.y, x - at.x) / RAD, free); q.k0 = Math.round(armBack(at, Math.hypot(x - at.x, y - at.y)) * 100) / 100; }
+    if (kind === 'b') { q.a1 = snap(Math.atan2(q.y - y, q.x - x) / RAD, free); q.k1 = Math.round(armBack(at, Math.hypot(x - q.x, y - q.y)) * 100) / 100; }
+  }, key, kind === 'a' ? i : undefined);
+}
+function pick(id) { var i = id.charAt(0) === 's' ? -1 : +id.slice(1); if (sel !== i) choose(i); }
+function keys(e, id) {
+  var dir = {ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1]}[e.key], i = +id.slice(1), kind = id === 'sh' ? 'sh' : id.charAt(0), n = e.shiftKey ? 10 : 1;
+  if (e.key === 'Enter') { e.preventDefault(); pick(id); return true; }
+  if ((e.key === 'Delete' || e.key === 'Backspace') && kind === 'p') { e.preventDefault(); remove(i); return true; }
+  if (!dir) return false; e.preventDefault(); var turn = -dir[0] * n, move = .01 * n;
+  change(function (a) {
+    var q = a.steps[i];
+    if (kind === 's') { a.start.x = cm(a.start.x + dir[0] * move); a.start.y = cm(a.start.y + dir[1] * move); }
+    if (kind === 'sh') a.start.h += turn; if (kind === 'h') q.h += turn;
+    if (kind === 'p') { q.x = cm(q.x + dir[0] * move); q.y = cm(q.y + dir[1] * move); }
+    if (kind === 't') { q.px = cm(q.px + dir[0] * move); q.py = cm(q.py + dir[1] * move); }
+    if (kind === 'a') { q.a0 += turn; q.k0 += .05 * dir[1] * n; } if (kind === 'b') { q.a1 += turn; q.k1 += .05 * dir[1] * n; }
+  }, 'keys' + id, kind === 'a' ? i : undefined);
+  return true;
+}
+function build() {
+  svg = sv('svg', {viewBox: -EDGE + ' ' + -EDGE + ' ' + (F + 2 * EDGE) + ' ' + VIEW, role: 'group'}); ground = sv('g', {'pointer-events': 'none'}); paths = sv('g'); grips = sv('g');
+  robot = sv('g', {'pointer-events': 'none'}, [sv('path', {fill: '#d94194', 'fill-opacity': .82, stroke: '#fff', 'stroke-width': .012}), sv('path', {fill: '#fff'})]);
+  put(svg, {}, [ground, robot, paths, grips]); $('field').appendChild(svg);
+  svg.addEventListener('pointerdown', function (e) {
+    var g = e.target.closest && e.target.closest('.grab'); if (!g || e.button) return; var id = g.getAttribute('data-g'), p = point(e), c = g.querySelector('.hit');
+    e.preventDefault(); drag = {id: id, key: 'drag' + ++turnNo, dx: +c.getAttribute('cx') - p[0], dy: F - c.getAttribute('cy') - p[1], x: e.clientX, y: e.clientY, moved: false}; svg.setPointerCapture(e.pointerId); pick(id); g = grips.querySelector('[data-g="' + id + '"]'); if (g) g.focus({preventScroll: true});
+  });
+  svg.addEventListener('pointermove', function (e) { if (!drag) return; if (!drag.moved && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 4) return; drag.moved = true; var p = point(e); moveTo(drag.id, p[0] + drag.dx, p[1] + drag.dy, drag.key, e.altKey); });
+  ['pointerup', 'pointercancel'].forEach(function (n) { svg.addEventListener(n, function () { drag = null; }); });
+  svg.addEventListener('dblclick', function (e) { if (e.target.closest('.grab')) return; var p = point(e); if (p[0] > 0 && p[1] > 0 && p[0] < F && p[1] < F) add('drive', p[0], p[1]); });
+  svg.addEventListener('keydown', function (e) { if (e.ctrlKey || e.metaKey) return; var g = e.target.closest('.grab'); if (g && keys(e, g.getAttribute('data-g'))) e.stopPropagation(); });
+  function size() { var b = svg.getBoundingClientRect(), w = Math.min(b.width / (F + 2 * EDGE), b.height / VIEW); drawBar(); moveRobot(); if (w > 20 && Math.abs(1 / w - px) > px * .01) { px = 1 / w; drawField(); drawPath(); } }
+  if (window.ResizeObserver) new ResizeObserver(size).observe($('field')); else addEventListener('resize', size); size();
+}
+
+/* ---------- top of the page ---------- */
+/* On the website the guide is one folder up. In a copy of the project it is inside ftc-lib. */
+var local = location.protocol === 'file:';
+function findDocs() { if (!local && !/\.github\.io$/.test(location.hostname) && window.fetch) fetch('../pages/auto-builder.html', {method: 'HEAD'}).then(function (r) { if (!r.ok) { local = true; speak(); later(); } }, function () { /* offline: the links stay as they are */ }); }
+function docs(path) { var home = local ? '../ftc-lib/docs/' : '../'; return home + (W.lang === 'ro' ? 'ro/' : '') + path; }
+function speak() {
+  document.documentElement.lang = W.lang; document.title = T('Auto builder') + ' | Kodi Pursuit';
+  Array.prototype.forEach.call(document.querySelectorAll('[data-t]'), function (n) { n.textContent = T(n.getAttribute('data-t')); });
+  function name(id, s) { $(id).setAttribute('aria-label', T(s)); $(id).title = T(s); }
+  name('undo', 'Undo'); name('redo', 'Redo'); name('theme', 'Change between light and dark'); $('home').setAttribute('aria-label', T('Kodi Pursuit, first page')); $('name').setAttribute('aria-label', T('Name of the Auto')); $('scrub').setAttribute('aria-label', T('Time in the Auto'));
+  svg.setAttribute('aria-label', T('Field from above. The points can be dragged or moved with the arrow keys.'));
+  $('lang').textContent = W.lang === 'ro' ? 'EN' : 'RO'; $('lang').setAttribute('aria-label', W.lang === 'ro' ? 'English' : 'Română'); $('home').href = docs('index.html'); $('docs2').href = $('docs').href = docs('pages/auto-builder.html'); $('play').textContent = T(playing ? 'Pause' : 'Play');
+}
+function openFile(file) {
+  if (!file) return; if (file.size > 1e6) { toast(T('This is not an Auto file from this page.')); return; }
+  file.text().then(function (s) { var a = null; try { a = A.clean(JSON.parse(s)); } catch (e) { a = null; } if (!a) { toast(T('This is not an Auto file from this page.')); return; } play(false); sel = null; time = 0; change(function () { auto = a; }); drawField(); toast(T('Opened {0}', [a.name])); }, function () { toast(T('This is not an Auto file from this page.')); });
+}
+function save() { download((C.className(auto.name) || 'Auto') + '.json', JSON.stringify(auto, null, 1) + '\n', 'application/json'); }
+
+var stored = null; try { stored = A.clean(JSON.parse(read('auto'))); } catch (e) { stored = null; }
+auto = A.tidy(stored || A.example()); unit = read('unit') === 'in' ? 'in' : 'cm'; library = ['pedro', 'road'].indexOf(read('library')) >= 0 ? read('library') : 'kodi';
+W.lang = (read('lang') || navigator.language || 'en').slice(0, 2) === 'ro' ? 'ro' : 'en';
+sim = A.run(auto); notes = A.check(auto, sim);
+$('undo').appendChild(icon(BACK)); $('redo').appendChild(icon(AGAIN));
+build(); speak(); findDocs(); drawField(); setTab('steps'); update();
+$('undo').onclick = function () { step(undo, redo); drawField(); }; $('redo').onclick = function () { step(redo, undo); drawField(); };
+$('save').onclick = save; $('open').onclick = function () { $('pick').click(); }; $('pick').onchange = function () { openFile(this.files[0]); this.value = ''; };
+$('fresh').onclick = function () { play(false); sel = null; time = 0; change(function (a) { auto = A.empty(a.robot, a.field); }); toast(T('New Auto. Undo brings the old one back.')); };
+$('name').onchange = function () { var v = this.value; change(function (a) { a.name = v; }); this.value = auto.name; };
+$('play').onclick = function () { play(!playing); }; $('scrub').oninput = function () { if (playing) play(false); seek(+this.value); };
+$('lang').onclick = function () { W.lang = W.lang === 'ro' ? 'en' : 'ro'; write('lang', W.lang); speak(); drawField(); drawPath(); moveRobot(); later(); };
+$('theme').onclick = function () { var d = document.documentElement, dark = d.dataset.theme ? d.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; d.dataset.theme = dark ? 'light' : 'dark'; write('theme', d.dataset.theme); };
+['steps', 'robot', 'code'].forEach(function (t, i, all) { $('t-' + t).onclick = function () { setTab(t); }; $('t-' + t).onkeydown = function (e) { var n = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? 2 : 0; if (n) { n = all[(i + n) % 3]; setTab(n); $('t-' + n).focus(); } }; });
+addEventListener('keydown', function (e) {
+  var typing = /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName) && e.target.type !== 'range', k = e.key.toLowerCase();
+  if ((e.ctrlKey || e.metaKey) && k === 's') { e.preventDefault(); if (typing) e.target.blur(); save(); return; }
+  if (typing) return;
+  if ((e.ctrlKey || e.metaKey) && (k === 'z' || k === 'y')) { e.preventDefault(); if (k === 'y' || e.shiftKey) step(redo, undo); else step(undo, redo); drawField(); return; }
+  if (e.key === ' ' && e.target.tagName !== 'BUTTON' && e.target.tagName !== 'A') { e.preventDefault(); play(!playing); }
+});
+})();
