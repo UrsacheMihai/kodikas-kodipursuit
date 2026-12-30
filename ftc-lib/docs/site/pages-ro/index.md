@@ -5,6 +5,7 @@
 @cards
 Abia încep | setup | Instalează uneltele, adaugă biblioteca și pune codul tău pe robot.
 Vreau ca robotul să meargă | lesson-drive | Cinci lecții scurte, de la prima roată care se învârte la un Auto reglat.
+Vreau să plănuiesc un Auto | auto-builder | Desenează-l pe teren, încearcă-l în browser și ia codul.
 Vreau să desenez un traseu | paths#incearca | Trage puncte pe un teren și copiază codul Java.
 Ceva nu merge | problems | Caută ce vezi și află cum se repară.
 

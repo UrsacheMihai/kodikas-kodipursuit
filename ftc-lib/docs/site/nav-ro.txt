@@ -21,7 +21,8 @@ Ghiduri
   calibration | Calibrare
   maths | Unelte matematice
 Unelte
-  tools | Auto builder și Simulator
+  auto-builder | Constructor de Auto
+  tools | Simulator
 Ajutor
   problems | Când ceva nu merge
   words | Dicționar

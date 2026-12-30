@@ -220,7 +220,7 @@ public class Site implements Doclet {
                 + "<pre><code data-example=\"" + name + "\">" + java(code) + "</code></pre></figure>\n";
     }
 
-    static final Pattern TOKEN = Pattern.compile("(//[^\\n]*|/\\*[\\s\\S]*?\\*/)|(\"(?:\\\\.|[^\"\\\\])*\")|(@\\w+)|\\b(abstract|boolean|break|case|class|double|else|extends|false|final|for|if|implements|import|int|long|new|null|package|private|protected|public|return|static|super|this|true|void|while)\\b|\\b(\\d[\\d_.eEfL]*)\\b|\\b([A-Z]\\w*[a-z]\\w*)\\b|\\b(\\w+)(?=\\()");
+    static final Pattern TOKEN = Pattern.compile("((?<!:)//[^\\n]*|/\\*[\\s\\S]*?\\*/)|(\"(?:\\\\.|[^\"\\\\])*\"|'[^'\\n]*')|(@\\w+)|\\b(abstract|boolean|break|case|class|double|else|extends|false|final|for|if|implements|import|int|long|new|null|package|private|protected|public|return|static|super|this|true|void|while)\\b|\\b(\\d[\\d_.eEfL]*)\\b|\\b([A-Z]\\w*[a-z]\\w*)\\b|\\b(\\w+)(?=\\()");
     static final String[] KIND = {"", "c", "s", "a", "k", "n", "t", "f"};
 
     static String java(String code) {

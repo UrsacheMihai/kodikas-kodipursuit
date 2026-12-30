@@ -21,7 +21,8 @@ Guides
   calibration | Calibration
   maths | Maths tools
 Tools
-  tools | Auto builder and Simulator
+  auto-builder | Auto builder
+  tools | Simulator
 Help
   problems | When something goes wrong
   words | Word list
