@@ -448,6 +448,42 @@ The sensor must turn exactly once when the wheel turns once. You tell the class 
 
 Small changes of the power are not sent, but a stop always is. The page [Swerve drive](swerve#set-up-the-wheels) goes through the setup step by step.
 
+## hardware.FakeRobot
+
+The start of every test with fake devices. It holds the hardware map and the clock.
+
+@code fakeopmode
+
+`run` plays your loop, and `step` lets time pass without your code. The page [Fake motors and sensors](fakes) explains all of it.
+
+## hardware.FakeMotor
+
+A motor with an encoder that exists only in a test. `device()` is what your code sees, and everything else is the truth.
+
+@code fakefault
+
+| Need | Call |
+|---|---|
+| a lift or an arm | `setWeight`, `setStops` |
+| a flywheel | `setSpeedUpSeconds` |
+| a fault | `setEncoderLoose`, `setDead`, `setPowerWiresSwapped`, `setBlocked`, `setBlockedAbove` |
+| to turn it by hand | `moveTo` |
+| what really happened | `getTicks`, `getSpeed`, `getPower` |
+
+All positions are encoder ticks. The page [Fake motors and sensors](fakes) shows a whole test.
+
+## hardware.FakeServo
+
+A servo that exists only in a test. It moves as fast as you say, and `getPosition` is where it really is. The code on the robot could never know that.
+
+@code fakesensor
+
+## hardware.FakeDistanceSensor
+
+A distance sensor that exists only in a test. `setMeters` puts something in front of it, and `setUnplugged` pulls out its cable.
+
+@code fakesensor
+
 ## logging.DataLog
 
 Telemetry is gone when the match is over. This class keeps the values you choose, 20 times per second, and writes them to a table that any spreadsheet can open.

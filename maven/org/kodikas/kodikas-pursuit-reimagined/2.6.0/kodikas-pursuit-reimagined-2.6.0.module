@@ -1,0 +1,78 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "org.kodikas",
+    "module": "kodikas-pursuit-reimagined",
+    "version": "2.6.0",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "9.1.0"
+    }
+  },
+  "variants": [
+    {
+      "name": "releaseVariantReleaseApiPublication",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.libraryelements": "aar",
+        "org.gradle.usage": "java-api"
+      },
+      "files": [
+        {
+          "name": "kodikas-pursuit-reimagined-2.6.0.aar",
+          "url": "kodikas-pursuit-reimagined-2.6.0.aar",
+          "size": 233733,
+          "sha512": "8e7bbc3b3026e1b1fe2073a890056fee7478c44566d5f3527456f1782a050d38b5677730c7806e53453cbd9cedb31ae33a8f576ec6e455f7db4256d31e8fdb41",
+          "sha256": "5ea372d321de5ddea1c6b8cbf953ea2c037e6f1a5fa721c1f3fd9520fdb2a817",
+          "sha1": "ff30d2e6ff279211817d4e5980bcb34774a097db",
+          "md5": "68af3d8a60fc9fbf78b0c2deed368c31"
+        }
+      ]
+    },
+    {
+      "name": "releaseVariantReleaseRuntimePublication",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.libraryelements": "aar",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "kodikas-pursuit-reimagined-2.6.0.aar",
+          "url": "kodikas-pursuit-reimagined-2.6.0.aar",
+          "size": 233733,
+          "sha512": "8e7bbc3b3026e1b1fe2073a890056fee7478c44566d5f3527456f1782a050d38b5677730c7806e53453cbd9cedb31ae33a8f576ec6e455f7db4256d31e8fdb41",
+          "sha256": "5ea372d321de5ddea1c6b8cbf953ea2c037e6f1a5fa721c1f3fd9520fdb2a817",
+          "sha1": "ff30d2e6ff279211817d4e5980bcb34774a097db",
+          "md5": "68af3d8a60fc9fbf78b0c2deed368c31"
+        }
+      ]
+    },
+    {
+      "name": "releaseVariantReleaseSourcePublication",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "kodikas-pursuit-reimagined-2.6.0-sources.jar",
+          "url": "kodikas-pursuit-reimagined-2.6.0-sources.jar",
+          "size": 209422,
+          "sha512": "b0fbd36938bbaea5ff0558688cc28b578c291f4cf1f12dc06f9d2e73c95e9c3dece5d870c06c3e678e0da4d7ae919cc41a8ba1c19447670ad7d20c31bfd33aa2",
+          "sha256": "2fecd218b8256eb1e36b4b50a86a473f6b965b6e1e703e960356baaa3335e651",
+          "sha1": "8b2850d22d95d431b18d7164b821c4cfecedc79a",
+          "md5": "3a6d0ff58e87d055719cfe7c7d1bc2c4"
+        }
+      ]
+    }
+  ]
+}

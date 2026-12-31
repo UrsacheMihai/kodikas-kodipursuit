@@ -319,7 +319,7 @@ public class Site implements Doclet {
             String kind = op.group(1).contains("Auto") ? "Autonomous" : "TeleOp";
             return "@" + kind + "(name = \"" + op.group(1) + "\")\npublic class " + op.group(1) + code.substring(op.end());
         }
-        return code.replaceFirst("^static final class", "public final class").replaceFirst("^public static class", "public class");
+        return code.replaceFirst("^static final class", "public final class").replaceFirst("(?m)^public static class", "public class");
     }
 
     static String cut(String body) {

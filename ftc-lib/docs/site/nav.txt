@@ -27,6 +27,7 @@ Guides
   swerve | Swerve drive
   hardware | Motors, servos and battery
   mechanisms | Lift and arm
+  fakes | Fake motors and sensors
   logging | Record a run
   calibration | Calibration
   maths | Maths tools

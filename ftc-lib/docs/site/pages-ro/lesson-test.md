@@ -33,6 +33,8 @@ Un test poate apăsa singur butoanele unui OpMode. Fiecare apel este un pas din 
 | `tickLoop(0.02)` | o buclă de 20 ms |
 | `stopMatch()` | STOP |
 
+Motoarele și senzorii OpMode-ului pot fi falși și poți chiar să îi strici. Pagina [Motoare și senzori falși](fakes) are un test întreg de copiat.
+
 ## Ce nu poate arăta un test
 
 :::note

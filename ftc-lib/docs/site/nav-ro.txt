@@ -27,6 +27,7 @@ Ghiduri
   swerve | Șasiu swerve
   hardware | Motoare, servouri și baterie
   mechanisms | Lift și braț
+  fakes | Motoare și senzori falși
   logging | Înregistrează o rulare
   calibration | Calibrare
   maths | Unelte matematice

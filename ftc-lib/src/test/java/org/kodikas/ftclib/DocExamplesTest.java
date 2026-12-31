@@ -418,7 +418,7 @@ public class DocExamplesTest {
                 .replaceFirst("^abstract static class (\\w+)",
                         "@TeleOp(name = \"$1\")\npublic class $1")
                 .replaceFirst("^static final class", "public final class")
-                .replaceFirst("^public static class", "public class");
+                .replaceFirst("(?m)^public static class", "public class");
     }
 
     private static String cut(String source, String name) {

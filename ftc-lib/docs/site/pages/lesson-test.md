@@ -33,6 +33,8 @@ A test can press the buttons of an OpMode itself. Each call is one step of a mat
 | `tickLoop(0.02)` | one loop of 20 ms |
 | `stopMatch()` | STOP |
 
+The motors and sensors of the OpMode can be fake ones, and you can even break them. The page [Fake motors and sensors](fakes) has a whole test to copy.
+
 ## What a test cannot show
 
 :::note

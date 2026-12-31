@@ -4,19 +4,24 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
+import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.AnalogInput;
 import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
+import com.qualcomm.robotcore.hardware.DistanceSensor;
 import com.qualcomm.robotcore.hardware.Gamepad;
 import com.qualcomm.robotcore.hardware.HardwareMap;
+import com.qualcomm.robotcore.hardware.Servo;
 import java.io.File;
 import java.lang.reflect.Proxy;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.function.IntSupplier;
 import org.firstinspires.ftc.robotcore.external.Telemetry;
+import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
+import org.junit.Before;
 import org.junit.Rule;
 import org.junit.Test;
 import org.junit.rules.TemporaryFolder;
@@ -39,6 +44,10 @@ import org.kodikas.ftclib.drive.SwerveDrive;
 import org.kodikas.ftclib.drive.SwerveModule;
 import org.kodikas.ftclib.drive.SwerveSteering;
 import org.kodikas.ftclib.hardware.CachedMotor;
+import org.kodikas.ftclib.hardware.FakeDistanceSensor;
+import org.kodikas.ftclib.hardware.FakeMotor;
+import org.kodikas.ftclib.hardware.FakeRobot;
+import org.kodikas.ftclib.hardware.FakeServo;
 import org.kodikas.ftclib.hardware.KodiOpMode;
 import org.kodikas.ftclib.hardware.PowerBudgeter;
 import org.kodikas.ftclib.hardware.ServoSteering;
@@ -696,6 +705,96 @@ PowerRobot robot = new PowerRobot();
         double power = pid.calculate(headingWanted, headingNow, dtSeconds);
         // doc:end
         assertEquals(0.4, power, 1.0e-12);
+    }
+
+    // doc:begin faketeleop
+    @TeleOp(name = "Lift")
+    public static class LiftTeleOp extends KodiOpMode {
+        private Lift lift;
+
+        @Override
+        protected void onInit() {
+            DcMotorEx device = hardwareMap.get(DcMotorEx.class, "lift");
+            CachedMotor motor = new CachedMotor(device, PowerBudgeter.PriorityTier.CRITICAL_BALLISTICS, null);
+            motor.configure(DcMotorSimple.Direction.FORWARD,
+                    DcMotor.RunMode.RUN_WITHOUT_ENCODER, DcMotor.ZeroPowerBehavior.BRAKE);
+            lift = new Lift(3, device::getCurrentPosition, 4000, 0.60, 0.12,
+                    new PidController(8.0, 0.0, 0.50, 0.0), motor);
+            getScheduler().registerSubsystem(lift);
+            getScheduler().registerTrigger(new Trigger(() -> gamepad2.y)).onTrue(lift.moveTo(0.45, 2.0));
+        }
+
+        @Override
+        protected void onStop() {
+            lift.stop();
+        }
+    }
+    // doc:end
+
+    // doc:begin fakeopmode
+    public static class LiftTeleOpTest {
+        private final FakeRobot robot = new FakeRobot();
+        private final FakeMotor motor = robot.addMotor("lift", 4000) // name, ticks per second at full power
+                .setStops(0, 2500)                                   // the bottom and the top, in ticks
+                .setWeight(0.12);                                    // power that carries the weight
+        private final LiftTeleOp opMode = new LiftTeleOp();
+
+        @Before
+        public void pressInitAndStart() {
+            opMode.hardwareMap = robot.hardwareMap();
+            opMode.gamepad1 = new Gamepad();
+            opMode.gamepad2 = new Gamepad();
+            opMode.initialize();
+            opMode.startMatch();
+        }
+
+        @Test
+        public void yLiftsIt() {
+            opMode.gamepad2.y = true;
+            robot.run(2.0, opMode::tickLoop);          // two seconds of the match
+            assertEquals(1800, motor.getTicks(), 50);  // 0.45 m
+        }
+    }
+    // doc:end
+
+    public static class LiftFaultTest extends LiftTeleOpTest {
+        private final FakeRobot robot = super.robot;
+        private final FakeMotor motor = super.motor;
+        private final LiftTeleOp opMode = super.opMode;
+
+        // doc:begin fakefault
+        @Test
+        public void aLooseEncoderSwitchesTheMotorOff() {
+            motor.setEncoderLoose(true);
+            opMode.gamepad2.y = true;
+            robot.run(1.0, opMode::tickLoop);
+            assertEquals(0.0, motor.getPower(), 0.0);
+        }
+        // doc:end
+
+        @Test
+        public void somethingInTheWayToo() {
+            motor.setBlockedAbove(700);
+            opMode.gamepad2.y = true;
+            robot.run(1.5, opMode::tickLoop);
+            assertEquals(0.0, motor.getPower(), 0.0);
+        }
+    }
+
+    @Test
+    public void theFakeSensorAndServoExamplesWork() {
+        // doc:begin fakesensor
+        FakeRobot robot = new FakeRobot();
+        FakeServo claw = robot.addServo("claw", 0.6);                       // 0.6 s from 0 to 1
+        FakeDistanceSensor front = robot.addDistanceSensor("front", 2.0);   // sees up to 2 m
+
+        front.setMeters(0.08);          // now something is 8 cm away
+
+        Servo servo = robot.hardwareMap().get(Servo.class, "claw");
+        DistanceSensor sensor = robot.hardwareMap().get(DistanceSensor.class, "front");
+        robot.run(1.0, dt -> servo.setPosition(sensor.getDistance(DistanceUnit.CM) < 10 ? 1.0 : 0.0));
+        assertEquals(1.0, claw.getPosition(), 0.01);                        // it really is closed
+        // doc:end
     }
 
     private static final class PowerRobot {

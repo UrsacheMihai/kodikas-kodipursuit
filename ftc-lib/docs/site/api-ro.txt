@@ -6325,3 +6325,189 @@ Works out the power and looks for a jam. The scheduler calls it once per loop.
 Sends the power to every motor. The scheduler calls it once per loop, after `compute`.
 = Trimite puterea la toate motoarele. Scheduler-ul o apelează o dată pe buclă, după `compute`.
 
+A distance sensor for tests on a PC. The test says what is in front of it. Create it with `FakeRobot`.
+= Un senzor de distanță pentru teste pe calculator. Testul spune ce are în față. Creează-l cu `FakeRobot`.
+
+Returns the sensor as your robot code sees it.
+= Returnează senzorul așa cum îl vede programul robotului.
+
+Puts something in front of the sensor.
+= Pune ceva în fața senzorului.
+
+distance, at least 0. Farther than the sensor can measure means that it sees nothing.
+= distanța, cel puțin 0. Mai departe decât poate măsura senzorul înseamnă că nu vede nimic.
+
+Lets the distance follow something else, for example how far a fake motor has turned.
+= Lasă distanța să urmeze altceva, de exemplu cât s-a rotit un motor fals.
+
+asked at every reading; below 0 or not a number means that the sensor sees nothing
+= întrebat la fiecare citire; sub 0 sau o valoare care nu este număr înseamnă că senzorul nu vede nimic
+
+Pulls the cable out or plugs it in again. Without a cable the code reads `DistanceSensor.distanceOutOfRange`.
+= Scoate cablul sau îl conectează la loc. Fără cablu programul citește `DistanceSensor.distanceOutOfRange`.
+
+true to pull it out
+= true ca să îl scoți
+
+A motor with an encoder for tests on a PC. It needs time to speed up, it can carry a weight and it can break. Create it with `FakeRobot`. <p>`device` is what your robot code sees. Everything else is the truth, which only the test sees. After a fault the two are not the same, and that is what you want to test. All positions here are encoder ticks, and they grow when the motor gets positive power in the direction `FORWARD`.</p> <p>The numbers are simple ones and not measured on a real motor. In the modes with an encoder the fake hub uses its own fixed gains, so it ignores the PIDF numbers that your code sets.</p>
+= Un motor cu encoder pentru teste pe calculator. Are nevoie de timp ca să accelereze, poate căra o greutate și se poate strica. Creează-l cu `FakeRobot`. <p>`device` este ce vede programul robotului. Tot restul este adevărul, pe care îl vede doar testul. După un defect cele două nu mai sunt la fel, și tocmai asta vrei să testezi. Toate pozițiile de aici sunt tickuri de encoder și cresc când motorul primește putere pozitivă în direcția `FORWARD`.</p> <p>Numerele sunt simple și nu sunt măsurate pe un motor real. În modurile cu encoder, hubul fals folosește propriile lui numere fixe, așa că ignoră numerele PIDF setate de programul tău.</p>
+
+Returns the motor as your robot code sees it.
+= Returnează motorul așa cum îl vede programul robotului.
+
+Sets the two places where the mechanism cannot go any farther, such as the bottom and the top of a lift.
+= Setează cele două locuri dincolo de care mecanismul nu poate merge, cum ar fi partea de jos și partea de sus a unui lift.
+
+lower end, not above where the motor is now
+= capătul de jos, nu mai sus decât este motorul acum
+
+upper end, not below where the motor is now
+= capătul de sus, nu mai jos decât este motorul acum
+
+this motor
+= acest motor
+
+Gives the motor something to carry that is equally heavy everywhere, such as a lift.
+= Dă motorului ceva de cărat care este la fel de greu peste tot, cum ar fi un lift.
+
+power that just carries it. Without that power it sinks towards smaller ticks.
+= puterea care abia îl ține. Fără ea coboară spre tickuri mai mici.
+
+Gives the motor something to carry whose weight depends on the position, such as an arm.
+= Dă motorului ceva de cărat a cărui greutate depinde de poziție, cum ar fi un braț.
+
+gets the position in ticks and returns the power that just carries it there
+= primește poziția în tickuri și returnează puterea care abia îl ține acolo
+
+Sets how slowly the motor changes its speed. After this time it has done 63 % of a change. It is 0.05 s until you change it. A heavy flywheel may need 0.5 s or more.
+= Setează cât de încet își schimbă motorul viteza. După acest timp a făcut 63 % dintr-o schimbare. Este 0.05 s până o schimbi. O volantă grea poate avea nevoie de 0.5 s sau mai mult.
+
+at least 0.01
+= cel puțin 0.01
+
+Moves the mechanism by hand. The encoder counts along, unless it is loose.
+= Mută mecanismul cu mâna. Encoderul numără și el, dacă nu este desprins.
+
+new real position, between the two ends
+= noua poziție reală, între cele două capete
+
+Returns where the motor really is, in ticks. A reset or a loose encoder does not change it.
+= Returnează unde este motorul cu adevărat, în tickuri. O resetare sau un encoder desprins nu schimbă valoarea.
+
+Returns how fast the motor really turns, in ticks per second.
+= Returnează cât de repede se rotește motorul cu adevărat, în tickuri pe secundă.
+
+Returns the power that really turned the motor in the last step, from -1 to 1.
+= Returnează puterea care a rotit cu adevărat motorul în ultimul pas, de la -1 la 1.
+
+Pulls out the encoder cable or plugs it in again. While it is out the count stands still, and what it missed stays missing.
+= Scoate cablul encoderului sau îl conectează la loc. Cât timp este scos, numărătoarea stă pe loc, iar ce a pierdut rămâne pierdut.
+
+Pulls out the power cable or plugs it in again. The code cannot see that, except by the encoder and the current.
+= Scoate cablul de alimentare sau îl conectează la loc. Programul nu poate vedea asta decât prin encoder și curent.
+
+Swaps the two power wires, so the motor turns the other way while the encoder still counts the truth.
+= Inversează cele două fire de alimentare, așa că motorul se rotește invers, iar encoderul numără în continuare adevărul.
+
+true to swap them, false to put them right
+= true ca să le inversezi, false ca să le pui la loc
+
+Holds the motor where it is, or lets it go again.
+= Ține motorul pe loc sau îi dă drumul.
+
+true to hold it
+= true ca să îl ții
+
+Puts something in the way, so the mechanism cannot go up past this place. Down still works.
+= Pune ceva în cale, așa că mecanismul nu poate urca mai sus de acest loc. Coborârea funcționează în continuare.
+
+where it gets stuck, or `Double.POSITIVE_INFINITY` to take it away
+= unde se blochează sau `Double.POSITIVE_INFINITY` ca să iei obstacolul
+
+Motors, servos and sensors for tests on a PC. Time only passes when the test says so, so a test always gives the same result. <p>Add the devices first. Then give `hardwareMap` to your OpMode, or give `device()` of one device to the class you want to test. Use it in tests only, never on the robot.</p>
+= Motoare, servouri și senzori pentru teste pe calculator. Timpul trece doar când spune testul, așa că un test dă mereu același rezultat. <p>Adaugă întâi dispozitivele. Apoi dă `hardwareMap` OpMode-ului tău sau dă `device()` al unui dispozitiv clasei pe care vrei să o testezi. Folosește-l doar în teste, niciodată pe robot.</p>
+
+Creates a robot without any devices.
+= Creează un robot fără niciun dispozitiv.
+
+Adds a motor with its encoder. Use one for a dead wheel too: move it with `FakeMotor.moveTo`.
+= Adaugă un motor cu encoderul lui. Folosește unul și pentru o roată care doar măsoară: mut-o cu `FakeMotor.moveTo`.
+
+name in the robot configuration
+= numele din configurația robotului
+
+encoder ticks per second at full power without a load
+= tickuri de encoder pe secundă la putere maximă, fără sarcină
+
+the new motor
+= motorul nou
+
+Adds a servo. It starts in the middle, at 0.5.
+= Adaugă un servo. Pornește din mijloc, de la 0.5.
+
+time from position 0 to position 1
+= timpul de la poziția 0 la poziția 1
+
+the new servo
+= servoul nou
+
+Adds a distance sensor. It sees nothing until you call `FakeDistanceSensor.setMeters`.
+= Adaugă un senzor de distanță. Nu vede nimic până nu apelezi `FakeDistanceSensor.setMeters`.
+
+farthest distance it can measure
+= cea mai mare distanță pe care o poate măsura
+
+the new sensor
+= senzorul nou
+
+Returns the hardware map with every device you added. A wrong name or type gives the same error as on the robot. For other devices, put your own fake into it with `put`.
+= Returnează harta hardware cu toate dispozitivele adăugate. Un nume sau un tip greșit dă aceeași eroare ca pe robot. Pentru alte dispozitive, pune în ea propriul tău dispozitiv fals cu `put`.
+
+hardware map for `opMode.hardwareMap`
+= harta hardware pentru `opMode.hardwareMap`
+
+Plays one loop after the other: first your code, then everything moves for the time of one loop.
+= Rulează buclele una după alta: întâi codul tău, apoi totul se mișcă pe durata unei bucle.
+
+how long, from 0 to 3600
+= cât timp, de la 0 la 3600
+
+your code; it gets the time of one loop in seconds, for example `opMode::tickLoop`
+= codul tău; primește durata unei bucle în secunde, de exemplu `opMode::tickLoop`
+
+Lets time pass without running any code.
+= Lasă timpul să treacă fără să ruleze niciun cod.
+
+Sets how long one loop takes in `run`. It is 0.02 s until you change it. Try 0.05 to see what your code does in slow loops.
+= Setează cât durează o buclă în `run`. Este 0.02 s până o schimbi. Încearcă 0.05 ca să vezi ce face codul tău în bucle lente.
+
+greater than 0, at most 3600
+= mai mare decât 0, cel mult 3600
+
+Returns how much time has passed in the test, in seconds.
+= Returnează cât timp a trecut în test, în secunde.
+
+A servo for tests on a PC. It needs time to move, and the test sees where it really is. Your code only sees the last command, as on the robot. Create it with `FakeRobot`. <p>The pulse range is remembered but changes nothing: 0 and 1 are always the two ends.</p>
+= Un servo pentru teste pe calculator. Are nevoie de timp ca să se miște, iar testul vede unde este cu adevărat. Programul tău vede doar ultima comandă, ca pe robot. Creează-l cu `FakeRobot`. <p>Intervalul de impulsuri este ținut minte, dar nu schimbă nimic: 0 și 1 sunt mereu cele două capete.</p>
+
+Returns the servo as your robot code sees it.
+= Returnează servoul așa cum îl vede programul robotului.
+
+Returns where the servo really is, from 0 to 1. Direction and `scaleRange` do not change it.
+= Returnează unde este servoul cu adevărat, de la 0 la 1. Direcția și `scaleRange` nu schimbă valoarea.
+
+Puts the servo somewhere, for example where it stands before the match.
+= Pune servoul undeva, de exemplu unde stă înainte de meci.
+
+from 0 to 1
+= de la 0 la 1
+
+Breaks or repairs the servo. A dead one never moves, for example because its cable is out.
+= Strică sau repară servoul. Unul mort nu se mișcă niciodată, de exemplu pentru că i-a ieșit cablul.
+
+true to break it
+= true ca să îl strici
+
+Holds the servo where it is, or lets it go again.
+= Ține servoul pe loc sau îi dă drumul.
+

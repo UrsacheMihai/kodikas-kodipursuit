@@ -9,7 +9,9 @@ There is no warranty. Test everything on your own robot, with enough space aroun
 
 ## Which version
 
-This documentation belongs to version 2.5.0.
+This documentation belongs to version 2.6.0.
+
+**New in 2.6.0.** [Fake motors, servos and distance sensors](fakes), to test a whole OpMode on a PC, even with a loose cable. Your code does not need changes.
 
 **New in 2.5.0.** Ready-made classes for a [lift and an arm](mechanisms), with their own PID, tested in simulation only. Your code does not need changes.
 

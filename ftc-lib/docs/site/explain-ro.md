@@ -448,6 +448,42 @@ Senzorul trebuie să facă exact o rotație când roata face o rotație. Îi spu
 
 Schimbările mici ale puterii nu sunt trimise, dar o oprire este trimisă mereu. Pagina [Șasiu swerve](swerve#pregateste-rotile) te trece prin pregătire pas cu pas.
 
+## hardware.FakeRobot
+
+Începutul oricărui test cu dispozitive false. Ține harta hardware și ceasul.
+
+@code fakeopmode
+
+`run` rulează bucla ta, iar `step` lasă timpul să treacă fără programul tău. Pagina [Motoare și senzori falși](fakes) explică totul.
+
+## hardware.FakeMotor
+
+Un motor cu encoder care există doar într-un test. `device()` este ce vede programul tău, iar tot restul este adevărul.
+
+@code fakefault
+
+| Ai nevoie de | Apel |
+|---|---|
+| un lift sau un braț | `setWeight`, `setStops` |
+| o volantă | `setSpeedUpSeconds` |
+| un defect | `setEncoderLoose`, `setDead`, `setPowerWiresSwapped`, `setBlocked`, `setBlockedAbove` |
+| să îl rotești cu mâna | `moveTo` |
+| ce s-a întâmplat cu adevărat | `getTicks`, `getSpeed`, `getPower` |
+
+Toate pozițiile sunt în tickuri de encoder. Pagina [Motoare și senzori falși](fakes) arată un test întreg.
+
+## hardware.FakeServo
+
+Un servo care există doar într-un test. Se mișcă atât de repede cât spui tu, iar `getPosition` este locul unde se află cu adevărat. Programul de pe robot nu ar putea ști asta niciodată.
+
+@code fakesensor
+
+## hardware.FakeDistanceSensor
+
+Un senzor de distanță care există doar într-un test. `setMeters` pune ceva în fața lui, iar `setUnplugged` îi scoate cablul.
+
+@code fakesensor
+
 ## logging.DataLog
 
 Telemetria dispare când se termină meciul. Această clasă păstrează valorile alese de tine, de 20 de ori pe secundă, și le scrie într-un tabel pe care îl poate deschide orice program de calcul tabelar.
