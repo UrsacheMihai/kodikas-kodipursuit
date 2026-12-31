@@ -9,7 +9,11 @@ Nu există nicio garanție. Testează totul pe robotul tău, cu destul spațiu �
 
 ## Ce versiune
 
-Această documentație este pentru versiunea 2.2.0.
+Această documentație este pentru versiunea 2.3.0.
+
+**Nou în 2.3.0.** Un șasiu și un mod de a urma trasee pentru [șasiuri tank](tank), iar orice robot poate acum [să parcurgă un traseu cu spatele](paths#incotro-priveste-robotul). Nu trebuie să schimbi nimic în codul tău.
+
+**Schimbat în unelte odată cu 2.3.0.** Când un drum durează prea mult, un Auto din [constructorul de Auto](auto-builder#4-ia-codul) se termină, în loc să continue din locul greșit. Poți schimba asta. Fișierele exportate mai demult continuă ca înainte, așa că exportă-le din nou. Uneltele îți spun acum și când un fișier nu încape sau când browserul nu îți poate păstra munca.
 
 **Nou în 2.2.0.** Șasiuri gata făcute pentru [mecanum, X și H](drives). Nu trebuie să schimbi nimic în codul tău.
 

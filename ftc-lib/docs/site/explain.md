@@ -294,6 +294,16 @@ It needs three top speeds that you measure: forward, sideways and turning. Then 
 
 The page [Mecanum, X and H drive](drives) shows how to measure the speeds and check the wheels.
 
+## drive.TankDrive
+
+Drives a robot with wheels or tracks on the left and on the right. All motors of one side always do the same.
+
+@code tankdrive
+
+It needs two speeds that you measure: forward and turning. A wish to move sideways is ignored. When one side would need more than full power, both are slowed down together, so the robot stays on the same curve.
+
+The page [Tank drive](tank) shows how to check the wheels and follow a path.
+
 ## hardware.CachedMotor
 
 Sending a power to a motor takes time, even when it is the same power as before. This class sends it only when something changed.
@@ -458,6 +468,7 @@ Works out how fast to turn so that the robot looks the right way. It adds two pa
 | Mode | The robot looks |
 |---|---|
 | `TANGENT` | along the path |
+| `BACKWARDS` | against the path, so the robot drives in reverse |
 | `CONSTANT` | always the same way |
 | `INTERPOLATED` | from one heading to another, evenly over the path |
 | `TARGET_LOCK` | at one point on the field |
@@ -526,6 +537,21 @@ A curve with six control points. The two extra points let it match direction **a
 You rarely place six points by hand. `fromWaypointsAutoC2` needs only two points and two directions. `fromHermite` lets you set the bend at the ends too.
 
 In a path, use `hermiteQuinticTo`.
+
+## pursuit.TankFollower
+
+Does the work of `PursuitFollower` for a robot that cannot move sideways. When it is beside the path, it steers back like a car. When it looks the wrong way, it turns on the spot first.
+
+@code followtank
+
+| You want to | Call once |
+|---|---|
+| follow a path | `start` |
+| turn on the spot | `startTurn` |
+
+Then call `update` in every loop until `isFinished` is true.
+
+At the end it stops level with the end point. A distance to the side stays, and `getDistanceToEndM` tells you how large it is. `requireDrivable` finds a path that a tank drive cannot follow, before the match.
 
 ## pursuit.VelocityEnvelope
 

@@ -348,7 +348,10 @@ Runner.prototype = {
     if (leg && !leg.segs && g.time - this.from >= leg.wait - 1e-9) { if (this.act === 'shoot') this.shooting = false; if (this.act === 'eject') this.ejecting = 0; this.next(); leg = this.legs[this.n]; }
     if (leg && leg.segs) {
       var b = g.bot, e = g.est, c = Math.cos(b.h), s = Math.sin(b.h), v = this.follow.update(e, {x: b.vx * c + b.vy * s, y: -b.vx * s + b.vy * c, w: b.w}, TICK); out.x = v.x; out.y = v.y; out.turn = v.w;
-      if (this.follow.done || g.time - this.from >= leg.limit - 1e-9) this.next();
+      if (this.follow.done) this.next();
+      else if (g.time - this.from >= leg.limit - 1e-9) {
+        if (g.auto.stuck === 'stop') { this.n = this.legs.length; this.follow = null; this.act = ''; this.shooting = false; out.x = out.y = out.turn = 0; g.news.push(['A drive took too long. The Auto ends here.']); } else this.next();
+      }
     }
     if (this.shooting && !g.load.length) this.shooting = false;
     out.shoot = !!this.shooting; out.eject = this.act === 'eject' || this.ejecting > g.time; out.place = !!this.placing; this.placing = false; return out;

@@ -33,9 +33,12 @@ A mecanum robot can look somewhere else than it drives.
 | Method | The robot |
 |---|---|
 | `withHeadingTangent()` | looks along the path. This is the default. |
+| `withBackwardsHeading()` | drives in reverse, with its back along the path |
 | `withConstantHeading(h)` | keeps one heading |
 | `withLinearHeading(end)` | turns evenly along the segment |
 | `withTargetLock(point)` | keeps looking at a point on the field |
+
+A [tank drive](tank) can only do the first two.
 
 ## Speed between segments
 

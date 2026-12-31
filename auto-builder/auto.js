@@ -18,25 +18,42 @@ var SEASON = {
 SEASON.solid = [[SEASON.hive[0], SEASON.hive[1], SEASON.hive[0] + SEASON.foot, SEASON.hive[3]], [SEASON.hive[2] - SEASON.foot, SEASON.hive[1], SEASON.hive[2], SEASON.hive[3]]];
 
 /* ---------- reading ---------- */
-function num(v, low, high, normal) { return typeof v === 'number' && isFinite(v) ? clamp(v, low, high) : normal; }
-function words(v, normal, most) { return typeof v === 'string' ? v.replace(/[\u0000-\u001f\u007f\u2028\u2029]/g, ' ').trim().slice(0, most || 40) : normal; }
-function one(v, list) { return list.indexOf(v) >= 0 ? v : list[0]; }
+/* While inspect() runs, "lost" counts everything that clean() leaves out or replaces. */
+var lost = null;
+function replaced(yes) { if (yes && lost) lost.values++; }
+function need(v) { replaced(v === undefined); return v; }
+function num(v, low, high, normal) { var ok = typeof v === 'number' && isFinite(v), n = ok ? clamp(v, low, high) : normal; replaced(v !== undefined && n !== v); return n; }
+function words(v, normal, most) { var s = typeof v === 'string' ? v.replace(/[\u0000-\u001f\u007f\u2028\u2029]/g, ' ').trim().slice(0, most || 40) : normal; replaced(v !== undefined && s !== v); return s; }
+function one(v, list) { var ok = list.indexOf(v) >= 0; replaced(v !== undefined && !ok); return ok ? v : list[0]; }
+function yes(v) { replaced(v !== undefined && typeof v !== 'boolean'); return v === true; }
+function some(list, good, most, kind) { var ok = list.filter(good); if (lost) { lost[kind] += list.length - ok.length; lost[kind === 'kinds' ? 'steps' : kind] += Math.max(0, ok.length - most); } return ok.slice(0, most); }
 function angle(v, normal) { return num(v, -1e6, 1e6, null) === null ? normal : Math.round(wrap(v * RAD) / RAD * 100) / 100; }
 /* Builds a new Auto from anything, so that a damaged or foreign file can never bring in something unexpected. */
 function clean(raw) {
   if (!raw || typeof raw !== 'object' || raw.kind !== 'kodi-pursuit-auto' || raw.version !== 1 || !Array.isArray(raw.steps)) return null;
   var r = raw.robot || {}, s = raw.start || {};
-  return {kind: 'kodi-pursuit-auto', version: 1, name: words(raw.name, 'My Auto') || 'My Auto', field: one(raw.field, ['season', 'empty']),
+  replaced(raw.robot !== undefined && (!raw.robot || typeof raw.robot !== 'object'));
+  return {kind: 'kodi-pursuit-auto', version: 1, name: words(raw.name, 'My Auto') || 'My Auto', field: one(raw.field, ['season', 'empty']), stuck: one(raw.stuck, ['stop', 'go']),
     robot: {length: num(r.length, .15, .7, .43), width: num(r.width, .15, .7, .43), speed: num(r.speed, .1, 4, 1.3), accel: num(r.accel, .2, 10, 2), brake: num(r.brake, .2, 10, 2), turn: num(r.turn, 20, 700, 220), limit: num(r.limit, 1, 30, 5)},
-    start: {x: num(s.x, 0, FIELD, .9), y: num(s.y, 0, FIELD, .3), h: angle(s.h, 90)},
-    steps: raw.steps.slice(0, MOST_STEPS).filter(function (q) { return q && ['drive', 'turn', 'wait', 'action'].indexOf(q.type) >= 0; }).map(function (q) {
-      if (q.type === 'turn') return {type: 'turn', h: angle(q.h, 0)};
-      if (q.type === 'wait') return {type: 'wait', sec: num(q.sec, 0, 30, 1)};
-      if (q.type === 'action') return {type: 'action', name: words(q.name, 'action'), sec: num(q.sec, 0, 30, 1)};
-      return {type: 'drive', x: num(q.x, 0, FIELD, 1), y: num(q.y, 0, FIELD, 1), curve: q.curve === true, a0: angle(q.a0, 0), k0: num(q.k0, .1, 5, 1), a1: angle(q.a1, 0), k1: num(q.k1, .1, 5, 1),
-        look: one(q.look, ['tangent', 'constant', 'linear', 'point']), h: angle(q.h, 0), px: num(q.px, 0, FIELD, FIELD / 2), py: num(q.py, 0, FIELD, FIELD / 2), through: q.through === true, speed: q.speed === null ? null : num(q.speed, .1, 4, null),
-        events: (Array.isArray(q.events) ? q.events : []).slice(0, MOST_EVENTS).filter(function (e) { return e && typeof e === 'object'; }).map(function (e) { return {name: words(e.name, 'action'), before: num(e.before, 0, 6, .3)}; })};
+    start: {x: num(need(s.x), 0, FIELD, .9), y: num(need(s.y), 0, FIELD, .3), h: angle(need(s.h), 90)},
+    steps: some(raw.steps, function (q) { return q && ['drive', 'turn', 'wait', 'action'].indexOf(q.type) >= 0; }, MOST_STEPS, 'kinds').map(function (q) {
+      if (q.type === 'turn') return {type: 'turn', h: angle(need(q.h), 0)};
+      if (q.type === 'wait') return {type: 'wait', sec: num(need(q.sec), 0, 30, 1)};
+      if (q.type === 'action') return {type: 'action', name: words(need(q.name), 'action'), sec: num(need(q.sec), 0, 30, 1)};
+      replaced(q.events !== undefined && !Array.isArray(q.events));
+      return {type: 'drive', x: num(need(q.x), 0, FIELD, 1), y: num(need(q.y), 0, FIELD, 1), curve: yes(q.curve), a0: angle(q.a0, 0), k0: num(q.k0, .1, 5, 1), a1: angle(q.a1, 0), k1: num(q.k1, .1, 5, 1),
+        look: one(q.look, ['tangent', 'constant', 'linear', 'point']), h: angle(q.h, 0), px: num(q.px, 0, FIELD, FIELD / 2), py: num(q.py, 0, FIELD, FIELD / 2), through: yes(q.through), speed: q.speed === null ? null : num(q.speed, .1, 4, null),
+        events: some(Array.isArray(q.events) ? q.events : [], function (e) { return e && typeof e === 'object'; }, MOST_EVENTS, 'events').map(function (e) { return {name: words(need(e.name), 'action'), before: num(need(e.before), 0, 6, .3)}; })};
     })};
+}
+/* Reads a file and tells what does not fit: {auto, lost: list of [words, values], empty when everything fits}. */
+function inspect(raw) {
+  lost = {steps: 0, kinds: 0, events: 0, values: 0}; var auto, l = lost;
+  try { auto = clean(raw); } finally { lost = null; }
+  return {auto: auto, lost: !auto ? [] : [
+    ['Steps left out, because an Auto has at most {1}: {0}', [l.steps, MOST_STEPS]], ['Steps left out, because this page does not know them: {0}', [l.kinds]],
+    ['Actions on the way left out, because a drive has at most {1}: {0}', [l.events, MOST_EVENTS]], ['Values that were missing or not allowed and are replaced: {0}', [l.values]]
+  ].filter(function (p) { return p[1][0] > 0; })};
 }
 function example() {
   return clean({kind: 'kodi-pursuit-auto', version: 1, name: 'Example', field: 'season', robot: {}, start: {x: .9, y: .218, h: 90}, steps: [
@@ -107,7 +124,7 @@ function plan(auto) {
   return legs;
 }
 function run(auto) {
-  var legs = plan(auto), sim = P.simulate({x: auto.start.x, y: auto.start.y, h: wrap(auto.start.h * RAD)}, legs, 90);
+  var legs = plan(auto), sim = P.simulate({x: auto.start.x, y: auto.start.y, h: wrap(auto.start.h * RAD)}, legs, 90, auto.stuck === 'stop');
   sim.legs = legs;
   sim.times = legs.map(function (l, i) { return sim.times[i] || [sim.total, sim.total]; });
   /* time of every single step, also inside a leg that is driven through */
@@ -139,7 +156,7 @@ function check(auto, sim) {
     if (!wall[i] && q.some(function (p) { return Math.min(p[0], p[1]) < -.005 || Math.max(p[0], p[1]) > FIELD + .005; })) { wall[i] = true; say(i, 'The robot hits the wall.'); }
     if (auto.field === 'season' && !hive[i] && SEASON.solid.some(function (b) { return !apart(q, b, f[1], f[2], f[3], r.length, r.width); })) { hive[i] = true; say(i, 'The robot hits a foot of the Hive.'); }
   });
-  sim.late.forEach(function (n) { say(sim.legs[n].steps[0], 'The robot does not arrive within {0} s and gives up.', [r.limit]); });
+  sim.late.forEach(function (n) { say(sim.legs[n].steps[0], auto.stuck === 'stop' ? 'The robot does not arrive within {0} s. The Auto ends here.' : 'The robot does not arrive within {0} s and goes on with the next step.', [r.limit]); });
   auto.steps.forEach(function (q, i) {
     var b = at[i];
     if (q.type === 'turn' && Math.abs(Math.abs(wrap((q.h - b.h) * RAD)) - Math.PI) < .02 || q.type === 'drive' && q.look === 'linear' && Math.abs(Math.abs(wrap((q.h - b.h) * RAD)) - Math.PI) < .02) say(i, 'Half a turn can go left or right. Use 175° instead of 180° to choose the side.');
@@ -169,5 +186,5 @@ function mirror(auto, how) {
   auto.steps.forEach(function (q) { if (q.type === 'turn') q.h = H(q.h); if (q.type === 'drive') { q.x = X(q.x); q.y = Y(q.y); q.a0 = H(q.a0); q.a1 = H(q.a1); q.h = H(q.h); q.px = X(q.px); q.py = Y(q.py); } });
   return auto;
 }
-root.KodiAuto = {FIELD: FIELD, SEASON: SEASON, AUTO_SECONDS: AUTO_SECONDS, MOST_STEPS: MOST_STEPS, MOST_EVENTS: MOST_EVENTS, RAD: RAD, clean: clean, example: example, empty: empty, angle: angle, walk: walk, canPass: canPass, passes: passes, tidy: tidy, curveOf: curveOf, plan: plan, run: run, check: check, strayed: strayed, mirror: mirror, corners: corners};
+root.KodiAuto = {inspect: inspect, FIELD: FIELD, SEASON: SEASON, AUTO_SECONDS: AUTO_SECONDS, MOST_STEPS: MOST_STEPS, MOST_EVENTS: MOST_EVENTS, RAD: RAD, clean: clean, example: example, empty: empty, angle: angle, walk: walk, canPass: canPass, passes: passes, tidy: tidy, curveOf: curveOf, plan: plan, run: run, check: check, strayed: strayed, mirror: mirror, corners: corners};
 })(window);

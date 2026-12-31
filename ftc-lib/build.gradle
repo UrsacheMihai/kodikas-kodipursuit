@@ -2,7 +2,7 @@ apply plugin: 'com.android.library'
 apply plugin: 'maven-publish'
 
 group = 'org.kodikas'
-version = '2.2.0'
+version = '2.3.0'
 
 android {
     namespace = 'org.kodikas.ftclib'

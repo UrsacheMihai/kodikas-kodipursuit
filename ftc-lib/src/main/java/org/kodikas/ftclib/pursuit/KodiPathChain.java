@@ -355,6 +355,19 @@ public final class KodiPathChain {
         }
 
         /**
+         * Drives the most recently added segment in reverse, with the back of the robot pointing along the path.
+         *
+         * @return {@code this} for fluent chaining
+         */
+        public Builder withBackwardsHeading() {
+            if (count > 0) {
+                segments[count - 1].withBackwardsHeading();
+                currentHeadingRad = segments[count - 1].endHeadingRad;
+            }
+            return this;
+        }
+
+        /**
          * Configures the most recently added segment to hold a constant field heading.
          *
          * @param headingRad constant desired heading in NWU radians

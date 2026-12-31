@@ -19,6 +19,8 @@ import org.kodikas.ftclib.command.Command;
 import org.kodikas.ftclib.command.Commands;
 import org.kodikas.ftclib.command.KodiScheduler;
 import org.kodikas.ftclib.command.Subsystem;
+import org.kodikas.ftclib.drive.Drive;
+import org.kodikas.ftclib.drive.TankDrive;
 import org.kodikas.ftclib.hardware.CachedMotor;
 import org.kodikas.ftclib.hardware.CachedServo;
 import org.kodikas.ftclib.hardware.KodiOpMode;
@@ -31,6 +33,7 @@ import org.kodikas.ftclib.pursuit.KodiPathChain;
 import org.kodikas.ftclib.pursuit.PursuitFollower;
 import org.kodikas.ftclib.pursuit.PathConstraints;
 import org.kodikas.ftclib.pursuit.QuinticBezier;
+import org.kodikas.ftclib.pursuit.TankFollower;
 import org.kodikas.ftclib.pursuit.VelocityEnvelope;
 import org.kodikas.ftclib.calibration.DeadWheelSpinCalibrator;
 import org.kodikas.ftclib.localization.PoseEstimator;
@@ -358,6 +361,144 @@ public class DocLessonsTest {
         }
     }
     // doc:end
+
+    // doc:begin followtank
+    static final class FollowTankPath implements Command {
+        private final TankFollower follower = new TankFollower();
+        private final ChassisSpeeds wanted = new ChassisSpeeds();
+        private final Drive drive;
+        private final Odometry odometry;
+        private final KodiPathChain path;
+        private final KodiScheduler scheduler;
+
+        FollowTankPath(Drive drive, Odometry odometry,
+                KodiPathChain path, KodiScheduler scheduler) {
+            TankFollower.requireDrivable(path); // finds a wrong heading already in INIT
+            this.drive = drive;
+            this.odometry = odometry;
+            this.path = path;
+            this.scheduler = scheduler;
+        }
+
+        @Override
+        public int requirementsMask() {
+            return drive.requirementMask();
+        }
+
+        @Override
+        public void init() {
+            follower.start(path);
+        }
+
+        @Override
+        public void execute(double dtSeconds) {
+            follower.update(odometry.pose(), odometry.robotSpeed(),
+                    dtSeconds, scheduler, wanted);
+            drive.setSpeeds(wanted);
+        }
+
+        @Override
+        public boolean isFinished() {
+            return follower.isFinished();
+        }
+
+        @Override
+        public void end(boolean interrupted) {
+            follower.cancel();
+            wanted.clear();
+            drive.setSpeeds(wanted);
+        }
+    }
+    // doc:end
+
+    // doc:begin tankturn
+    static final class TurnTank implements Command {
+        private final TankFollower follower = new TankFollower();
+        private final ChassisSpeeds wanted = new ChassisSpeeds();
+        private final Drive drive;
+        private final Odometry odometry;
+        private final double headingRad;
+
+        TurnTank(Drive drive, Odometry odometry, double headingRad) {
+            this.drive = drive;
+            this.odometry = odometry;
+            this.headingRad = headingRad;
+        }
+
+        @Override
+        public int requirementsMask() {
+            return drive.requirementMask();
+        }
+
+        @Override
+        public void init() {
+            follower.startTurn(headingRad, PathConstraints.DEFAULT);
+        }
+
+        @Override
+        public void execute(double dtSeconds) {
+            follower.update(odometry.pose(), odometry.robotSpeed(),
+                    dtSeconds, null, wanted);
+            drive.setSpeeds(wanted);
+        }
+
+        @Override
+        public boolean isFinished() {
+            return follower.isFinished();
+        }
+
+        @Override
+        public void end(boolean interrupted) {
+            follower.cancel();
+            wanted.clear();
+            drive.setSpeeds(wanted);
+        }
+    }
+    // doc:end
+
+    @Test
+    public void aTankDrivesOutBackAndTurns() {
+        CachedMotor frontLeft = noMotor();
+        CachedMotor frontRight = noMotor();
+        CachedMotor backLeft = noMotor();
+        CachedMotor backRight = noMotor();
+        // doc:begin tankdrive
+        // Subsystem number, then the top speeds you measured: forward (m/s) and turning (rad/s).
+        TankDrive drive = new TankDrive(1, 1.8, 6.0,
+                new CachedMotor[] {frontLeft, backLeft},
+                new CachedMotor[] {frontRight, backRight});
+        // doc:end
+        FakePinpoint pinpoint = new FakePinpoint();
+        Odometry odometry = new Odometry(pinpoint);
+        KodiScheduler scheduler = new KodiScheduler();
+        scheduler.registerSubsystems(odometry, drive);
+        // doc:begin tankpath
+        Pose2d start = Pose2d.of(0.30, 0.60, 0.0);
+        KodiPathChain path = KodiPathChain.builder(start)
+                .hermiteQuinticTo(
+                        Vec2d.of(1.50, 1.20), Vec2d.of(1.2, 0.0), Vec2d.of(1.2, 0.0))
+                .lineTo(Vec2d.of(0.80, 1.20)).withBackwardsHeading()
+                .build();
+        Command routine = Commands.sequence(
+                Commands.waitUntil(odometry::isReady),
+                new FollowTankPath(drive, odometry, path, scheduler),
+                new TurnTank(drive, odometry, Math.toRadians(90)));
+        // doc:end
+        odometry.startAt(start);
+        scheduler.schedule(routine);
+        ChassisSpeeds moving = new ChassisSpeeds();
+        for (double time = 0.0; scheduler.isScheduled(routine); time += 0.01) {
+            assertTrue("the routine did not end", time < 12.0);
+            scheduler.tick(0.01);
+            drive.getSpeedsInto(moving);
+            pinpoint.drive(moving, 0.01);
+        }
+        assertEquals(0.80, odometry.pose().x, 0.04);
+        assertEquals(1.20, odometry.pose().y, 0.04);
+        assertEquals(0.0, MathUtil.angleDiffRad(Math.PI / 2, odometry.pose().heading), 0.05);
+        assertEquals(0.0, frontLeft.getLastAppliedPower(), 0.0);
+        assertEquals(0.0, backRight.getLastAppliedPower(), 0.0);
+    }
 
     @Test
     public void aBlockedRobotGivesUpInTime() {

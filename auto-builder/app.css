@@ -121,3 +121,5 @@ pre i{font-style:normal}.k{color:var(--k)}.s{color:var(--s)}.c{color:var(--c)}.t
 @media(max-width:620px){.logo img,header #docs{display:none}.logo .brief{height:14px}h1{font-size:1.18rem;padding-left:10px;overflow:hidden;text-overflow:ellipsis}header nav{gap:0}.phone{display:block!important}#file,[role=tabpanel],#tabs{padding-left:14px;padding-right:14px}#tabs button{padding:11px 10px}#notes button{padding:10px 14px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 .phone{display:none;align-self:center;padding:10px 6px}
+#notice{position:fixed;z-index:20;left:50%;bottom:28px;transform:translateX(-50%);width:min(480px,calc(100vw - 32px));background:var(--paper);color:var(--ink);border:2px solid var(--ink);border-radius:8px;padding:16px 20px;display:grid;gap:8px}
+#notice p{margin:0}#notice #noticetitle{font-weight:600}#notice div{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}

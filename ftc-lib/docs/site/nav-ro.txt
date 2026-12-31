@@ -18,6 +18,7 @@ Ghiduri
   position | Poziția robotului
   shooting | Trage din mers
   drives | Șasiu mecanum, X și H
+  tank | Șasiu tank
   hardware | Motoare, servouri și baterie
   logging | Înregistrează o rulare
   calibration | Calibrare

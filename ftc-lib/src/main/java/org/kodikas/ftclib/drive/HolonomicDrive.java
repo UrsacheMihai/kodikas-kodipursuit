@@ -1,7 +1,6 @@
 package org.kodikas.ftclib.drive;
 
 import org.kodikas.ftclib.hardware.CachedMotor;
-import org.kodikas.ftclib.hardware.MotorShutdown;
 import org.kodikas.ftclib.math.ChassisSpeeds;
 
 /**
@@ -16,38 +15,11 @@ import org.kodikas.ftclib.math.ChassisSpeeds;
  * {@code 0 bytes/tick}.</p>
  */
 public final class HolonomicDrive implements Drive {
-    private static final int LARGEST_SUBSYSTEM_ID = 15;
-
-    private final int id;
-    private final CachedMotor[] motors;
-    private final double[] perForward;
-    private final double[] perLeft;
-    private final double[] perTurn;
-    private final double[] powers;
-    private final ChassisSpeeds wanted = new ChassisSpeeds();
-    private double dt;
+    private final WheelMixer wheels;
 
     private HolonomicDrive(int id, CachedMotor[] motors,
             double[] perForward, double[] perLeft, double[] perTurn) {
-        if (id < 0 || id > LARGEST_SUBSYSTEM_ID) {
-            throw new IllegalArgumentException("The subsystem number must be from 0 to 15, got " + id);
-        }
-        for (int i = 0; i < motors.length; i++) {
-            if (motors[i] == null) {
-                throw new IllegalArgumentException("Motor " + (i + 1) + " of the drive is missing");
-            }
-            for (int j = 0; j < i; j++) {
-                if (motors[i] == motors[j]) {
-                    throw new IllegalArgumentException("Motors " + (j + 1) + " and " + (i + 1) + " are the same");
-                }
-            }
-        }
-        this.id = id;
-        this.motors = motors;
-        this.perForward = perForward;
-        this.perLeft = perLeft;
-        this.perTurn = perTurn;
-        this.powers = new double[motors.length];
+        wheels = new WheelMixer(id, motors, perForward, perLeft, perTurn);
     }
 
     /**
@@ -158,14 +130,10 @@ public final class HolonomicDrive implements Drive {
     }
 
     private static void checkSpeeds(double forward, double sideways, double turn) {
-        if (!(isUsable(forward) && isUsable(sideways) && isUsable(turn))) {
+        if (!(WheelMixer.isUsable(forward) && WheelMixer.isUsable(sideways) && WheelMixer.isUsable(turn))) {
             throw new IllegalArgumentException("The three top speeds must be greater than zero, got "
                     + forward + ", " + sideways + " and " + turn);
         }
-    }
-
-    private static boolean isUsable(double topSpeed) {
-        return topSpeed > 0.0 && !Double.isInfinite(topSpeed) && !Double.isInfinite(1.0 / topSpeed);
     }
 
     /** Turning moves a middle wheel that is not at the turning point sideways, and it has to keep up. */
@@ -184,7 +152,7 @@ public final class HolonomicDrive implements Drive {
      */
     @Override
     public int subsystemId() {
-        return id;
+        return wheels.id;
     }
 
     /**
@@ -195,12 +163,7 @@ public final class HolonomicDrive implements Drive {
      */
     @Override
     public void setSpeeds(ChassisSpeeds robotSpeeds) {
-        double sum = robotSpeeds.vx + robotSpeeds.vy + robotSpeeds.omega;
-        if (Double.isNaN(sum) || Double.isInfinite(sum)) {
-            wanted.clear();
-        } else {
-            wanted.copyFrom(robotSpeeds);
-        }
+        wheels.want(robotSpeeds.vx, robotSpeeds.vy, robotSpeeds.omega);
     }
 
     /**
@@ -209,7 +172,7 @@ public final class HolonomicDrive implements Drive {
      * @param target receives the last accepted speed
      */
     public void getSpeedsInto(ChassisSpeeds target) {
-        target.copyFrom(wanted);
+        target.copyFrom(wheels.wanted);
     }
 
     /**
@@ -219,29 +182,18 @@ public final class HolonomicDrive implements Drive {
      */
     @Override
     public void compute(double dtSeconds) {
-        dt = dtSeconds;
-        double largest = 1.0;
-        for (int i = 0; i < powers.length; i++) {
-            powers[i] = perForward[i] * wanted.vx + perLeft[i] * wanted.vy + perTurn[i] * wanted.omega;
-            largest = Math.max(largest, Math.abs(powers[i]));
-        }
-        for (int i = 0; i < powers.length; i++) {
-            motors[i].setTargetPower(powers[i] / largest);
-        }
+        wheels.compute(dtSeconds);
     }
 
     /** Sends the powers to the motors. The scheduler calls it once per loop, after {@link #compute(double)}. */
     @Override
     public void writeActuators() {
-        for (int i = 0; i < motors.length; i++) {
-            motors[i].flush(dt);
-        }
+        wheels.write();
     }
 
     /** Forgets the wanted speed and stops every motor at once, even if one of them reports an error. */
     @Override
     public void stop() {
-        wanted.clear();
-        MotorShutdown.stopAll(motors);
+        wheels.stop();
     }
 }

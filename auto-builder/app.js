@@ -5,7 +5,10 @@ var A = window.KodiAuto, P = window.KodiPath, C = window.KodiCode, W = window.Ko
 var auto, sim, notes, sel = null, tab = 'steps', library = 'kodi', unit = 'cm', time = 0, playing = false, undo = [], redo = [], lastKey = '', px = .004;
 function $(id) { return document.getElementById(id); }
 function read(key) { try { return localStorage.getItem('pursuit-' + key); } catch (e) { return null; } }
-function write(key, value) { try { localStorage.setItem('pursuit-' + key, value); } catch (e) { /* private window: nothing is remembered */ } }
+function write(key, value) { try { localStorage.setItem('pursuit-' + key, value); } catch (e) { if (!forgets && ['auto', 'robot', 'sim'].indexOf(key) >= 0) { forgets = true; KodiNotice(T('This browser does not keep your work.'), [T('Save it as a file before you close or reload the page.')], [[T('OK')]]); } } }
+var forgets = false;
+/* Opens an Auto at once if all of it fits. Otherwise the person decides first. */
+function take(found, open) { if (!found.lost.length) { open(found.auto); return; } KodiNotice(T('Not everything in “{0}” fits.', [found.auto.name]), found.lost.map(function (p) { return T(p[0], p[1]); }), [[T('Open anyway'), function () { open(found.auto); }], [T('Cancel')]]); }
 /* Text always goes in as text, never as HTML, because names come from files. */
 function put(node, props, kids) {
   Object.keys(props || {}).forEach(function (k) { var v = props[k]; if (v === null || v === undefined || v === false) return; if (k === 'text') node.textContent = v; else if (k.slice(0, 2) === 'on') node.addEventListener(k.slice(2), v); else node.setAttribute(k, v === true ? '' : v); });
@@ -163,6 +166,8 @@ function drawRobotTab() {
   put(box, {}, [el('h2', {text: T('Robot')}), hint(T('These are example numbers. Measure your own robot, or the times will be wrong.')),
     el('div', {class: 'row'}, [f(T('Length'), 'length', 'length'), f(T('Width'), 'length', 'width')]), el('div', {class: 'row'}, [f(T('Top speed in Auto'), 'speed', 'speed'), f(T('Turning speed'), 'turning', 'turn')]),
     el('div', {class: 'row'}, [f(T('Acceleration'), 'accel', 'accel'), f(T('Braking'), 'accel', 'brake')]), f(T('Give up on a drive after'), 'seconds', 'limit'),
+    seg(T('After that, the Auto'), [['stop', T('Ends')], ['go', T('Goes on')]], auto.stuck, function (v) { change(function (a) { a.stuck = v; }); }, 'stuck'),
+    hint(T('If the Auto goes on, the next step runs from the wrong place, for example a shot.')),
     el('h2', {text: T('Field')}), seg(T('Drawing'), [['season', 'BIOBUZZ 2026–2027'], ['empty', T('Empty field')]], auto.field, function (v) { change(function (a) { a.field = v; }); drawField(); }, 'drawing'),
     seg(T('Units'), [['cm', T('Centimeters')], ['in', T('Inches')]], unit, function (v) { unit = v; write('unit', v); later(); }, 'units'),
     hint(T('(0, 0) is the bottom left corner of the field, seen from the audience. 0° points right and 90° points up.')),
@@ -177,9 +182,10 @@ function download(name, content, type) { var u = URL.createObjectURL(new Blob([c
 function drawCode() {
   var code = C[library](auto), name = C.className(auto.name) + '.java', tips = [], drives = auto.steps.filter(function (q) { return q.type === 'drive'; }), box = clear($('p-code'));
   function tip(s, more) { tips.push(el('p', {text: s})); if (more) tips.push(more); }
-  if (library === 'kodi') tip(T('Needs Pursuit 2.0.0 and the classes Robot, FollowPath and WaitSeconds from the lessons.'), el('p', {}, [el('a', {href: docs('pages/lesson-path.html'), text: T('Open the lesson')})]));
+  if (library === 'kodi') tip(T('Needs Pursuit 2.3.0 and the classes Robot, FollowPath and WaitSeconds from the lessons.'), el('p', {}, [el('a', {href: docs('pages/lesson-path.html'), text: T('Open the lesson')})]));
   if (library === 'pedro') { tip(T('Needs Pedro Pathing 3.0.2 and your own tuned Constants class from its Quickstart. Pedro Pathing takes its speeds from there, not from this page.')); if (drives.some(function (q) { return q.speed !== null; })) tip(T('This code leaves out your slower speeds. Set speeds in your Constants class.')); }
   if (library === 'road') {
+    if (drives.length) tip(T('Road Runner does not give up on a drive. A blocked robot keeps pushing until the Auto ends.'));
     tip(T('Needs Road Runner 1.0 and the tuned MecanumDrive class from its Quickstart.'));
     var at = A.walk(auto), far = Math.max.apply(null, [0].concat(auto.steps.map(function (q, i) { return q.type === 'drive' ? A.strayed(q, at[i]) : 0; })));
     if (far > .01) tip(T('Road Runner chooses the length of the arms itself. Its path differs from your drawing by up to {0}.', [len(far) + ' ' + KINDS.length.name()]), plain(T('Fit the drawing to Road Runner'), function () { change(function (a) { a.steps.forEach(function (q) { if (q.type === 'drive') q.k0 = q.k1 = 1; }); }); }, 'fit'));
@@ -355,8 +361,9 @@ function speak() {
   $('lang').textContent = W.lang === 'ro' ? 'EN' : 'RO'; $('lang').setAttribute('aria-label', W.lang === 'ro' ? 'English' : 'Română'); $('home').href = docs('index.html'); $('docs2').href = $('docs').href = docs('pages/auto-builder.html'); $('play').textContent = T(playing ? 'Pause' : 'Play');
 }
 function openFile(file) {
-  if (!file) return; if (file.size > 1e6) { toast(T('This is not an Auto file from this page.')); return; }
-  file.text().then(function (s) { var a = null, raw = null; try { raw = JSON.parse(s); a = A.clean(raw); } catch (e) { a = null; } if (raw && raw.kind === 'kodi-pursuit-robot' && raw.version === 1) { change(function (q) { ['length', 'width', 'speed', 'accel', 'brake', 'turn', 'limit'].forEach(function (k) { q.robot[k] = raw[k]; }); }); setTab('robot'); toast(T('Robot opened')); return; } if (!a) { toast(T('This is not an Auto file from this page.')); return; } play(false); sel = null; time = 0; change(function () { auto = a; }); drawField(); toast(T('Opened {0}', [a.name])); }, function () { toast(T('This is not an Auto file from this page.')); });
+  if (!file) return; if (file.size > 5e6) { toast(T('This is not an Auto file from this page.')); return; }
+  file.text().then(function (s) { var a = null, raw = null; try { raw = JSON.parse(s); a = A.inspect(raw); } catch (e) { a = null; } if (raw && raw.kind === 'kodi-pursuit-robot' && raw.version === 1) { change(function (q) { ['length', 'width', 'speed', 'accel', 'brake', 'turn', 'limit'].forEach(function (k) { q.robot[k] = raw[k]; }); }); setTab('robot'); toast(T('Robot opened')); return; } if (!a || !a.auto) { toast(T('This is not an Auto file from this page.')); return; }
+    take(a, function (a) { play(false); sel = null; time = 0; change(function () { auto = a; }); drawField(); toast(T('Opened {0}', [a.name])); }); }, function () { toast(T('This is not an Auto file from this page.')); });
 }
 function save() { download((C.className(auto.name) || 'Auto') + '.json', JSON.stringify(auto, null, 1) + '\n', 'application/json'); }
 

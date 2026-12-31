@@ -6,8 +6,8 @@ import org.kodikas.ftclib.math.Vec2d;
 
 /**
  * Holonomic Heading Controller with Proportional-Derivative (PD) feedback and analytical
- * angular velocity feedforward {@code omega_ff} across four tracking modes:
- * {@link HeadingMode#TANGENT}, {@link HeadingMode#CONSTANT}, {@link HeadingMode#INTERPOLATED},
+ * angular velocity feedforward {@code omega_ff} across five tracking modes:
+ * {@link HeadingMode#TANGENT}, {@link HeadingMode#BACKWARDS}, {@link HeadingMode#CONSTANT}, {@link HeadingMode#INTERPOLATED},
  * and {@link HeadingMode#TARGET_LOCK}.
  *
  * <p>Executes in-place with strictly {@code 0 bytes/tick} heap allocations.</p>
@@ -17,6 +17,8 @@ public final class HeadingController {
     public enum HeadingMode {
         /** Aligns chassis heading with the path tangent {@code T(t^*)} with {@code omega_ff = v * kappa(t^*)}. */
         TANGENT,
+        /** Drives the path in reverse: the back of the robot points along the path. */
+        BACKWARDS,
         /** Maintains a constant field-frame heading {@code endHeadingRad}. */
         CONSTANT,
         /** Linearly interpolates heading wrt arc length {@code s(t^*) / S_total} from {@code startHeadingRad} to {@code endHeadingRad}. */
@@ -63,8 +65,9 @@ public final class HeadingController {
         double targetHeading;
         double omegaFf;
 
-        if (mode == HeadingMode.TANGENT) {
-            targetHeading = Math.atan2(unitTangent.y, unitTangent.x);
+        if (mode == HeadingMode.TANGENT || mode == HeadingMode.BACKWARDS) {
+            double side = (mode == HeadingMode.TANGENT) ? 1.0 : -1.0;
+            targetHeading = Math.atan2(side * unitTangent.y, side * unitTangent.x);
             omegaFf = commandedSpeed * curvature;
         } else if (mode == HeadingMode.CONSTANT) {
             targetHeading = endHeadingRad;

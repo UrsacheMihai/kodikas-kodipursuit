@@ -7,7 +7,9 @@
 POLLEN first for now. More NECTAR support is coming soon.
 :::
 
-It opens with an example. Press **Play** to watch it, then change it or press **New**. Your work stays in this browser. **Save** gives you a file for a friend or another PC.
+It opens with an example. Press **Play** to watch it, then change it or press **New**. Your work stays in this browser. **Save** gives you a file for a friend or another PC. If the browser cannot keep your work, for example in some private windows, the page tells you, and you have to save the file yourself.
+
+A file can have up to 60 steps, with 8 actions on each drive. If something in a file does not fit, **Open** first shows what would be left out, and you decide.
 
 ## 1. Describe your robot
 
@@ -54,11 +56,16 @@ Open **Code**, choose your library and copy the file into `TeamCode`. It is a co
 
 | Library | What you need first | Good to know |
 |---|---|---|
-| Pursuit 2.0.0 | `Robot`, `FollowPath` and `WaitSeconds` from the [lessons](lesson-path) | Drives with the speeds from the page. |
+| Pursuit 2.3.0 | `Robot`, `FollowPath` and `WaitSeconds` from the [lessons](lesson-path) | Drives with the speeds from the page. |
 | Pedro Pathing 3.0.2 | your tuned `Constants` class from the [Quickstart](https://github.com/Pedro-Pathing/Quickstart) | Takes its speeds from `Constants`, not from the page. |
 | Road Runner 1.0 | your tuned `MecanumDrive` class from the [Quickstart](https://github.com/acmerobotics/road-runner-quickstart) | Chooses the length of the arms itself. The page says how far that is from your drawing and can fit the drawing to it. |
 
-The code for Pursuit and Pedro Pathing gives up on a drive after the time you choose, so a blocked robot does not push forever. The code for Road Runner has no such limit.
+The code for Pursuit and Pedro Pathing gives up on a drive after the time you choose, so a blocked robot does not push forever. What happens then is your choice under **Robot and field**:
+
+- **Ends** stops the robot, and no other step starts. This is the default.
+- **Goes on** starts the next step from where the robot is, so it may shoot from the wrong place.
+
+What an earlier action switched on, for example an intake, keeps running in both cases. The code for Road Runner has no time limit.
 
 ## 5. Try it on the robot
 

@@ -1,6 +1,14 @@
 /* The picture of the field, shared by the Auto builder and the Simulator. It only lists shapes in meters; each page draws them its own way.
    A shape has p (points) or c (x, y, radius) or t (words, x, y, turn, size in pixels). w is a line width in pixels, m one in meters. */
 (function (root) {
+/* A message that stays until a button is pressed. "lines" is a list of sentences, "buttons" a list of [words, action]. */
+root.KodiNotice = function (title, lines, buttons) {
+  var old = document.getElementById('notice'); if (old) old.remove();
+  var box = document.createElement('div'), row = document.createElement('div'); box.id = 'notice'; box.setAttribute('role', 'alertdialog'); box.setAttribute('aria-labelledby', 'noticetitle');
+  [title].concat(lines).forEach(function (s, i) { var p = document.createElement('p'); p.textContent = s; if (!i) p.id = 'noticetitle'; box.appendChild(p); });
+  buttons.forEach(function (b) { var n = document.createElement('button'); n.type = 'button'; n.className = 'plain'; n.textContent = b[0]; n.onclick = function () { box.remove(); if (b[1]) b[1](); }; row.appendChild(n); });
+  box.appendChild(row); document.body.appendChild(box); return box;
+};
 'use strict';
 var A = root.KodiAuto, S = A.SEASON, F = A.FIELD, RED = '#e53935', BLUE = '#3f6bff';
 function box(b, more) { more.p = [[b[0], b[1]], [b[2], b[1]], [b[2], b[3]], [b[0], b[3]]]; more.close = true; return more; }

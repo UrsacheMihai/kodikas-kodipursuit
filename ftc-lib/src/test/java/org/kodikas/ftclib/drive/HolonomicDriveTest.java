@@ -223,6 +223,38 @@ public class HolonomicDriveTest {
         }
     }
 
+    @Test
+    public void aMecanumPathCanBeDrivenBackwards() {
+        Pose2d pose = Pose2d.of(0.3, 0.6, Math.PI);
+        KodiPathChain path = KodiPathChain.builder(pose)
+                .hermiteQuinticTo(Vec2d.of(1.5, 1.6), Vec2d.of(1.8, 0.0), Vec2d.of(0.0, 1.8))
+                .withBackwardsHeading()
+                .build();
+        for (KodiPathChain way : new KodiPathChain[] {path, path.mirrorForAlliance(KodiPathChain.Alliance.BLUE,
+                KodiPathChain.FieldSymmetry.ROTATIONAL_180, 3.6)}) {
+            pose.copyFrom(way.getStartPose());
+            PursuitFollower follower = new PursuitFollower();
+            follower.start(way);
+            ChassisSpeeds wish = new ChassisSpeeds();
+            ChassisSpeeds moving = new ChassisSpeeds();
+            ChassisSpeeds onField = new ChassisSpeeds();
+            for (double time = 0.0; !follower.isFinished(); time += 0.01) {
+                assertTrue("the path did not end", time < 10.0);
+                follower.update(pose, moving, 0.01, wish);
+                moving.copyFrom(wish);
+                moving.robotToFieldInto(pose.heading, onField);
+                pose.set(pose.x + 0.01 * onField.vx, pose.y + 0.01 * onField.vy, pose.heading + 0.01 * onField.omega);
+                if (time > 0.3 && time < 0.8) {
+                    assertTrue("forward " + wish.vx, wish.vx < -0.3);
+                }
+            }
+            boolean mirrored = way != path;
+            assertEquals(mirrored ? 2.1 : 1.5, pose.x, 0.04);
+            assertEquals(mirrored ? 2.0 : 1.6, pose.y, 0.04);
+            assertEquals(0.0, MathUtil.angleDiffRad(mirrored ? Math.PI / 2 : -Math.PI / 2, pose.heading), 0.05);
+        }
+    }
+
     /** Finds the robot movement that fits the wheel powers best (least squares, solved with Cramer's rule). */
     private static void robotSpeed(Wheel[] wheels, CachedMotor[] m, ChassisSpeeds out) {
         double[][] a = new double[3][3];

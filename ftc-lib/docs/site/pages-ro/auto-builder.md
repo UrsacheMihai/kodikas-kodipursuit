@@ -7,7 +7,9 @@
 Deocamdată totul este gândit întâi pentru POLLEN. Mai mult suport pentru NECTAR vine în curând.
 :::
 
-Se deschide cu un exemplu. Apasă **Pornește** ca să-l vezi, apoi modifică-l sau apasă **Nou**. Munca ta rămâne în acest browser. **Salvează** îți dă un fișier pentru un coleg sau pentru alt PC.
+Se deschide cu un exemplu. Apasă **Pornește** ca să-l vezi, apoi modifică-l sau apasă **Nou**. Munca ta rămâne în acest browser. **Salvează** îți dă un fișier pentru un coleg sau pentru alt PC. Dacă browserul nu îți poate păstra munca, de exemplu în unele ferestre private, pagina îți spune și trebuie să salvezi tu fișierul.
+
+Un fișier poate avea până la 60 de pași, cu 8 acțiuni pe fiecare drum. Dacă ceva dintr-un fișier nu încape, **Deschide** îți arată întâi ce ar rămâne pe dinafară, iar tu hotărăști.
 
 ## 1. Descrie robotul tău
 
@@ -54,11 +56,16 @@ Deschide **Cod**, alege biblioteca și copiază fișierul în `TeamCode`. Este u
 
 | Biblioteca | De ce ai nevoie înainte | Bine de știut |
 |---|---|---|
-| Pursuit 2.0.0 | `Robot`, `FollowPath` și `WaitSeconds` din [lecții](lesson-path) | Conduce cu vitezele de pe pagină. |
+| Pursuit 2.3.0 | `Robot`, `FollowPath` și `WaitSeconds` din [lecții](lesson-path) | Conduce cu vitezele de pe pagină. |
 | Pedro Pathing 3.0.2 | clasa ta `Constants`, deja reglată, din [Quickstart](https://github.com/Pedro-Pathing/Quickstart) | Ia vitezele din `Constants`, nu de pe pagină. |
 | Road Runner 1.0 | clasa ta `MecanumDrive`, deja reglată, din [Quickstart](https://github.com/acmerobotics/road-runner-quickstart) | Alege singur lungimea brațelor. Pagina îți spune cât diferă de desenul tău și poate potrivi desenul cu el. |
 
-Codul pentru Pursuit și Pedro Pathing renunță la un drum după timpul ales de tine, deci un robot blocat nu împinge la nesfârșit. Codul pentru Road Runner nu are o astfel de limită.
+Codul pentru Pursuit și Pedro Pathing renunță la un drum după timpul ales de tine, deci un robot blocat nu împinge la nesfârșit. Ce se întâmplă apoi alegi tu la **Robot și teren**:
+
+- **Se termină** oprește robotul și nu mai pornește niciun alt pas. Aceasta este varianta implicită.
+- **Continuă** pornește pasul următor de unde este robotul, deci poate arunca din locul greșit.
+
+Ce a pornit o acțiune de dinainte, de exemplu un intake, merge mai departe în ambele cazuri. Codul pentru Road Runner nu are limită de timp.
 
 ## 5. Încearcă-l pe robot
 

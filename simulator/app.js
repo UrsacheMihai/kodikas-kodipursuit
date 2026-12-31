@@ -5,7 +5,10 @@ var A = window.KodiAuto, P = window.KodiPath, G = window.KodiGame, B = window.Ko
 var robot, set, auto, faults = {}, belief = true, unit = 'cm', tab = 'match', state = 'setup', game = null, tape = null, tapeTime = 0, playing = false, speed = 1, last = null, news = '', newsUntil = 0, sent = 0;
 function $(id) { return document.getElementById(id); }
 function read(key) { try { return localStorage.getItem('pursuit-' + key); } catch (e) { return null; } }
-function write(key, value) { try { localStorage.setItem('pursuit-' + key, value); } catch (e) { /* private window: nothing is remembered */ } }
+function write(key, value) { try { localStorage.setItem('pursuit-' + key, value); } catch (e) { if (!forgets && ['auto', 'robot', 'sim'].indexOf(key) >= 0) { forgets = true; KodiNotice(T('This browser does not keep your work.'), [T('Save it as a file before you close or reload the page.')], [[T('OK')]]); } } }
+var forgets = false;
+/* Opens an Auto at once if all of it fits. Otherwise the person decides first. */
+function take(found, open) { if (!found.lost.length) { open(found.auto); return; } KodiNotice(T('Not everything in “{0}” fits.', [found.auto.name]), found.lost.map(function (p) { return T(p[0], p[1]); }), [[T('Open anyway'), function () { open(found.auto); }], [T('Cancel')]]); }
 function parse(s) { try { return JSON.parse(s); } catch (e) { return null; } }
 /* Text always goes in as text, never as HTML, because names come from files. */
 function put(node, props, kids) {
@@ -312,10 +315,10 @@ function download(name, content) { var u = URL.createObjectURL(new Blob([content
 function openFile(file) {
   var bad = T('This is not a match, robot or Auto file from Pursuit.'); if (!file) return; if (file.size > 2e7) { toast(bad); return; }
   file.text().then(function (s) {
-    var raw = parse(s), m = G.openMatch(raw), r = G.openRobot(raw), a = A.clean(raw);
+    var raw = parse(s), m = G.openMatch(raw), r = G.openRobot(raw), a = A.inspect(raw);
     if (m) { letGo(); playing = false; game = null; tape = new G.Tape(m); state = 'tape'; tapeTime = 0; far = 0; buttons(); setTab('match'); paint(); note(T('Press Play to watch the match.')); }
     else if (r) { robot = r; changeRobot('kind', r.kind); setTab('robot'); toast(T('Robot opened')); }
-    else if (a) { auto = a; if (state === 'setup') { set.mode = 'full'; change('auto', 'file'); setTab('match'); } toast(T('Auto “{0}” opened', [a.name])); }
+    else if (a.auto) take(a, function (a) { auto = a; if (state === 'setup') { set.mode = 'full'; change('auto', 'file'); setTab('match'); } toast(T('Auto “{0}” opened', [a.name])); });
     else toast(bad);
   }, function () { toast(bad); });
 }

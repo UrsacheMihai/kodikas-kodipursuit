@@ -85,7 +85,27 @@ public final class KodiPathSegment {
      * @return {@code this} for fluent chaining
      */
     public KodiPathSegment withHeadingTangent() {
+        Vec2d tan = new Vec2d();
+        curve.unitTangentInto(0.0, tan);
+        this.startHeadingRad = tan.angleRad();
+        curve.unitTangentInto(1.0, tan);
+        this.endHeadingRad = tan.angleRad();
         this.headingMode = HeadingController.HeadingMode.TANGENT;
+        return this;
+    }
+
+    /**
+     * Drives this segment in reverse, with the back of the robot pointing along the path.
+     *
+     * @return {@code this} for fluent chaining
+     */
+    public KodiPathSegment withBackwardsHeading() {
+        Vec2d tan = new Vec2d();
+        curve.unitTangentInto(0.0, tan);
+        this.startHeadingRad = MathUtil.wrapAngleRad(tan.angleRad() + Math.PI);
+        curve.unitTangentInto(1.0, tan);
+        this.endHeadingRad = MathUtil.wrapAngleRad(tan.angleRad() + Math.PI);
+        this.headingMode = HeadingController.HeadingMode.BACKWARDS;
         return this;
     }
 
@@ -160,6 +180,7 @@ public final class KodiPathSegment {
      * @return {@code this} for fluent chaining
      */
     public KodiPathSegment withEndVelocity(double endVelMPerS) {
+        requireNumber(endVelMPerS);
         this.endVelocityMPerS = Math.max(0.0, endVelMPerS);
         return this;
     }
@@ -174,6 +195,7 @@ public final class KodiPathSegment {
      */
     public KodiPathSegment onProgress(double tTrigger, Command command) {
         if (command != null) {
+            requireNumber(tTrigger);
             requireFreeTrigger(progressTriggerCount);
             progressTriggerT[progressTriggerCount] = MathUtil.clamp(tTrigger, 0.0, 1.0);
             progressTriggerCommands[progressTriggerCount] = command;
@@ -193,6 +215,7 @@ public final class KodiPathSegment {
      */
     public KodiPathSegment onDistanceRemaining(double metersRemaining, Command command) {
         if (command != null) {
+            requireNumber(metersRemaining);
             requireFreeTrigger(distanceTriggerCount);
             distanceTriggerMeters[distanceTriggerCount] = Math.max(0.0, metersRemaining);
             distanceTriggerCommands[distanceTriggerCount] = command;
@@ -200,6 +223,12 @@ public final class KodiPathSegment {
             distanceTriggerCount++;
         }
         return this;
+    }
+
+    private static void requireNumber(double value) {
+        if (Double.isNaN(value)) {
+            throw new IllegalArgumentException("A value of the path is not a number (NaN)");
+        }
     }
 
     private static void requireFreeTrigger(int used) {

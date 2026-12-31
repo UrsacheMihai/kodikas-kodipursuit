@@ -127,7 +127,9 @@ public final class PursuitFollower {
      * @param flyByRadiusMeters hand-off distance threshold in meters
      */
     public void setFlyByRadiusMeters(double flyByRadiusMeters) {
-        this.flyByRadiusMeters = Math.max(0.01, flyByRadiusMeters);
+        if (!Double.isNaN(flyByRadiusMeters)) {
+            this.flyByRadiusMeters = Math.max(0.01, flyByRadiusMeters);
+        }
     }
 
     /**
@@ -168,7 +170,9 @@ public final class PursuitFollower {
      * larger error, in seconds. The smallest value is 0.10.
      */
     public void setTerminalSettleTimeoutSec(double terminalSettleTimeoutSec) {
-        this.terminalSettleTimeoutSec = Math.max(0.10, terminalSettleTimeoutSec);
+        if (!Double.isNaN(terminalSettleTimeoutSec)) {
+            this.terminalSettleTimeoutSec = Math.max(0.10, terminalSettleTimeoutSec);
+        }
     }
 
     /** Returns after how many seconds at the end of the path a slightly larger error is accepted. */
@@ -453,6 +457,9 @@ public final class PursuitFollower {
         if (seg.headingMode == HeadingController.HeadingMode.TANGENT) {
             curve.unitTangentInto(1.0, scratchEndTangent);
             targetTermHeading = Math.atan2(scratchEndTangent.y, scratchEndTangent.x);
+        } else if (seg.headingMode == HeadingController.HeadingMode.BACKWARDS) {
+            curve.unitTangentInto(1.0, scratchEndTangent);
+            targetTermHeading = Math.atan2(-scratchEndTangent.y, -scratchEndTangent.x);
         } else if (seg.headingMode == HeadingController.HeadingMode.TARGET_LOCK) {
             double dxLock = seg.targetLockPoint.x - currentPose.x;
             double dyLock = seg.targetLockPoint.y - currentPose.y;

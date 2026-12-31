@@ -18,6 +18,7 @@ Guides
   position | Robot position
   shooting | Shoot while moving
   drives | Mecanum, X and H drive
+  tank | Tank drive
   hardware | Motors, servos and battery
   logging | Record a run
   calibration | Calibration

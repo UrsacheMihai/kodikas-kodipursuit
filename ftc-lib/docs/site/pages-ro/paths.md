@@ -33,9 +33,12 @@ Un robot mecanum poate privi în altă parte decât merge.
 | Metodă | Robotul |
 |---|---|
 | `withHeadingTangent()` | privește de-a lungul traseului. Aceasta este varianta implicită. |
+| `withBackwardsHeading()` | merge cu spatele de-a lungul traseului |
 | `withConstantHeading(h)` | păstrează o singură orientare |
 | `withLinearHeading(end)` | se rotește uniform de-a lungul segmentului |
 | `withTargetLock(point)` | privește tot timpul spre un punct de pe teren |
+
+Un [șasiu tank](tank) le poate face numai pe primele două.
 
 ## Viteza între segmente
 

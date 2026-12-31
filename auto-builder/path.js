@@ -237,8 +237,8 @@ Robot.prototype.step = function (o) {
   this.vx += (o.x * c - o.y * s - this.vx) * KEEP; this.vy += (o.x * s + o.y * c - this.vy) * KEEP; this.w += (o.w - this.w) * KEEP;
   this.x += this.vx * DT; this.y += this.vy * DT; this.h = wrap(this.h + this.w * DT);
 };
-/* Runs the legs of an Auto: {segs, limit} drives, {wait} stands still. */
-function simulate(start, legs, most) {
+/* Runs the legs of an Auto: {segs, limit} drives, {wait} stands still. With "stop" the first drive that takes too long ends the Auto. */
+function simulate(start, legs, most, stop) {
   var bot = new Robot(start.x, start.y, start.h), frames = [], marks = [], times = [], time = 0, late = [], REST = {x: 0, y: 0, w: 0};
   function note(leg, seg) { frames.push([time, bot.x, bot.y, bot.h, Math.sqrt(bot.vx * bot.vx + bot.vy * bot.vy), leg, seg]); }
   note(0, 0);
@@ -252,6 +252,7 @@ function simulate(start, legs, most) {
       }
     } else for (k = Math.round(leg.wait / DT); k > 0 && time < most; k--) { bot.step(REST); time += DT; note(n, 0); }
     times.push([from, time]);
+    if (stop && late.length) break;
   }
   return {frames: frames, marks: marks, times: times, total: time, late: late, cut: time >= most};
 }
