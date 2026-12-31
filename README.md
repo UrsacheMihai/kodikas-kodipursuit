@@ -41,7 +41,11 @@ The [lessons](https://kodikas-pursuit-reimagined.kodikas.site/pages/lesson-drive
 
 [Drive a robot on this season's field](https://kodikas-pursuit-reimagined.kodikas.site/simulator/), shoot, practise with faults and watch the match again. [How it works](https://kodikas-pursuit-reimagined.kodikas.site/pages/tools.html).
 
-Both tools are POLLEN first for now. More NECTAR support is coming soon.
+## Log viewer
+
+[Open the log of a run](https://kodikas-pursuit-reimagined.kodikas.site/log-viewer/) and see charts, states and the way of the robot on the field. [How it works](https://kodikas-pursuit-reimagined.kodikas.site/pages/log-viewer.html).
+
+The Auto builder and the Simulator are POLLEN first for now. More NECTAR support is coming soon.
 
 ## What is in this repository
 
@@ -50,6 +54,7 @@ Both tools are POLLEN first for now. More NECTAR support is coming soon.
 | `ftc-lib` | the library, its tests and the source of the website |
 | `auto-builder` | the Auto builder, plain HTML and JavaScript without a build |
 | `simulator` | the Simulator, which also uses files from `auto-builder` |
+| `log-viewer` | the Log viewer, which also uses files from `auto-builder` |
 | `maven` | the finished library, which the website serves to Gradle |
 
 Run the tests with `gradlew testDebugUnitTest`. [Change the library](https://kodikas-pursuit-reimagined.kodikas.site/pages/contribute.html) lists the rules and explains how to edit the website.

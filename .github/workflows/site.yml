@@ -30,6 +30,7 @@ jobs:
           cp -r maven site/maven
           cp -r auto-builder site/auto-builder
           cp -r simulator site/simulator
+          cp -r log-viewer site/log-viewer
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site

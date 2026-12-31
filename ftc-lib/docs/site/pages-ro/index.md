@@ -7,6 +7,7 @@ Abia încep | setup | Instalează uneltele, adaugă biblioteca și pune codul t�
 Vreau ca robotul să meargă | lesson-drive | Nouă lecții, de la prima roată care se învârte la un Auto cu mai multe cicluri.
 Vreau să plănuiesc un Auto | auto-builder | Desenează-l pe teren, încearcă-l în browser și ia codul.
 Vreau să exersez condusul | tools | Joacă un meci în browser, cu aruncări, defecte și reluare.
+Vreau să văd ce a făcut robotul | log-viewer | Deschide jurnalul unei rulări și găsește momentul care a mers prost.
 Vreau să desenez un traseu | paths#incearca | Trage puncte pe un teren și copiază codul Java.
 Ceva nu merge | problems | Caută ce vezi și află cum se repară.
 

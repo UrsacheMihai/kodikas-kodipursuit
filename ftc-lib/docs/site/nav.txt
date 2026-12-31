@@ -32,6 +32,7 @@ Guides
 Tools
   auto-builder | Auto builder
   tools | Simulator
+  log-viewer | Log viewer
 Help
   problems | When something goes wrong
   words | Word list

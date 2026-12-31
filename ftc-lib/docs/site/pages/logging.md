@@ -45,7 +45,9 @@ adb pull /sdcard/FIRST/pursuit-logs
 
 ## Look at a run
 
-Open the file in Google Sheets or Excel, select `time_s` and the columns you want, and insert a chart. A wanted value and a measured value in the same chart show quickly how well the robot does what you ask.
+The [Log viewer](log-viewer) opens the file in the browser. It shows charts, states and the way of the robot on the field, all on one time line.
+
+A spreadsheet works too: open the file in Google Sheets or Excel, select `time_s` and the columns you want, and insert a chart. A wanted value and a measured value in the same chart show quickly how well the robot does what you ask.
 
 If Excel puts everything into one column, use **Data > From Text/CSV** and choose the comma as the separator and English as the language of the numbers.
 

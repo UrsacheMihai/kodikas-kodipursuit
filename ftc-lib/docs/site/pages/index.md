@@ -7,6 +7,7 @@ New to the library | setup | Install the tools, add the library and put your cod
 I want the robot to drive | lesson-drive | Nine lessons, from the first wheel turning to an Auto with several cycles.
 I want to plan an Auto | auto-builder | Draw it on the field, try it in the browser and take the code.
 I want to practise driving | tools | Play a match in the browser, with shots, faults and a replay.
+I want to see what the robot did | log-viewer | Open the log of a run and find the moment that went wrong.
 I want to draw a path | paths#try-it | Drag points on a field and copy the Java code.
 Something does not work | problems | Look up what you see and how to fix it.
 

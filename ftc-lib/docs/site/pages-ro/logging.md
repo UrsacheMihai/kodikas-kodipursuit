@@ -45,7 +45,9 @@ adb pull /sdcard/FIRST/pursuit-logs
 
 ## Uită-te la o rulare
 
-Deschide fișierul în Google Sheets sau Excel, selectează `time_s` și coloanele dorite și inserează un grafic. O valoare cerută și una măsurată în același grafic arată repede cât de bine face robotul ce îi ceri.
+Pagina [Jurnale](log-viewer) deschide fișierul în browser. Arată grafice, stări și drumul robotului pe teren, toate pe aceeași linie de timp.
+
+Merge și un tabel: deschide fișierul în Google Sheets sau Excel, selectează `time_s` și coloanele dorite și inserează un grafic. O valoare cerută și una măsurată în același grafic arată repede cât de bine face robotul ce îi ceri.
 
 Dacă Excel pune totul într-o singură coloană, folosește **Data > From Text/CSV** și alege virgula ca separator și engleza ca limbă a numerelor.
 

@@ -32,6 +32,7 @@ Ghiduri
 Unelte
   auto-builder | Constructor de Auto
   tools | Simulator
+  log-viewer | Jurnale
 Ajutor
   problems | Când ceva nu merge
   words | Dicționar

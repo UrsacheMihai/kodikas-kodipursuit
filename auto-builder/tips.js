@@ -1,5 +1,5 @@
-/* A short card for every button, field and choice of the Auto builder and the Simulator, in English and Romanian.
-   The key is the English text of the control. "a:" is only for the Auto builder, "s:" only for the Simulator. */
+/* A short card for every button, field and choice of the Auto builder, the Simulator and the Log viewer, in English and Romanian.
+   The key is the English text of the control. "a:" is only for the Auto builder, "s:" only for the Simulator, "l:" only for the Log viewer. */
 (function () {
 'use strict';
 var TIPS = {
@@ -194,9 +194,39 @@ var TIPS = {
 's:NECTAR': ['A teammate puts one NECTAR into your Loading Zone, when the rules allow it.', 'Un coechipier pune un NECTAR în zona ta de încărcare, când regulile permit.'],
 's:I am in a corner': ['Tells the robot that it stands in a corner. From this it knows its position again.', 'Îi spune robotului că stă într-un colț. Așa își află din nou poziția.'],
 's:Corner': ['Tells the robot that it stands in a corner. From this it knows its position again.', 'Îi spune robotului că stă într-un colț. Așa își află din nou poziția.'],
-'s:Trim the aim left or right': ['Moves the aim a little when the shots always miss on the same side.', 'Mută puțin ținta când aruncările ratează mereu în aceeași parte.']
+'s:Trim the aim left or right': ['Moves the aim a little when the shots always miss on the same side.', 'Mută puțin ținta când aruncările ratează mereu în aceeași parte.'],
+/* Log viewer */
+'l:Open a log': ['Opens one or more CSV files from your robot. They stay on your device.', 'Deschide unul sau mai multe fișiere CSV de la robot. Rămân pe dispozitivul tău.'],
+'l:Example': ['Opens a made-up run, so that you can try the page without a robot.', 'Deschide o rulare inventată, ca să poți încerca pagina fără robot.'],
+'l:Run': ['Switches between the files you opened.', 'Treci de la un fișier deschis la altul.'],
+'l:Values': ['Everything the robot wrote down. Tick what you want to see.', 'Tot ce a notat robotul. Bifează ce vrei să vezi.'],
+'l:Field': ['Shows the way of the robot on the field.', 'Arată drumul robotului pe teren.'],
+'l:Numbers': ['Smallest, largest and average value of the part you see.', 'Valoarea minimă, maximă și medie din partea pe care o vezi.'],
+'l:Play': ['Runs through the log at real speed.', 'Parcurge jurnalul la viteza reală.'],
+'l:Pause': ['Stops at this moment.', 'Se oprește la acest moment.'],
+'l:Whole run': ['Shows everything again, from the first row to the last.', 'Arată din nou totul, de la primul rând la ultimul.'],
+'l:Zoom in': ['Shows a shorter part with more detail. You can also drag over a chart.', 'Arată o parte mai scurtă, cu mai multe detalii. Poți și să tragi peste un grafic.'],
+'l:Zoom out': ['Shows a longer part of the run.', 'Arată o parte mai lungă din rulare.'],
+'l:Time in the run': ['Drag it to any moment.', 'Trage-l la orice moment.'],
+'l:Heading': ['The column that says where the robot looks.', 'Coloana care spune încotro privește robotul.'],
+'l:x': ['The column with the position from left to right.', 'Coloana cu poziția de la stânga la dreapta.'],
+'l:y': ['The column with the position away from the audience.', 'Coloana cu poziția dinspre public spre partea opusă.'],
+'l:x and y are in': ['The unit in which the robot wrote its position. If the way is far too big or too small, try another one.', 'Unitatea în care robotul și-a scris poziția. Dacă drumul este mult prea mare sau prea mic, încearcă alta.'],
+'l:Heading is in': ['Pursuit counts in radians. A full turn is about 6.28 radians or 360 degrees.', 'Pursuit numără în radiani. O rotație completă are cam 6,28 radiani sau 360 de grade.'],
+'l:x = 0 and y = 0 is': ['The place where your robot starts to count. In Pursuit it is a corner of the field.', 'Locul de unde începe robotul să numere. În Pursuit este un colț al terenului.'],
+'l:Robot length': ['Only for the picture. Measure from front to back.', 'Doar pentru imagine. Măsoară din față până în spate.'],
+'l:Robot width': ['Only for the picture. Measure from left to right.', 'Doar pentru imagine. Măsoară de la stânga la dreapta.'],
+'l:Show the BIOBUZZ field': ['Draws the zones, Flowers and Hives of this season. Switch it off for a test in your own room.', 'Desenează zonele, florile și stupii din acest sezon. Oprește-l pentru un test în sala ta.'],
+'l:Smallest': ['The lowest value in the part you see.', 'Cea mai mică valoare din partea pe care o vezi.'],
+'l:Largest': ['The highest value in the part you see.', 'Cea mai mare valoare din partea pe care o vezi.'],
+'l:Average': ['The average over time in the part you see.', 'Media în timp din partea pe care o vezi.'],
+'l:Time on': ['How much of the time it was on.', 'Cât din timp a fost pornit.'],
+'l:Switched on': ['How many times it went from off to on.', 'De câte ori a trecut din oprit în pornit.'],
+'l:Length': ['How long the run took, from the first row to the last.', 'Cât a durat rularea, de la primul rând la ultimul.'],
+'l:Rows': ['Each row is one moment that the robot wrote down.', 'Fiecare rând este un moment notat de robot.'],
+'l:Longest time between two rows': ['If this is much longer than the others, the robot had a slow loop at that moment.', 'Dacă este mult mai lung decât celelalte, robotul a avut atunci o buclă lentă.']
 };
-var W = window.KodiWords, own = document.getElementById('p-match') ? 's:' : 'a:', tip = document.createElement('div'), shown = null, wait = 0;
+var W = window.KodiWords, own = document.getElementById('p-match') ? 's:' : document.getElementById('plots') ? 'l:' : 'a:', tip = document.createElement('div'), shown = null, wait = 0;
 tip.id = 'tip'; tip.hidden = true; tip.setAttribute('role', 'tooltip'); document.body.appendChild(tip);
 function find(key) { return key ? TIPS[own + key] || TIPS[key] || null : null; }
 /* The page shows the text in one of two languages. The keys are English. */
