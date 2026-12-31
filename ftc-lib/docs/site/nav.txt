@@ -26,6 +26,7 @@ Guides
   tank | Tank drive
   swerve | Swerve drive
   hardware | Motors, servos and battery
+  mechanisms | Lift and arm
   logging | Record a run
   calibration | Calibration
   maths | Maths tools

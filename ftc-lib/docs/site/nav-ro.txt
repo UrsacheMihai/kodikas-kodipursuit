@@ -26,6 +26,7 @@ Ghiduri
   tank | Șasiu tank
   swerve | Șasiu swerve
   hardware | Motoare, servouri și baterie
+  mechanisms | Lift și braț
   logging | Înregistrează o rulare
   calibration | Calibrare
   maths | Unelte matematice

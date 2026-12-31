@@ -1,6 +1,10 @@
 # Lifturi, brațe și PID
 > Du un mecanism la o înălțime exactă, ține-l acolo și oprește-l automat când ceva îi stă în cale.
 
+:::note
+Lecția aceasta arată cum funcționează codul. Pentru robotul tău poți lua clasele gata făcute din [Lift și braț](mechanisms).
+:::
+
 ## Încearcă întâi
 
 Liftul trebuie să ajungă la linia întreruptă. Alege un caz, apoi mișcă cursoarele.

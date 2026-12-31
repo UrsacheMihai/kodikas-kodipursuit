@@ -1,6 +1,10 @@
 # Lifts, arms and PID
 > Move a mechanism to an exact height, hold it there, and stop by yourself when something is in the way.
 
+:::note
+This lesson shows how the code works. For your robot you can take the finished classes from [Lift and arm](mechanisms).
+:::
+
 ## Try it first
 
 The lift should go to the dashed line. Choose a case, then move the sliders.

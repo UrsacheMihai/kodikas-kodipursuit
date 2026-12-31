@@ -9,7 +9,9 @@ There is no warranty. Test everything on your own robot, with enough space aroun
 
 ## Which version
 
-This documentation belongs to version 2.4.0.
+This documentation belongs to version 2.5.0.
+
+**New in 2.5.0.** Ready-made classes for a [lift and an arm](mechanisms), with their own PID, tested in simulation only. Your code does not need changes.
 
 **New in 2.4.0.** A drive for robots with [swerve](swerve), tested in simulation only. The [Auto builder](auto-builder) and the [Simulator](tools) know it too. Your code does not need changes.
 

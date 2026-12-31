@@ -707,3 +707,44 @@ A point on the field, or an arrow with a direction and a length.
 | add, subtract, make longer | `addInto`, `subInto`, `scaleInto` |
 | how much two arrows point the same way | `dot` |
 | whether the other arrow is to the left (plus) or right | `cross` |
+
+## mechanism.Arm
+
+An arm that turns to an angle and stays there. It knows that an arm is heaviest when it is level.
+
+@code readyarm
+
+It must lie on its stop at the lowest angle when you create it, and it rests there again. Everything you can do with it, such as `goTo` and `moveTo`, is explained at `PositionMechanism`. The page [Lift and arm](mechanisms) shows how to find the numbers.
+
+## mechanism.Lift
+
+A lift that goes to a height and stays there.
+
+@code readylift
+
+It must be all the way down when you create it. Everything you can do with it, such as `goTo` and `moveTo`, is explained at `PositionMechanism`. The page [Lift and arm](mechanisms) shows how to find the numbers.
+
+## mechanism.PidController
+
+Tells a motor how hard to push, from the distance that is left. `Lift` and `Arm` use it, and you can use it for anything else that has to reach a value.
+
+@code readypid
+
+Give every mechanism its own one, because it remembers the last value. If you have not called it for a while, call `reset()` first. The result can be larger than 1, and `CachedMotor` limits it.
+
+## mechanism.PositionMechanism
+
+You never create this one yourself. It holds everything that `Lift` and `Arm` do in the same way:
+
+| Call this | To |
+|---|---|
+| `goTo` | go to a position and stay there |
+| `moveTo` | get the same as a command with a time limit |
+| `isThere`, `isJammed` | ask how it went |
+| `limitPower`, `setTolerance` | change its limits |
+| `setPosition` | tell it where it really is |
+| `stop` | switch the motors off |
+
+A lift counts in meters and an arm in radians.
+
+@code readybuttons

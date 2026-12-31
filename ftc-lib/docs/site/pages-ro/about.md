@@ -9,7 +9,9 @@ Nu există nicio garanție. Testează totul pe robotul tău, cu destul spațiu �
 
 ## Ce versiune
 
-Această documentație este pentru versiunea 2.4.0.
+Această documentație este pentru versiunea 2.5.0.
+
+**Nou în 2.5.0.** Clase gata făcute pentru un [lift și un braț](mechanisms), cu propriul lor PID, testate doar în simulare. Nu trebuie să schimbi nimic în codul tău.
 
 **Nou în 2.4.0.** Un șasiu pentru roboți cu [swerve](swerve), testat doar în simulare. Îl cunosc și [constructorul de Auto](auto-builder) și [simulatorul](tools). Nu trebuie să schimbi nimic în codul tău.
 

@@ -8,10 +8,14 @@ import com.qualcomm.robotcore.hardware.AnalogInput;
 import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.Gamepad;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import java.io.File;
 import java.lang.reflect.Proxy;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.function.IntSupplier;
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.junit.Rule;
 import org.junit.Test;
@@ -25,6 +29,10 @@ import org.kodikas.ftclib.calibration.KinematicArcCameraSolver;
 import org.kodikas.ftclib.calibration.OdometryScaleAndSkewSolver;
 import org.kodikas.ftclib.calibration.OriginReconciliationSolver;
 import org.kodikas.ftclib.calibration.TurretAimCalibrator;
+import org.kodikas.ftclib.command.Command;
+import org.kodikas.ftclib.command.Commands;
+import org.kodikas.ftclib.command.KodiScheduler;
+import org.kodikas.ftclib.command.Trigger;
 import org.kodikas.ftclib.drive.Drive;
 import org.kodikas.ftclib.drive.HolonomicDrive;
 import org.kodikas.ftclib.drive.SwerveDrive;
@@ -36,6 +44,9 @@ import org.kodikas.ftclib.hardware.PowerBudgeter;
 import org.kodikas.ftclib.hardware.ServoSteering;
 import org.kodikas.ftclib.hardware.TelemetryCompact;
 import org.kodikas.ftclib.logging.DataLog;
+import org.kodikas.ftclib.mechanism.Arm;
+import org.kodikas.ftclib.mechanism.Lift;
+import org.kodikas.ftclib.mechanism.PidController;
 import org.kodikas.ftclib.pursuit.CubicBezier;
 import org.kodikas.ftclib.pursuit.HeadingController;
 import org.kodikas.ftclib.pursuit.KodiPathChain;
@@ -571,5 +582,131 @@ public class DocReferenceTest {
         assertEquals(2.0, line[0], 1.0e-9);
         assertEquals(-0.1, line[1], 1.0e-9);
         assertEquals(1.0, line[2], 1.0e-9);
+    }
+
+    @Test
+    public void theReadyLiftAndArmAreCreated() {
+        int[] ticks = {0};
+        Map<String, Double> power = new HashMap<>();
+        HardwareMap hardwareMap = new HardwareMap(null, null) {
+            @Override
+            public <T> T get(Class<? extends T> type, String name) {
+                return type.cast(Proxy.newProxyInstance(DcMotorEx.class.getClassLoader(),
+                        new Class<?>[] {DcMotorEx.class}, (proxy, method, args) -> {
+                            if (method.getName().equals("setPower")) {
+                                power.put(name, (Double) args[0]);
+                            }
+                            return method.getName().equals("getCurrentPosition") ? (Object) ticks[0] : null;
+                        }));
+            }
+        };
+                KodiScheduler scheduler = new KodiScheduler();
+PowerRobot robot = new PowerRobot();
+        Gamepad gamepad2 = new Gamepad();
+        Gripper gripper = new Gripper();
+        // doc:begin readylift
+        DcMotorEx liftMotor = hardwareMap.get(DcMotorEx.class, "lift");
+        CachedMotor motor = new CachedMotor(
+                liftMotor, PowerBudgeter.PriorityTier.CRITICAL_BALLISTICS, robot.power);
+        motor.configure(DcMotorSimple.Direction.FORWARD,
+                DcMotor.RunMode.RUN_WITHOUT_ENCODER, DcMotor.ZeroPowerBehavior.BRAKE);
+
+        Lift lift = new Lift(
+                3,                                   // its own subsystem number
+                liftMotor::getCurrentPosition,
+                4000,                                // encoder ticks for one meter
+                0.60,                                // highest target in meters
+                0.12,                                // power that carries the weight
+                new PidController(8.0, 0.0, 0.50, 0.0),
+                motor);                              // or motor1, motor2
+        scheduler.registerSubsystem(lift);           // in an OpMode: getScheduler()
+        // doc:end
+
+        // doc:begin readybuttons
+        Trigger up = scheduler.registerTrigger(new Trigger(() -> gamepad2.y))
+                .onTrue(lift.moveTo(0.45, 2.0));     // 45 cm, at most 2 s
+        Trigger down = scheduler.registerTrigger(new Trigger(() -> gamepad2.a))
+                .onTrue(lift.moveTo(0.0, 2.0));
+        // doc:end
+
+        CachedMotor armMotor = noMotor();
+        IntSupplier armEncoder = () -> 0;
+        // doc:begin readyarm
+        Arm arm = new Arm(
+                4,                                   // its own subsystem number
+                armEncoder,
+                500,                                 // encoder ticks for one radian
+                Math.toRadians(-40.0),               // lies on its stop here, 0 is level
+                Math.toRadians(100.0),               // highest target
+                0.20,                                // power that carries it when it is level
+                new PidController(1.5, 0.0, 0.10, 0.0),
+                armMotor);
+        arm.goTo(Math.toRadians(80.0));
+        // doc:end
+
+        // doc:begin readyauto
+        Command score = Commands.sequence(
+                lift.moveTo(0.45, 2.0),
+                Commands.runOnce(() -> {
+                    if (lift.isThere()) {
+                        gripper.open();
+                    }
+                }));
+        // doc:end
+
+        scheduler.tick(0.02);
+        assertEquals("nothing moves by itself", 0.0, power.getOrDefault("lift", 0.0), 0.0);
+        gamepad2.y = true;
+        scheduler.tick(0.02);
+        assertEquals(1.0, power.get("lift"), 1.0e-9);
+        ticks[0] = 1800;
+        scheduler.tick(0.02);
+        scheduler.tick(0.02);
+        assertTrue(lift.isThere());
+        gamepad2.y = false;
+        gamepad2.a = true;
+        scheduler.tick(0.02);
+        scheduler.tick(0.02);
+        assertEquals(0.0, lift.getTarget(), 0.0);
+        assertTrue(power.get("lift") < 0.0);
+        assertTrue(down.getPreviousState() && !up.getPreviousState());
+        gamepad2.a = false;
+        ticks[0] = 1800;
+        scheduler.schedule(score);
+        for (int i = 0; i < 4; i++) {
+            scheduler.tick(0.02);
+        }
+        assertEquals(1, gripper.opened);
+        arm.readSensors(0.02);
+        arm.compute(0.02);
+        arm.writeActuators();
+        assertEquals(0.7, armMotor.getLastAppliedPower(), 0.0);
+    }
+
+    @Test
+    public void aPidTurnsAValueIntoPower() {
+        double headingWanted = 1.0;
+        double headingNow = 0.8;
+        double dtSeconds = 0.02;
+        // doc:begin readypid
+        // Once, in onInit:
+        PidController pid = new PidController(2.0, 0.0, 0.10, 0.0);
+
+        // In every loop:
+        double power = pid.calculate(headingWanted, headingNow, dtSeconds);
+        // doc:end
+        assertEquals(0.4, power, 1.0e-12);
+    }
+
+    private static final class PowerRobot {
+        final PowerBudgeter power = new PowerBudgeter(false);
+    }
+
+    private static final class Gripper {
+        int opened;
+
+        void open() {
+            opened++;
+        }
     }
 }

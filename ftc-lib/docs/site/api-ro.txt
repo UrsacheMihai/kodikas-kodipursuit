@@ -6169,3 +6169,159 @@ centripetal feedforward gain
 pre-allocated destination vector in field NWU coordinates
 = vectorul de destinație alocat dinainte în coordonatele NWU ale terenului
 
+An arm that turns to an angle in radians and stays there. 0 is level and up is positive. It is hardest to hold when it is level and needs nothing when it points straight up, so the power that carries it follows the angle. <p>At its lowest angle the arm must lie on something, because the motors rest there. The most power is 0.7 in both directions until you call `limitPower`.</p>
+= Un braț care se rotește la un unghi în radiani și rămâne acolo. 0 este orizontal, iar în sus este pozitiv. Este cel mai greu de ținut când este orizontal și nu are nevoie de nimic când arată drept în sus, deci puterea care îl susține depinde de unghi. <p>La unghiul cel mai mic, brațul trebuie să stea pe ceva, pentru că acolo motoarele se odihnesc. Puterea maximă este 0.7 în ambele direcții până când apelezi `limitPower`.</p>
+
+Creates an arm. It must lie at its lowest angle now, and its motors must already be configured.
+= Creează un braț. Acum trebuie să stea la unghiul cel mai mic, iar motoarele lui trebuie să fie deja configurate.
+
+subsystem number from 0 to 15 that nothing else uses
+= numărul de subsistem, de la 0 la 15, pe care nu-l mai folosește nimic altceva
+
+reads the encoder, for example `motor::getCurrentPosition`
+= citește encoderul, de exemplu `motor::getCurrentPosition`
+
+encoder ticks for one radian of the arm. Negative if the encoder counts down on the way up.
+= pași de encoder pentru un radian al brațului. Negativ dacă encoderul scade la urcare.
+
+angle at which the arm lies on its stop, often below 0
+= unghiul la care brațul stă pe opritorul lui, adesea sub 0
+
+highest target, a little before the mechanical end
+= cea mai înaltă țintă, puțin înainte de capătul mecanic
+
+power that just carries the arm when it is level, from 0 to 0.5
+= puterea care susține exact brațul când este orizontal, de la 0 la 0.5
+
+corrects the rest, with radians as its unit. Do not share it with something else.
+= corectează restul, cu radianul ca unitate. Nu-l folosi și pentru altceva.
+
+every motor of the arm. They all get the same power, and positive must lift.
+= toate motoarele brațului. Primesc toate aceeași putere, iar cea pozitivă trebuie să ridice.
+
+A lift that goes to a height in meters and stays there. It weighs the same at every height, so one constant power carries it and the `PidController` only corrects the rest. <p>At the bottom the motors rest. The most power is 1.0 up and 0.4 down until you call `limitPower`.</p>
+= Un lift care merge la o înălțime în metri și rămâne acolo. Cântărește la fel la orice înălțime, deci îl susține o putere constantă, iar `PidController` corectează doar restul. <p>Jos, motoarele se odihnesc. Puterea maximă este 1.0 în sus și 0.4 în jos până când apelezi `limitPower`.</p>
+
+Creates a lift. It must be all the way down now, and its motors must already be configured.
+= Creează un lift. Acum trebuie să fie complet jos, iar motoarele lui trebuie să fie deja configurate.
+
+encoder ticks for one meter up. Negative if the encoder counts down on the way up.
+= pași de encoder pentru un metru în sus. Negativ dacă encoderul scade la urcare.
+
+highest target, a little below the mechanical end
+= cea mai înaltă țintă, puțin sub capătul mecanic
+
+power that just carries the weight, from 0 to 0.5
+= puterea care susține exact greutatea, de la 0 la 0.5
+
+corrects the rest, with meters as its unit. Do not share it with something else.
+= corectează restul, cu metrul ca unitate. Nu-l folosi și pentru altceva.
+
+every motor of the lift. They all get the same power, and positive must lift.
+= toate motoarele liftului. Primesc toate aceeași putere, iar cea pozitivă trebuie să ridice.
+
+Turns "how far away am I" into a motor power. The D part uses the measured speed, so a new target gives no jerk, and the I part has a limit, so it cannot grow while something is blocked. Allocates `0 bytes/tick`.
+= Transformă „cât de departe sunt” într-o putere pentru motor. Partea D folosește viteza măsurată, deci o țintă nouă nu smucește motorul, iar partea I are o limită, deci nu poate crește cât timp ceva este blocat. Alocă `0 bytes/tick`.
+
+Creates a controller. The unit is the one of your measured value, for example meters.
+= Creează un controler. Unitatea este cea a valorii tale măsurate, de exemplu metri.
+
+power for each unit that is missing, 0 or more
+= puterea pentru fiecare unitate care lipsește, 0 sau mai mult
+
+power that is added each second for each unit that is missing, 0 or more. Start with 0.
+= puterea adăugată în fiecare secundă pentru fiecare unitate care lipsește, 0 sau mai mult. Începe cu 0.
+
+power taken away for each unit per second of speed, 0 or more
+= puterea scăzută pentru fiecare unitate pe secundă de viteză, 0 sau mai mult
+
+the most power the I part may add, 0 or more. It must be above 0 if you use `kI`.
+= cea mai mare putere pe care o poate adăuga partea I, 0 sau mai mult. Trebuie să fie peste 0 dacă folosești `kI`.
+
+Changes the numbers, for example while you tune. What the I part collected so far is forgotten.
+= Schimbă numerele, de exemplu în timp ce reglezi. Ce a adunat partea I până acum se uită.
+
+power that is added each second for each unit that is missing, 0 or more
+= puterea adăugată în fiecare secundă pentru fiecare unitate care lipsește, 0 sau mai mult
+
+Forgets the past: what the I part collected and the last measured value.
+= Uită trecutul: ce a adunat partea I și ultima valoare măsurată.
+
+Works out the power. Call it once per loop.
+= Calculează puterea. Apeleaz-o o dată pe buclă.
+
+where you want to be
+= unde vrei să fii
+
+where you are, in the same unit
+= unde ești, în aceeași unitate
+
+time since the last loop in seconds. With 0 the I and D parts wait for the next loop.
+= timpul de la ultima buclă, în secunde. Cu 0, părțile I și D așteaptă bucla următoare.
+
+power, not limited to 1; 0 if a value is not a number
+= puterea, nelimitată la 1; 0 dacă o valoare nu este un număr
+
+What `Lift` and `Arm` have in common: go to a position, stay there, and switch off when something is in the way. A lift counts in meters, an arm in radians. <p>The motors stay off until the first `goTo`. Register it with your OpMode's scheduler, which then runs it in every loop. Allocates `0 bytes/tick`.</p>
+= Ce au în comun `Lift` și `Arm`: merg la o poziție, rămân acolo și se opresc când ceva le stă în cale. Un lift numără în metri, un braț în radiani. <p>Motoarele rămân oprite până la primul `goTo`. Înregistrează-l la scheduler-ul OpMode-ului tău, care îl rulează apoi în fiecare buclă. Alocă `0 bytes/tick`.</p>
+
+Goes to a position and stays there. A target outside the limits becomes the nearest limit. <p>After a jam this tries again, but the motors rest for at least one second first.</p>
+= Merge la o poziție și rămâne acolo. O țintă în afara limitelor devine cea mai apropiată limită. <p>După un blocaj încearcă din nou, dar motoarele se odihnesc mai întâi cel puțin o secundă.</p>
+
+meters for a lift, radians for an arm
+= metri pentru un lift, radiani pentru un braț
+
+Creates a command that goes to a position. It ends when the mechanism is there or when the time is up, so check `isThere` if the next step depends on it. If something else interrupts the command, the mechanism stays where it is.
+= Creează o comandă care merge la o poziție. Se termină când mecanismul a ajuns sau când a trecut timpul, deci verifică `isThere` dacă pasul următor depinde de asta. Dacă altceva întrerupe comanda, mecanismul rămâne unde este.
+
+longest time to wait, greater than 0
+= cel mai lung timp de așteptare, mai mare decât 0
+
+new command that needs this mechanism
+= o comandă nouă care are nevoie de acest mecanism
+
+Switches the motors off now. They stay off until the next `goTo`, and a lift or an arm may sink. Call it in `onStop()`.
+= Oprește motoarele acum. Rămân oprite până la următorul `goTo`, iar un lift sau un braț poate coborî singur. Apeleaz-o în `onStop()`.
+
+Tells the mechanism where it is right now, for example when a touch sensor at the bottom is pressed, or in TeleOp when Auto left it somewhere else.
+= Îi spune mecanismului unde este chiar acum, de exemplu când este apăsat un senzor de atingere de jos sau în TeleOp, când Auto l-a lăsat în altă parte.
+
+real position now, in meters for a lift and in radians for an arm
+= poziția reală de acum, în metri pentru un lift și în radiani pentru un braț
+
+Limits the motor power. Start with small numbers when you try it for the first time.
+= Limitează puterea motoarelor. Începe cu numere mici când îl încerci prima dată.
+
+most power towards the highest position, more than the power that holds the weight, up to 1
+= cea mai mare putere spre poziția cea mai înaltă, mai mare decât puterea care susține greutatea, cel mult 1
+
+most power towards the lowest position, more than 0, up to 1. An arm that goes past straight up needs more, because it has to lift its weight on the way back.
+= cea mai mare putere spre poziția cea mai joasă, mai mare decât 0, cel mult 1. Un braț care trece de verticală are nevoie de mai mult, pentru că la întoarcere trebuie să-și ridice greutatea.
+
+Sets how close is close enough for `isThere`.
+= Stabilește cât de aproape este destul de aproape pentru `isThere`.
+
+meters for a lift, radians for an arm, greater than 0
+= metri pentru un lift, radiani pentru un braț, mai mare decât 0
+
+Returns where it was in the last loop, in meters for a lift and in radians for an arm.
+= Întoarce unde a fost în ultima buclă, în metri pentru un lift și în radiani pentru un braț.
+
+Returns where it should go, or `NaN` before the first `goTo` and after `stop`.
+= Întoarce unde trebuie să ajungă sau `NaN` înainte de primul `goTo` și după `stop`.
+
+Returns true when it is close enough to its target and not jammed.
+= Întoarce true când este destul de aproape de țintă și nu este blocat.
+
+Returns true when the motors were switched off because they pushed and nothing moved the right way. Something is in the way, or the encoder cable is loose, or the encoder counts the wrong way.
+= Întoarce true când motoarele au fost oprite pentru că împingeau și nimic nu se mișca în direcția bună. Ceva îi stă în cale, cablul encoderului este slăbit sau encoderul numără invers.
+
+Reads the encoder. The scheduler calls it once per loop, before `compute`.
+= Citește encoderul. Scheduler-ul o apelează o dată pe buclă, înainte de `compute`.
+
+Works out the power and looks for a jam. The scheduler calls it once per loop.
+= Calculează puterea și caută un blocaj. Scheduler-ul o apelează o dată pe buclă.
+
+Sends the power to every motor. The scheduler calls it once per loop, after `compute`.
+= Trimite puterea la toate motoarele. Scheduler-ul o apelează o dată pe buclă, după `compute`.
+

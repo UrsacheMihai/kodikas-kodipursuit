@@ -132,6 +132,7 @@ Commands, buttons and subsystems, and the scheduler that runs them. = Comenzi, b
 Turns a wanted speed into wheel power for mecanum, X, H, tank and swerve drives. = Transformă viteza dorită în puterea roților, pentru șasiuri mecanum, X, H, tank și swerve.
 Motors, servos, hubs, battery and Driver Station. Only these classes need the FTC SDK. = Motoare, servouri, huburi, baterie și Driver Station. Doar aceste clase au nevoie de FTC SDK.
 Records a run, so you can look at it later. = Înregistrează o rulare, ca să o poți privi mai târziu.
+Ready-made lift and arm, and the PID they use. = Lift și braț gata făcute, plus PID-ul pe care îl folosesc.
 Paths and everything that follows them. = Trasee și tot ce le urmează.
 Knows where the robot is on the field. = Știe unde este robotul pe teren.
 Positions, speeds and small calculations. = Poziții, viteze și calcule mici.

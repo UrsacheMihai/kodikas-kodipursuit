@@ -560,6 +560,7 @@ public class Site implements Doclet {
             "drive", "Turns a wanted speed into wheel power for mecanum, X, H, tank and swerve drives.",
             "hardware", "Motors, servos, hubs, battery and Driver Station. Only these classes need the FTC SDK.",
             "logging", "Records a run, so you can look at it later.",
+            "mechanism", "Ready-made lift and arm, and the PID they use.",
             "pursuit", "Paths and everything that follows them.",
             "localization", "Knows where the robot is on the field.",
             "math", "Positions, speeds and small calculations.");

@@ -78,6 +78,7 @@ td:first-child{min-width:8.5em}
 .box>:last-child{margin:0}
 .warn{background:var(--hotwell)}
 .warn>p:first-child::before{content:"Careful: ";font-weight:700;color:var(--hottext)}
+:lang(ro) .warn>p:first-child::before{content:"Atenție: "}
 .steps{counter-reset:s;margin:1.6em 0}
 .steps>h3{counter-increment:s;position:relative;padding-left:52px;margin:2em 0 .6em;min-height:34px;display:flow-root;padding-top:4px}
 .steps>h3::before{content:counter(s);position:absolute;left:0;top:0;width:34px;height:34px;display:grid;place-items:center;background:var(--lime);color:var(--night);border-radius:7px;font-size:1.1rem}

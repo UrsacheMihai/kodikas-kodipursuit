@@ -708,3 +708,44 @@ Un punct pe teren, sau o săgeată cu o direcție și o lungime.
 | cât de mult arată două săgeți în aceeași direcție | `dot` |
 | dacă cealaltă săgeată este la stânga (plus) sau la dreapta | `cross` |
 
+
+## mechanism.Arm
+
+Un braț care se rotește la un unghi și rămâne acolo. Știe că un braț este cel mai greu când este orizontal.
+
+@code readyarm
+
+Când îl creezi, trebuie să stea pe opritorul lui, la unghiul cel mai mic, și tot acolo se odihnește mai târziu. Tot ce poți face cu el, de exemplu `goTo` și `moveTo`, este explicat la `PositionMechanism`. Pagina [Lift și braț](mechanisms) arată cum afli numerele.
+
+## mechanism.Lift
+
+Un lift care merge la o înălțime și rămâne acolo.
+
+@code readylift
+
+Când îl creezi, trebuie să fie complet jos. Tot ce poți face cu el, de exemplu `goTo` și `moveTo`, este explicat la `PositionMechanism`. Pagina [Lift și braț](mechanisms) arată cum afli numerele.
+
+## mechanism.PidController
+
+Îi spune unui motor cât de tare să împingă, în funcție de distanța rămasă. Îl folosesc `Lift` și `Arm`, iar tu îl poți folosi pentru orice altceva care trebuie să ajungă la o valoare.
+
+@code readypid
+
+Dă-i fiecărui mecanism unul propriu, pentru că ține minte ultima valoare. Dacă nu l-ai apelat o vreme, apelează întâi `reset()`. Rezultatul poate fi mai mare decât 1, iar `CachedMotor` îl limitează.
+
+## mechanism.PositionMechanism
+
+Pe aceasta nu o creezi niciodată singur. Conține tot ce fac la fel `Lift` și `Arm`:
+
+| Apelează | Ca să |
+|---|---|
+| `goTo` | meargă la o poziție și să rămână acolo |
+| `moveTo` | obții același lucru ca o comandă cu limită de timp |
+| `isThere`, `isJammed` | afli cum a mers |
+| `limitPower`, `setTolerance` | îi schimbi limitele |
+| `setPosition` | îi spui unde este de fapt |
+| `stop` | oprești motoarele |
+
+Un lift numără în metri, iar un braț în radiani.
+
+@code readybuttons
