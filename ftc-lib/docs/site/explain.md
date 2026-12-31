@@ -183,7 +183,7 @@ A robot does not turn exactly around its middle, because one side is heavier. Th
 **With a corner (method A)**
 
 1. Push the robot into a corner of the field and set the odometry to the true position of its middle. Call `reset` with this first heading.
-2. Turn it by 90°, push it back into the corner, and record. Do this three times, so that you have all three other headings.
+2. Turn it by 90°, push it back into the corner, and record. Do this three times, so that you have all three other headings. With fewer turned stops the result does not pass.
 3. Go back to the first heading and record with `isClosureReturn` set to true. This checks that the odometry did not slip meanwhile.
 
 @code middle
@@ -321,6 +321,8 @@ It is an ordinary `LinearOpMode` of the FTC SDK, so `gamepad1`, `gamepad2`, `har
 
 You do not write a loop yourself. `dtSeconds` is the time since the last loop and always lies between 0.0001 and 0.10 s, so one slow loop cannot make the robot jump.
 
+For a match clock, add up `getLastElapsedSeconds()` instead. It returns the real time of the loop, also when that was longer than 0.10 s.
+
 `getTelemetryCompact()` writes to the Driver Station without slowing the loop.
 
 ## hardware.LynxHubManager
@@ -365,7 +367,7 @@ Writing text to the Driver Station is surprisingly slow and creates a lot of gar
 
 @code telemetry
 
-You may call it in every loop. If it is not time to send yet, it skips the work. It has room for 32 lines.
+You may call it in every loop. If it is not time to send yet, it skips the work. It has room for 32 number lines. More lines work too, but each one creates garbage.
 
 Use `addDouble`, `addInt`, `addBoolean` and `addPose2d`. `addNumber` takes a format such as `%.2f`. `addData` takes anything, but turning numbers into objects creates garbage.
 

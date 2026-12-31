@@ -18,7 +18,7 @@
 
 dependencies {
     implementation <i class=f>project</i>(<i class=s>':FtcRobotController'</i>)
-    implementation <i class=s>'org.kodikas:kodikas-pursuit-reimagined:2.1.0'</i>
+    implementation <i class=s>'org.kodikas:kodikas-pursuit-reimagined:2.1.1'</i>
 }</code></pre></figure>
 <p>Apasă <b>Sync Project with Gradle Files</b>, elefantul din dreapta sus. După aceea, Android Studio completează nume precum <a class=cls data-c="pursuit.KodiPathChain" href="../../api/pursuit.KodiPathChain.html"><code>KodiPathChain</code></a> în timp ce scrii.</p>
 <h3 id="pune-codul-pe-robot">Pune codul pe robot<a class=anchor href="#pune-codul-pe-robot" aria-label="Link către această parte">#</a></h3>
@@ -29,7 +29,7 @@ dependencies {
 <div class=table><table><tr><th>Nume</th><th>Dispozitiv</th></tr><tr><td><code>frontLeft</code>, <code>frontRight</code>, <code>backLeft</code>, <code>backRight</code></td><td>cele patru motoare ale șasiului</td></tr><tr><td><code>pinpoint</code></td><td>goBILDA Pinpoint, pe un port I2C</td></tr><tr><td><code>armMotor</code></td><td>orice motor, pentru primul OpMode</td></tr></table></div>
 <p>Salvează configurația și activeaz-o.</p>
 </div>
-<div class="box note"><p>Pursuit 2.1.0 a fost construită și testată cu FTC SDK 12.0.0. Folosește mereu SDK-ul din proiectul tău. Dacă un SDK mai nou schimbă ceva de care biblioteca are nevoie, vei vedea o eroare la construire.</p>
+<div class="box note"><p>Pursuit 2.1.1 a fost construită și testată cu FTC SDK 12.0.0. Folosește mereu SDK-ul din proiectul tău. Dacă un SDK mai nou schimbă ceva de care biblioteca are nevoie, vei vedea o eroare la construire.</p>
 </div>
 <div class="box note"><p>Folosești versiunea 1.0.0, care se numea Kodi Pursuit? Ia de mai sus noua adresă și noua linie <code>implementation</code>. Apoi redenumește în codul tău <code>org.kodikas.ftclib.kodipursuit</code> în <code>org.kodikas.ftclib.pursuit</code> și <code>KodiPursuitFollower</code> în <a class=cls data-c="pursuit.PursuitFollower" href="../../api/pursuit.PursuitFollower.html"><code>PursuitFollower</code></a>. Altceva nu s-a schimbat.</p>
 </div>

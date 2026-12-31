@@ -29,7 +29,7 @@ public class LoggedTeleOp extends KodiOpMode {
     protected void onLoop(double dtSeconds) {
         wantedSpeed = -gamepad1.left_stick_y * (gamepad1.a ? 1.5 : 0.8);
         mode = wantedSpeed == 0.0 ? &quot;WAIT&quot; : &quot;DRIVE&quot;;
-        log.record(dtSeconds);   // every loop, after your own code
+        log.record(getLastElapsedSeconds());   // every loop, after your own code
     }
 
     @Override
@@ -59,7 +59,7 @@ public class LoggedTeleOp extends KodiOpMode {
     <i class=k>protected</i> <i class=k>void</i> <i class=f>onLoop</i>(<i class=k>double</i> dtSeconds) {
         wantedSpeed = -gamepad1.left_stick_y * (gamepad1.a ? <i class=n>1.5</i> : <i class=n>0.8</i>);
         mode = wantedSpeed == <i class=n>0.0</i> ? <i class=s>"WAIT"</i> : <i class=s>"DRIVE"</i>;
-        log.<i class=f>record</i>(dtSeconds);   <i class=c>// every loop, after your own code</i>
+        log.<i class=f>record</i>(<i class=f>getLastElapsedSeconds</i>());   <i class=c>// every loop, after your own code</i>
     }
 
     <i class=a>@Override</i>

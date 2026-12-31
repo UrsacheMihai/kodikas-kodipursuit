@@ -193,9 +193,8 @@ public final class TelemetryCompact {
             sb.setLength(0);
             return sb;
         }
-        StringBuilder fallback = slotBuffers[MAX_PREALLOCATED_SLOTS - 1];
-        fallback.setLength(0);
-        return fallback;
+        // The screen keeps the text of every line, so a line without a free slot needs its own.
+        return new StringBuilder(INITIAL_SLOT_BUFFER_CAPACITY);
     }
 
     private void emitSlot(String caption, StringBuilder sb) {

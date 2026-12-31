@@ -164,9 +164,11 @@ public final class BallisticProfile {
             throw new IllegalArgumentException("Knot count must be in [2, " + MAX_KNOTS + "], got " + n);
         }
         for (int i = 0; i < n; i++) {
-            if (i > 0 && distances[i] <= distances[i - 1]) {
+            if (Double.isNaN(distances[i]) || (i > 0 && distances[i] <= distances[i - 1])) {
                 throw new IllegalArgumentException("Distances must be strictly increasing");
             }
+        }
+        for (int i = 0; i < n; i++) {
             this.distancesMeters[i] = distances[i];
             this.rawHoodPitches[i] = pitches[i];
             this.hoodPitches[i] = MathUtil.clamp(pitches[i], hoodMinClamp, hoodMaxClamp);

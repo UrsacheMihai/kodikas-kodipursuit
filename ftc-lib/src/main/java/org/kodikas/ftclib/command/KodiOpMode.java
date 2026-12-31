@@ -34,6 +34,7 @@ public abstract class KodiOpMode {
     private long lastLoopTimestampNs = 0L;
     private long lastInitTimestampNs = 0L;
     private double lastDtSeconds = DEFAULT_NOMINAL_DT_SECONDS;
+    private double lastElapsedSeconds = DEFAULT_NOMINAL_DT_SECONDS;
     private double lastInitDtSeconds = DEFAULT_NOMINAL_DT_SECONDS;
     private double smoothedLoopHz = 125.0;
     private long loopCount = 0L;
@@ -156,12 +157,14 @@ public abstract class KodiOpMode {
      */
     public final double stepNanoTimeLoop() {
         long nowNs = System.nanoTime();
-        double rawDt = (loopCount == 0L || lastLoopTimestampNs == 0L)
+        double rawDt = (lastLoopTimestampNs == 0L)
                 ? DEFAULT_NOMINAL_DT_SECONDS
                 : (nowNs - lastLoopTimestampNs) * NANOS_TO_SECONDS;
         lastLoopTimestampNs = nowNs;
-        double clampedDt = MathUtil.clamp(rawDt, MIN_DT_SECONDS, MAX_DT_SECONDS);
-        tickLoop(clampedDt);
+        double clampedDt = (loopCount == 0L)
+                ? DEFAULT_NOMINAL_DT_SECONDS
+                : MathUtil.clamp(rawDt, MIN_DT_SECONDS, MAX_DT_SECONDS);
+        runLoop(clampedDt, rawDt);
         return clampedDt;
     }
 
@@ -174,6 +177,11 @@ public abstract class KodiOpMode {
      */
     public final void tickLoop(double dtSeconds) {
         double clampedDt = MathUtil.clamp(dtSeconds, MIN_DT_SECONDS, MAX_DT_SECONDS);
+        runLoop(clampedDt, Double.isFinite(dtSeconds) && dtSeconds > 0.0 ? dtSeconds : 0.0);
+    }
+
+    private void runLoop(double clampedDt, double elapsedSeconds) {
+        lastElapsedSeconds = elapsedSeconds;
         lastDtSeconds = clampedDt;
         double instantHz = 1.0 / clampedDt;
         smoothedLoopHz = (loopCount == 0L)
@@ -224,6 +232,17 @@ public abstract class KodiOpMode {
     /** Returns how long the last loop took, in seconds. */
     public final double getLastDtSeconds() {
         return lastDtSeconds;
+    }
+
+    /**
+     * Returns how long the last loop really took, in seconds. A slow loop is not cut to
+     * {@link #MAX_DT_SECONDS} here, so use this for a match clock and {@link #getLastDtSeconds()} for
+     * control.
+     *
+     * @return real time since the previous loop, or since the start in the first loop
+     */
+    public final double getLastElapsedSeconds() {
+        return lastElapsedSeconds;
     }
 
     /**

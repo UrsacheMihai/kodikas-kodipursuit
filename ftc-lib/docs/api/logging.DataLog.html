@@ -26,7 +26,7 @@ public class LoggedTeleOp extends KodiOpMode {
     protected void onLoop(double dtSeconds) {
         wantedSpeed = -gamepad1.left_stick_y * (gamepad1.a ? 1.5 : 0.8);
         mode = wantedSpeed == 0.0 ? &quot;WAIT&quot; : &quot;DRIVE&quot;;
-        log.record(dtSeconds);   // every loop, after your own code
+        log.record(getLastElapsedSeconds());   // every loop, after your own code
     }
 
     @Override
@@ -56,7 +56,7 @@ public class LoggedTeleOp extends KodiOpMode {
     <i class=k>protected</i> <i class=k>void</i> <i class=f>onLoop</i>(<i class=k>double</i> dtSeconds) {
         wantedSpeed = -gamepad1.left_stick_y * (gamepad1.a ? <i class=n>1.5</i> : <i class=n>0.8</i>);
         mode = wantedSpeed == <i class=n>0.0</i> ? <i class=s>"WAIT"</i> : <i class=s>"DRIVE"</i>;
-        log.<i class=f>record</i>(dtSeconds);   <i class=c>// every loop, after your own code</i>
+        log.<i class=f>record</i>(<i class=f>getLastElapsedSeconds</i>());   <i class=c>// every loop, after your own code</i>
     }
 
     <i class=a>@Override</i>
@@ -69,7 +69,7 @@ public class LoggedTeleOp extends KodiOpMode {
 }</code></pre></figure>
 <p>Everything stays in memory while the robot runs, so the loop is not slowed down by files. <a class=cls href="#save"><code>save</code></a> writes the file in the background after STOP. If the folder cannot be used, the robot does not notice, and <a class=cls href="#getSaveProblem"><code>getSaveProblem</code></a> says why.</p>
 <p>The page <a href="../pages/logging.html">Record a run</a> shows how to get the files from the robot.</p>
-<p class=used>Also in: <a href="../pages/logging.html">Record a run</a>.</p><h2 id="how-it-works-inside">How it works inside<a class=anchor href="#how-it-works-inside" aria-label="Link to this part">#</a></h2>
+<p class=used>Also in: <a href="../pages/logging.html">Record a run</a>, <a href="../pages/about.html">About and licence</a>.</p><h2 id="how-it-works-inside">How it works inside<a class=anchor href="#how-it-works-inside" aria-label="Link to this part">#</a></h2>
 <div class=doc>Records chosen values in memory while the robot runs and writes them to a CSV file afterwards.
 
  <p>All memory is reserved when a column is added, so <a href="#record"><code>record</code></a> allocates
@@ -83,7 +83,8 @@ public class LoggedTeleOp extends KodiOpMode {
  putting a new text together in every loop creates garbage. Commas, quotation marks and line
  breaks become spaces in the file.</div><dl><dt><code>column</code></dt><dd>title of the column</dd><dt><code>value</code></dt><dd>where to read the text, for example <code>() -&gt; state.name()</code></dd><dt>Returns</dt><dd>this log</dd><dt>Error</dt><dd><code>IllegalArgumentException</code> if the title is empty or already used, or the value is <code>null</code></dd><dt>Error</dt><dd><code>IllegalStateException</code> if the first row was already recorded</dd></dl></section><section class=member id="record"><h4><code><i class=k>void</i> <i class=f>record</i>(<i class=k>double</i> dtSeconds)</code><a class=anchor href="#record" aria-label="Link to this method">#</a></h4><div class=doc>Reads all columns if it is time for the next row. Call it once in every loop.
  If a value cannot be read because its code throws an exception, that cell stays empty and the
- robot goes on. After <a href="#save"><code>save</code></a> it does nothing.</div><dl><dt><code>dtSeconds</code></dt><dd>time since the last loop in seconds</dd></dl></section><section class=member id="getRowCount"><h4><code><i class=k>int</i> <i class=f>getRowCount</i>()</code><a class=anchor href="#getRowCount" aria-label="Link to this method">#</a></h4><div class=doc>Returns how many rows are in memory.</div><dl><dt>Returns</dt><dd>number of rows, at most <code>maxRows</code></dd></dl></section><section class=member id="save"><h4><code><i class=t>Thread</i> <i class=f>save</i>(<i class=t>File</i> folder)</code><a class=anchor href="#save" aria-label="Link to this method">#</a></h4><div class=doc>Ends the recording and writes the file in the background, so STOP is not delayed. The new file
+ robot goes on. After <a href="#save"><code>save</code></a> it does nothing.</div><dl><dt><code>dtSeconds</code></dt><dd>time since the last loop in seconds. In a KodiOpMode use <code>getLastElapsedSeconds()</code>, so that
+                  slow loops count in full</dd></dl></section><section class=member id="getRowCount"><h4><code><i class=k>int</i> <i class=f>getRowCount</i>()</code><a class=anchor href="#getRowCount" aria-label="Link to this method">#</a></h4><div class=doc>Returns how many rows are in memory.</div><dl><dt>Returns</dt><dd>number of rows, at most <code>maxRows</code></dd></dl></section><section class=member id="save"><h4><code><i class=t>Thread</i> <i class=f>save</i>(<i class=t>File</i> folder)</code><a class=anchor href="#save" aria-label="Link to this method">#</a></h4><div class=doc>Ends the recording and writes the file in the background, so STOP is not delayed. The new file
  gets the next free number, for example <code>teleop_7.csv</code> after <code>teleop_6.csv</code>. Of the
  files with this name, only the newest 20 stay. This method never throws an
  exception because of the folder.</div><dl><dt><code>folder</code></dt><dd>where to write; it is created if it is missing. On the robot use <a href="#ROBOT_FOLDER"><code>ROBOT_FOLDER</code></a></dd><dt>Returns</dt><dd>the writing thread, so a test can wait for it with <code>join()</code>, or <code>null</code> if

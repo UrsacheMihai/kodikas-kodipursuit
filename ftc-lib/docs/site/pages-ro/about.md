@@ -9,7 +9,14 @@ Nu există nicio garanție. Testează totul pe robotul tău, cu destul spațiu �
 
 ## Ce versiune
 
-Această documentație este pentru versiunea 2.1.0.
+Această documentație este pentru versiunea 2.1.1.
+
+**Reparat în 2.1.1.** Nu trebuie să schimbi nimic în codul tău.
+
+- **Ceasul meciului:** `getLastElapsedSeconds()` este nou. Returnează durata întreagă a unei bucle lente. Pentru un ceas, adună această valoare, pentru că `dtSeconds` nu trece niciodată de 0,10 s. Folosește-o și la `DataLog.record`.
+- **Valorile de pe Driver Station:** la mai mult de 32 de linii cu numere, ultimele linii arătau toate aceeași valoare.
+- **Tabelul de aruncări:** când `updateTable` refuza un tabel cu distanțe greșite, o parte din tabelul vechi era deja suprascrisă.
+- **Punctul de rotire:** `OriginReconciliationSolver` accepta un rezultat dintr-o singură oprire rotită. Acum are nevoie de trei.
 
 ## Urmărește echipa
 

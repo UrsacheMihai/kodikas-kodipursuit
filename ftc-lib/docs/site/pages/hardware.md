@@ -45,4 +45,4 @@ Call `MotorShutdown.stopAll` in `onStop()` with every motor. It continues with t
 
 ## Values on the Driver Station
 
-`telemetryCompact` shows up to 32 lines, ten times per second. Start with `beginTick`, add your lines and end with `commitTick`. To keep values for later, [record the run](logging).
+`telemetryCompact` shows your lines ten times per second. Up to 32 number lines create no garbage. Start with `beginTick`, add your lines and end with `commitTick`. To keep values for later, [record the run](logging).

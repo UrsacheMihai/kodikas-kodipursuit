@@ -5,7 +5,9 @@
 <p>Pursuit has the MIT licence. You may use it in your robot, change it and pass it on, also in competitions. There is one condition: when you share the code, keep the copyright notice in the file <code>LICENSE</code>.</p>
 <p>There is no warranty. Test everything on your own robot, with enough space around it.</p>
 <h2 id="which-version">Which version<a class=anchor href="#which-version" aria-label="Link to this part">#</a></h2>
-<p>This documentation belongs to version 2.1.0.</p>
+<p>This documentation belongs to version 2.1.1.</p>
+<p><b>Fixed in 2.1.1.</b> Your code does not need changes.</p>
+<ul><li><b>Match clock:</b> <code>getLastElapsedSeconds()</code> is new. It returns the full time of a slow loop. Add this up for a clock, because <code>dtSeconds</code> never goes above 0.10 s. Give it to <a class=cls data-c="logging.DataLog" href="../api/logging.DataLog.html#record"><code>DataLog.record</code></a> too.</li><li><b>Values on the Driver Station:</b> with more than 32 number lines, the last lines all showed the same value.</li><li><b>Shot table:</b> when <code>updateTable</code> refused a table with wrong distances, part of the old table was already overwritten.</li><li><b>Turning point:</b> <a class=cls data-c="calibration.OriginReconciliationSolver" href="../api/calibration.OriginReconciliationSolver.html"><code>OriginReconciliationSolver</code></a> accepted a result from a single turned stop. It now needs three.</li></ul>
 <h2 id="follow-the-team">Follow the team<a class=anchor href="#follow-the-team" aria-label="Link to this part">#</a></h2>
 <ul><li><a href="https://kodikas.site/">kodikas.site</a>, the team's website</li><li><a href="https://www.instagram.com/team_kodikas">Instagram</a></li><li><a href="https://www.youtube.com/@kodikasrobotics">YouTube</a></li><li><a href="https://www.facebook.com/kodikas.robotics/">Facebook</a></li></ul>
 <h2 id="report-a-mistake">Report a mistake<a class=anchor href="#report-a-mistake" aria-label="Link to this part">#</a></h2>

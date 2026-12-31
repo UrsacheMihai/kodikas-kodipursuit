@@ -286,6 +286,16 @@ public abstract class KodiOpMode extends LinearOpMode {
     }
 
     /**
+     * Returns how long the last loop really took, in seconds. A slow loop is not cut short here, so use
+     * this for a match clock and {@link #getLastDtSeconds()} for control.
+     *
+     * @return real time since the previous loop, or since the start in the first loop
+     */
+    public final double getLastElapsedSeconds() {
+        return engine.getLastElapsedSeconds();
+    }
+
+    /**
      * Returns the most recent clamped pre-start initialization loop delta time in seconds.
      *
      * @return last init loop {@code dtSeconds}

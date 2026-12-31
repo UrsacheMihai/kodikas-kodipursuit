@@ -45,4 +45,4 @@ Apelează `MotorShutdown.stopAll` în `onStop()` cu toate motoarele. Continuă c
 
 ## Valori pe Driver Station
 
-`telemetryCompact` arată cel mult 32 de linii, de zece ori pe secundă. Începe cu `beginTick`, adaugă liniile tale și termină cu `commitTick`. Ca să păstrezi valorile pentru mai târziu, [înregistrează rularea](logging).
+`telemetryCompact` arată liniile tale de zece ori pe secundă. Până la 32 de linii cu numere nu creează gunoi în memorie. Începe cu `beginTick`, adaugă liniile tale și termină cu `commitTick`. Ca să păstrezi valorile pentru mai târziu, [înregistrează rularea](logging).

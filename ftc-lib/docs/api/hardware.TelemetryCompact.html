@@ -5,7 +5,7 @@ telemetryCompact.<i class=f>addDouble</i>(<i class=s>"Battery"</i>, batteryVolta
 telemetryCompact.<i class=f>addPose2d</i>(<i class=s>"Position"</i>, position);
 telemetryCompact.<i class=f>addBoolean</i>(<i class=s>"Arm ready"</i>, <i class=k>true</i>);
 telemetryCompact.<i class=f>commitTick</i>();</code></pre></figure>
-<p>You may call it in every loop. If it is not time to send yet, it skips the work. It has room for 32 lines.</p>
+<p>You may call it in every loop. If it is not time to send yet, it skips the work. It has room for 32 number lines. More lines work too, but each one creates garbage.</p>
 <p>Use <a class=cls href="#addDouble"><code>addDouble</code></a>, <a class=cls href="#addInt"><code>addInt</code></a>, <a class=cls href="#addBoolean"><code>addBoolean</code></a> and <a class=cls href="#addPose2d"><code>addPose2d</code></a>. <a class=cls href="#addNumber"><code>addNumber</code></a> takes a format such as <code>%.2f</code>. <a class=cls href="#addData"><code>addData</code></a> takes anything, but turning numbers into objects creates garbage.</p>
 <h2 id="how-it-works-inside">How it works inside<a class=anchor href="#how-it-works-inside" aria-label="Link to this part">#</a></h2>
 <div class=doc>FTC-legal <code>10 Hz</code> (<code>100 ms</code>) rate-throttled, zero-allocation Driver Station telemetry wrapper.

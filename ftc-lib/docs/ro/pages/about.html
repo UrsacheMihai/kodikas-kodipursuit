@@ -5,7 +5,9 @@
 <p>Pursuit are licența MIT. O poți folosi pe robotul tău, o poți modifica și o poți da mai departe, inclusiv în competiții. Există o singură condiție: când distribui codul, păstrează nota de copyright din fișierul <code>LICENSE</code>.</p>
 <p>Nu există nicio garanție. Testează totul pe robotul tău, cu destul spațiu în jur.</p>
 <h2 id="ce-versiune">Ce versiune<a class=anchor href="#ce-versiune" aria-label="Link către această parte">#</a></h2>
-<p>Această documentație este pentru versiunea 2.1.0.</p>
+<p>Această documentație este pentru versiunea 2.1.1.</p>
+<p><b>Reparat în 2.1.1.</b> Nu trebuie să schimbi nimic în codul tău.</p>
+<ul><li><b>Ceasul meciului:</b> <code>getLastElapsedSeconds()</code> este nou. Returnează durata întreagă a unei bucle lente. Pentru un ceas, adună această valoare, pentru că <code>dtSeconds</code> nu trece niciodată de 0,10 s. Folosește-o și la <a class=cls data-c="logging.DataLog" href="../../api/logging.DataLog.html#record"><code>DataLog.record</code></a>.</li><li><b>Valorile de pe Driver Station:</b> la mai mult de 32 de linii cu numere, ultimele linii arătau toate aceeași valoare.</li><li><b>Tabelul de aruncări:</b> când <code>updateTable</code> refuza un tabel cu distanțe greșite, o parte din tabelul vechi era deja suprascrisă.</li><li><b>Punctul de rotire:</b> <a class=cls data-c="calibration.OriginReconciliationSolver" href="../../api/calibration.OriginReconciliationSolver.html"><code>OriginReconciliationSolver</code></a> accepta un rezultat dintr-o singură oprire rotită. Acum are nevoie de trei.</li></ul>
 <h2 id="urmareste-echipa">Urmărește echipa<a class=anchor href="#urmareste-echipa" aria-label="Link către această parte">#</a></h2>
 <ul><li><a href="https://kodikas.site/">kodikas.site</a>, site-ul echipei</li><li><a href="https://www.instagram.com/team_kodikas">Instagram</a></li><li><a href="https://www.youtube.com/@kodikasrobotics">YouTube</a></li><li><a href="https://www.facebook.com/kodikas.robotics/">Facebook</a></li></ul>
 <h2 id="raporteaza-o-greseala">Raportează o greșeală<a class=anchor href="#raporteaza-o-greseala" aria-label="Link către această parte">#</a></h2>

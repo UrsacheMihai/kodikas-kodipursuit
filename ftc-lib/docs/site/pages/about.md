@@ -9,7 +9,14 @@ There is no warranty. Test everything on your own robot, with enough space aroun
 
 ## Which version
 
-This documentation belongs to version 2.1.0.
+This documentation belongs to version 2.1.1.
+
+**Fixed in 2.1.1.** Your code does not need changes.
+
+- **Match clock:** `getLastElapsedSeconds()` is new. It returns the full time of a slow loop. Add this up for a clock, because `dtSeconds` never goes above 0.10 s. Give it to `DataLog.record` too.
+- **Values on the Driver Station:** with more than 32 number lines, the last lines all showed the same value.
+- **Shot table:** when `updateTable` refused a table with wrong distances, part of the old table was already overwritten.
+- **Turning point:** `OriginReconciliationSolver` accepted a result from a single turned stop. It now needs three.
 
 ## Follow the team
 

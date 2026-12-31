@@ -188,7 +188,8 @@ public final class DataLog {
      * If a value cannot be read because its code throws an exception, that cell stays empty and the
      * robot goes on. After {@link #save(File)} it does nothing.
      *
-     * @param dtSeconds time since the last loop in seconds
+     * @param dtSeconds time since the last loop in seconds. In a KodiOpMode use {@code getLastElapsedSeconds()}, so that
+     *                  slow loops count in full
      */
     public void record(double dtSeconds) {
         if (saved) {

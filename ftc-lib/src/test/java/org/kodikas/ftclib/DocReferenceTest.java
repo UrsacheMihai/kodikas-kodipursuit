@@ -61,7 +61,7 @@ public class DocReferenceTest {
         protected void onLoop(double dtSeconds) {
             wantedSpeed = -gamepad1.left_stick_y * (gamepad1.a ? 1.5 : 0.8);
             mode = wantedSpeed == 0.0 ? "WAIT" : "DRIVE";
-            log.record(dtSeconds);   // every loop, after your own code
+            log.record(getLastElapsedSeconds());   // every loop, after your own code
         }
 
         @Override

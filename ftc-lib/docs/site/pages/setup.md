@@ -33,7 +33,7 @@ repositories {
 
 dependencies {
     implementation project(':FtcRobotController')
-    implementation 'org.kodikas:kodikas-pursuit-reimagined:2.1.0'
+    implementation 'org.kodikas:kodikas-pursuit-reimagined:2.1.1'
 }
 ```
 
@@ -61,7 +61,7 @@ Save the configuration and activate it.
 :::
 
 :::note
-Pursuit 2.1.0 was built and tested with FTC SDK 12.0.0. It always uses the SDK of your own project. If a later SDK changes something the library needs, the build shows an error.
+Pursuit 2.1.1 was built and tested with FTC SDK 12.0.0. It always uses the SDK of your own project. If a later SDK changes something the library needs, the build shows an error.
 :::
 
 :::note

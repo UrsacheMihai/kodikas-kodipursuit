@@ -77,6 +77,11 @@ public final class OriginReconciliationSolver {
     /** Minimum required samples for Method B stationary fiducial circle-fit. */
     public static final int MIN_FIDUCIAL_SAMPLES = 8;
 
+    /** Stops turned away from the first heading that a result needs. With fewer, one bad stop is not noticed. */
+    public static final int MIN_TURNED_STOPS = 3;
+
+    private static final double MIN_TURN_SCORE = 0.25;
+
     /** Minimum observability score sum 2*(1 - cos(theta_k - theta_0)) for Method A. */
     public static final double MIN_OBSERVABILITY_SCORE = 3.5;
 
@@ -198,12 +203,17 @@ public final class OriginReconciliationSolver {
         double denom = 0.0;
         double rhsX = 0.0;
         double rhsY = 0.0;
+        int turnedStops = 0;
         for (int i = 0; i < count; i++) {
             double a00 = Math.cos(theta[i]) - c0;
             double a01 = -(Math.sin(theta[i]) - s0);
             double a10 = Math.sin(theta[i]) - s0;
             double a11 = a00;
-            denom += a00 * a00 + a10 * a10;
+            double turnScore = a00 * a00 + a10 * a10;
+            if (turnScore >= MIN_TURN_SCORE) {
+                turnedStops++;
+            }
+            denom += turnScore;
             rhsX += a00 * dX[i] + a10 * dY[i];
             rhsY += a01 * dX[i] + a11 * dY[i];
         }
@@ -212,7 +222,7 @@ public final class OriginReconciliationSolver {
         result.conditionNumber = 1.0;
         result.c0xMm = 0.0;
         result.c0yMm = 0.0;
-        if (count < 1 || denom < MIN_OBSERVABILITY_SCORE) {
+        if (turnedStops < MIN_TURNED_STOPS || denom < MIN_OBSERVABILITY_SCORE) {
             result.passed = false;
             return result;
         }
