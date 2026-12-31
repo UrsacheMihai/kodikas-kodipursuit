@@ -23,23 +23,23 @@
 <p><code>NullPointerException</code> înseamnă că ceva nu a fost creat niciodată. Pe linia aceea, uită-te la tot ce stă în fața unui punct.</p>
 <h2 id="taie-in-doua-drumul-pana-la-motor">Taie în două drumul până la motor<a class=anchor href="#taie-in-doua-drumul-pana-la-motor" aria-label="Link către această parte">#</a></h2>
 <p>„Liftul nu se mișcă” poate avea zece cauze. Arată fiecare stație dintre buton și motor:</p>
-<figure class=code><figcaption><span>În onLoop</span><button class=copy>Copiază</button></figcaption><pre><code data-example="chain">telemetryCompact.<i class=f>beginTick</i>();
-telemetryCompact.<i class=f>addBoolean</i>(<i class=s>"1 button"</i>, gamepad1.a);
-telemetryCompact.<i class=f>addBoolean</i>(<i class=s>"2 command"</i>, <i class=f>getScheduler</i>().<i class=f>isScheduled</i>(raise));
-telemetryCompact.<i class=f>addDouble</i>(<i class=s>"3 wanted power"</i>, motor.<i class=f>getTargetPower</i>(), <i class=n>2</i>);
-telemetryCompact.<i class=f>addDouble</i>(<i class=s>"4 sent power"</i>, motor.<i class=f>getLastWrittenPower</i>(), <i class=n>2</i>);
-telemetryCompact.<i class=f>addDouble</i>(<i class=s>"5 height"</i>, lift.<i class=f>height</i>(), <i class=n>3</i>);
-telemetryCompact.<i class=f>commitTick</i>();</code></pre></figure>
-<div class=table><table><tr><th>Prima linie greșită</th><th>Greșeala este la</th></tr><tr><td>1 button</td><td>gamepad: alt buton sau nu s-a apăsat START + A</td></tr><tr><td>2 command</td><td>trigger, sau altă comandă a luat liftul</td></tr><tr><td>3 wanted power</td><td>calculul liftului, sau liftul s-a oprit singur</td></tr><tr><td>4 sent power</td><td>limita bateriei, sau lipsește <code>flush</code></td></tr><tr><td>5 height</td><td>cablu, port, nume, encoder sau mecanică</td></tr></table></div>
+<figure class=code><figcaption><span>În onLoop</span><button class=copy>Copiază</button></figcaption><pre><code data-example="chain">telemetryCompact.<a tabindex=-1 class=f href="../../ro/api/hardware.TelemetryCompact.html#beginTick">beginTick</a>();
+telemetryCompact.<a tabindex=-1 class=f href="../../ro/api/hardware.TelemetryCompact.html#addBoolean">addBoolean</a>(<i class=s>"1 button"</i>, gamepad1.a);
+telemetryCompact.<a tabindex=-1 class=f href="../../ro/api/hardware.TelemetryCompact.html#addBoolean">addBoolean</a>(<i class=s>"2 command"</i>, <i class=f>getScheduler</i>().<i class=f>isScheduled</i>(raise));
+telemetryCompact.<a tabindex=-1 class=f href="../../ro/api/hardware.TelemetryCompact.html#addDouble">addDouble</a>(<i class=s>"3 wanted power"</i>, motor.<i class=f>getTargetPower</i>(), <i class=n>2</i>);
+telemetryCompact.<a tabindex=-1 class=f href="../../ro/api/hardware.TelemetryCompact.html#addDouble">addDouble</a>(<i class=s>"4 sent power"</i>, motor.<i class=f>getLastWrittenPower</i>(), <i class=n>2</i>);
+telemetryCompact.<a tabindex=-1 class=f href="../../ro/api/hardware.TelemetryCompact.html#addDouble">addDouble</a>(<i class=s>"5 height"</i>, lift.<i class=f>height</i>(), <i class=n>3</i>);
+telemetryCompact.<a tabindex=-1 class=f href="../../ro/api/hardware.TelemetryCompact.html#commitTick">commitTick</a>();</code></pre></figure>
+<div class=table><table><tr><th>Prima linie greșită</th><th>Greșeala este la</th></tr><tr><td>1 button</td><td>gamepad: alt buton sau nu s-a apăsat START + A</td></tr><tr><td>2 <a class=term href="../../ro/pages/words.html#w-command-comanda">command</a></td><td><a class=term href="../../ro/pages/words.html#w-trigger">trigger</a>, sau altă comandă a luat liftul</td></tr><tr><td>3 wanted <a class=term href="../../ro/pages/words.html#w-power-putere">power</a></td><td>calculul liftului, sau liftul s-a oprit singur</td></tr><tr><td>4 sent power</td><td>limita bateriei, sau lipsește <code>flush</code></td></tr><tr><td>5 height</td><td>cablu, port, nume, encoder sau mecanică</td></tr></table></div>
 <p>Prima linie greșită este locul. Tot ce urmează este doar o consecință.</p>
 <h2 id="de-la-greseala-la-test">De la greșeală la test<a class=anchor href="#de-la-greseala-la-test" aria-label="Link către această parte">#</a></h2>
-<p>Un robot trebuie să se rotească spre o orientare. Merge la fiecare încercare, până când cineva îl pornește aproape de 180°:</p>
-<figure class=code><figcaption><span>Java</span><button class=copy>Copiază</button></figcaption><pre><code data-example="bugcode"><i class=k>static</i> <i class=k>double</i> <i class=f>turnSpeed</i>(<i class=k>double</i> wantedHeading, <i class=k>double</i> heading) {
-    <i class=k>double</i> error = wantedHeading - heading;
-    <i class=k>return</i> <i class=n>3.0</i> * error; <i class=c>// rad/s, positive turns left</i>
+<p>Un robot trebuie să se rotească spre o <a class=term href="../../ro/pages/words.html#w-heading-orientare">orientare</a>. Merge la fiecare încercare, până când cineva îl pornește aproape de 180°:</p>
+<figure class=code><figcaption><span>Java</span><button class=copy>Copiază</button></figcaption><pre><code data-example="bugcode"><i class=k data-h="ro/pages/words.html#w-static">static</i> <i class=k data-h="ro/pages/words.html#w-double">double</i> <i class=f>turnSpeed</i>(<i class=k data-h="ro/pages/words.html#w-double">double</i> wantedHeading, <i class=k data-h="ro/pages/words.html#w-double">double</i> heading) {
+    <i class=k data-h="ro/pages/words.html#w-double">double</i> error = wantedHeading - heading;
+    <i class=k data-h="ro/pages/words.html#w-return">return</i> <i class=n>3.0</i> * error; <i class=c>// rad/s, positive turns left</i>
 }</code></pre></figure>
 <p>Privește la 170° și trebuie să ajungă la −170°. Sunt doar 20° la stânga. Scrie asta ca test înainte să atingi codul:</p>
-<figure class=code><figcaption><span>TurnToHeadingTest.java</span><button class=copyfile data-file="package org.firstinspires.ftc.teamcode;
+<figure class=code><span class=mark id="code-TurnToHeadingTest"></span><figcaption><span>TurnToHeadingTest.java</span><button class=copyfile data-file="package org.firstinspires.ftc.teamcode;
 
 import org.junit.Test;
 import static org.junit.Assert.assertEquals;
@@ -55,34 +55,34 @@ public class TurnToHeadingTest {
         assertEquals(3.0 * Math.toRadians(20.0), speed, 1.0e-9); // 20° to the left
     }
 }
-">Copiază tot fișierul</button><button class=copy>Copiază</button></figcaption><pre><code data-example="bugtest"><i class=k>public</i> <i class=k>class</i> <i class=t>TurnToHeadingTest</i> {
-    <i class=a>@Test</i>
-    <i class=k>public</i> <i class=k>void</i> <i class=f>turnsTheShortWayPastTheBack</i>() {
-        <i class=k>double</i> heading = <i class=t>Math</i>.<i class=f>toRadians</i>(<i class=n>170.0</i>);
-        <i class=k>double</i> wanted = <i class=t>Math</i>.<i class=f>toRadians</i>(-<i class=n>170.0</i>);
+">Copiază tot fișierul</button><button class=copy>Copiază</button></figcaption><pre><code data-example="bugtest"><i class=k data-h="ro/pages/words.html#w-public">public</i> <i class=k data-h="ro/pages/words.html#w-class">class</i> <a tabindex=-1 class=t href="../../ro/pages/lesson-bugs.html#code-TurnToHeadingTest">TurnToHeadingTest</a> {
+    <i class=a data-h="ro/pages/words.html#w-test">@Test</i>
+    <i class=k data-h="ro/pages/words.html#w-public">public</i> <i class=k data-h="ro/pages/words.html#w-void">void</i> <i class=f>turnsTheShortWayPastTheBack</i>() {
+        <i class=k data-h="ro/pages/words.html#w-double">double</i> heading = <a tabindex=-1 class=t href="../../ro/pages/words.html#w-math">Math</a>.<a tabindex=-1 class=f href="../../ro/pages/words.html#w-math-toradians">toRadians</a>(<i class=n>170.0</i>);
+        <i class=k data-h="ro/pages/words.html#w-double">double</i> wanted = <a tabindex=-1 class=t href="../../ro/pages/words.html#w-math">Math</a>.<a tabindex=-1 class=f href="../../ro/pages/words.html#w-math-toradians">toRadians</a>(-<i class=n>170.0</i>);
 
-        <i class=k>double</i> speed = <i class=t>TurnToHeading</i>.<i class=f>turnSpeed</i>(wanted, heading);
+        <i class=k data-h="ro/pages/words.html#w-double">double</i> speed = <i class=t>TurnToHeading</i>.<i class=f>turnSpeed</i>(wanted, heading);
 
-        <i class=f>assertEquals</i>(<i class=n>3.0</i> * <i class=t>Math</i>.<i class=f>toRadians</i>(<i class=n>20.0</i>), speed, <i class=n>1.0e</i>-<i class=n>9</i>); <i class=c>// 20° to the left</i>
+        <a tabindex=-1 class=f href="../../ro/pages/words.html#w-assertequals">assertEquals</a>(<i class=n>3.0</i> * <a tabindex=-1 class=t href="../../ro/pages/words.html#w-math">Math</a>.<a tabindex=-1 class=f href="../../ro/pages/words.html#w-math-toradians">toRadians</a>(<i class=n>20.0</i>), speed, <i class=n>1.0e</i>-<i class=n>9</i>); <i class=c>// 20° to the left</i>
     }
 }</code></pre></figure>
 <p>Pică: codul cere 340° la dreapta. Unghiurile sar de la 180° la −180°, iar o simplă scădere nu știe asta. Acum reparația:</p>
-<figure class=code><figcaption><span>Java</span><button class=copy>Copiază</button></figcaption><pre><code data-example="bugfix"><i class=k>static</i> <i class=k>double</i> <i class=f>turnSpeed</i>(<i class=k>double</i> wantedHeading, <i class=k>double</i> heading) {
-    <i class=k>double</i> error = <i class=t>MathUtil</i>.<i class=f>angleDiffRad</i>(wantedHeading, heading);
-    <i class=k>return</i> <i class=n>3.0</i> * error; <i class=c>// rad/s, positive turns left</i>
+<figure class=code><figcaption><span>Java</span><button class=copy>Copiază</button></figcaption><pre><code data-example="bugfix"><i class=k data-h="ro/pages/words.html#w-static">static</i> <i class=k data-h="ro/pages/words.html#w-double">double</i> <i class=f>turnSpeed</i>(<i class=k data-h="ro/pages/words.html#w-double">double</i> wantedHeading, <i class=k data-h="ro/pages/words.html#w-double">double</i> heading) {
+    <i class=k data-h="ro/pages/words.html#w-double">double</i> error = <a tabindex=-1 class=t href="../../ro/api/math.MathUtil.html">MathUtil</a>.<a tabindex=-1 class=f href="../../ro/api/math.MathUtil.html#angleDiffRad">angleDiffRad</a>(wantedHeading, heading);
+    <i class=k data-h="ro/pages/words.html#w-return">return</i> <i class=n>3.0</i> * error; <i class=c>// rad/s, positive turns left</i>
 }</code></pre></figure>
 <p>Testul trece și rămâne în proiect. Dacă în martie cineva strică iar asta, afli după câteva secunde, nu într-un meci.</p>
 <h2 id="greseli-fara-mesaj">Greșeli fără mesaj<a class=anchor href="#greseli-fara-mesaj" aria-label="Link către această parte">#</a></h2>
 <p>Acestea nu dau nicio eroare. Robotul pur și simplu face altceva:</p>
-<div class=table><table><tr><th>Vezi</th><th>De multe ori este</th></tr><tr><td>o comandă nu ajunge niciodată la al doilea pas</td><td>este creată din nou în fiecare buclă, vezi mai jos</td></tr><tr><td>un subsistem nu face nimic</td><td>nu este înregistrat</td></tr><tr><td>o putere este mereu 0</td><td><code>1 / 2</code> este 0 în Java. Scrie <code>1.0 / 2</code>.</td></tr><tr><td>se rotește mult prea mult</td><td>grade unde trebuie radiani</td></tr><tr><td>un text nu este recunoscut niciodată</td><td><code>==</code> compară obiecte. Folosește <code>equals</code>.</td></tr><tr><td>merge doar prima dată după pornirea robotului</td><td>o variabilă <code>static</code> și-a păstrat valoarea veche</td></tr><tr><td>merge la standul echipei, dar nu în meci</td><td>bateria, Wi-Fi-ul sau altă poziție de pornire</td></tr></table></div>
+<div class=table><table><tr><th>Vezi</th><th>De multe ori este</th></tr><tr><td>o <a class=term href="../../ro/pages/words.html#w-command-comanda">comandă</a> nu ajunge niciodată la al doilea pas</td><td>este creată din nou în fiecare buclă, vezi mai jos</td></tr><tr><td>un <a class=term href="../../ro/pages/words.html#w-subsystem-subsistem">subsistem</a> nu face nimic</td><td>nu este înregistrat</td></tr><tr><td>o <a class=term href="../../ro/pages/words.html#w-power-putere">putere</a> este mereu 0</td><td><code>1 / 2</code> este 0 în Java. Scrie <code>1.0 / 2</code>.</td></tr><tr><td>se rotește mult prea mult</td><td>grade unde trebuie radiani</td></tr><tr><td>un text nu este recunoscut niciodată</td><td><code>==</code> compară obiecte. Folosește <code>equals</code>.</td></tr><tr><td>merge doar prima dată după pornirea robotului</td><td>o variabilă <a class=cls href="../../ro/pages/words.html#w-static"><code>static</code></a> și-a păstrat valoarea veche</td></tr><tr><td>merge la standul echipei, dar nu în meci</td><td>bateria, Wi-Fi-ul sau altă poziție de pornire</td></tr></table></div>
 <figure class=code><figcaption><span>Java</span><button class=copy>Copiază</button></figcaption><pre><code data-example="restart"><i class=c>// Wrong: a new command in every loop. Each one stops the one before.</i>
-<i class=k>if</i> (buttonHeld) {
-    scheduler.<i class=f>schedule</i>(<i class=t>Commands</i>.<i class=f>sequence</i>(<i class=k>new</i> <i class=t>WaitSeconds</i>(<i class=n>0.3</i>), openClaw));
+<i class=k data-h="ro/pages/words.html#w-if">if</i> (buttonHeld) {
+    scheduler.<a tabindex=-1 class=f href="../../ro/api/command.KodiScheduler.html#schedule">schedule</a>(<a tabindex=-1 class=t href="../../ro/api/command.Commands.html">Commands</a>.<a tabindex=-1 class=f href="../../ro/api/command.Commands.html#sequence">sequence</a>(<i class=k data-h="ro/pages/words.html#w-new">new</i> <a tabindex=-1 class=t href="../../ro/pages/lesson-path.html#code-WaitSeconds">WaitSeconds</a>(<i class=n>0.3</i>), openClaw));
 }</code></pre></figure>
-<p>Comanda așteaptă 0.3 s, dar pornește din nou la fiecare 0.02 s, deci gheara nu se deschide niciodată. Creeaz-o o dată în <code>onInit()</code> și pornește-o cu un <a href="../../ro/pages/buttons.html">buton</a>.</p>
+<p>Comanda așteaptă 0.3 s, dar pornește din nou la fiecare 0.02 s, deci gheara nu se deschide niciodată. Creeaz-o o dată în <a class=cls href="../../ro/api/hardware.KodiOpMode.html#onInit"><code>onInit()</code></a> și pornește-o cu un <a href="../../ro/pages/buttons.html">buton</a>.</p>
 <h2 id="greseli-care-vin-si-pleaca">Greșeli care vin și pleacă<a class=anchor href="#greseli-care-vin-si-pleaca" aria-label="Link către această parte">#</a></h2>
 <p>Nu poți privi ecranul destul de repede. <a href="../../ro/pages/logging.html">Înregistrează rularea</a> și pune valoarea dorită și cea măsurată pe același grafic:</p>
-<div class=table><table><tr><th>Pe grafic</th><th>Uită-te la</th></tr><tr><td>valoarea dorită este deja greșită</td><td>propria logică</td></tr><tr><td>cea măsurată vine târziu</td><td>putere, limite, reglaj</td></tr><tr><td>cea măsurată rămâne plată</td><td>senzor sau cablul lui</td></tr><tr><td>puncte izolate, aiurea</td><td>un cablu slăbit sau o citire care trebuie respinsă</td></tr><tr><td>goluri în timp</td><td>ceva lent în buclă</td></tr></table></div>
+<div class=table><table><tr><th>Pe grafic</th><th>Uită-te la</th></tr><tr><td>valoarea dorită este deja greșită</td><td>propria logică</td></tr><tr><td>cea măsurată vine târziu</td><td><a class=term href="../../ro/pages/words.html#w-power-putere">putere</a>, limite, reglaj</td></tr><tr><td>cea măsurată rămâne plată</td><td>senzor sau cablul lui</td></tr><tr><td>puncte izolate, aiurea</td><td>un cablu slăbit sau o citire care trebuie respinsă</td></tr><tr><td>goluri în timp</td><td>ceva lent în buclă</td></tr></table></div>
 <h2 id="cere-ajutor">Cere ajutor<a class=anchor href="#cere-ajutor" aria-label="Link către această parte">#</a></h2>
 <p>Explică greșeala cu voce tare cuiva, chiar dacă nu programează. Surprinzător de des o găsești la jumătatea propoziției. Dacă nu, trimite toate acestea: ce ai făcut, ce așteptai, ce s-a întâmplat, tot mesajul de eroare și cel mai mic cod care o arată.</p>
 <h2 id="incearca-singur">Încearcă singur<a class=anchor href="#incearca-singur" aria-label="Link către această parte">#</a></h2>

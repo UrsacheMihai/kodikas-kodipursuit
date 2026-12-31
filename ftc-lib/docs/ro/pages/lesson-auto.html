@@ -4,7 +4,7 @@
 <h2 id="un-mecanism-cu-stari">Un mecanism cu stări<a class=anchor href="#un-mecanism-cu-stari" aria-label="Link către această parte">#</a></h2>
 <p>Un intake face mereu exact unul din patru lucruri. Dă-i fiecăruia un nume:</p>
 <div class=table><table><tr><th>Stare</th><th>Motorul</th><th>Trece mai departe când</th></tr><tr><td><code>OFF</code></td><td>stă pe loc</td><td>cineva apelează <code>collect()</code></td></tr><tr><td><code>COLLECTING</code></td><td>trage înăuntru</td><td>senzorul vede o piesă</td></tr><tr><td><code>HOLDING</code></td><td>ține ușor</td><td>cineva apelează <code>release()</code></td></tr><tr><td><code>RELEASING</code></td><td>împinge afară</td><td>au trecut 0.5 s</td></tr></table></div>
-<figure class=code><figcaption><span>Intake.java</span><button class=copyfile data-file="package org.firstinspires.ftc.teamcode;
+<figure class=code><span class=mark id="code-Intake"></span><figcaption><span>Intake.java</span><button class=copyfile data-file="package org.firstinspires.ftc.teamcode;
 
 import java.util.function.BooleanSupplier;
 import org.kodikas.ftclib.command.Subsystem;
@@ -93,95 +93,95 @@ public final class Intake implements Subsystem {
         MotorShutdown.stopAll(motor);
     }
 }
-">Copiază tot fișierul</button><button class=copy>Copiază</button></figcaption><pre><code data-example="intake"><i class=k>public</i> <i class=k>final</i> <i class=k>class</i> <i class=t>Intake</i> <i class=k>implements</i> <i class=t>Subsystem</i> {
+">Copiază tot fișierul</button><button class=copy>Copiază</button></figcaption><pre><code data-example="intake"><i class=k data-h="ro/pages/words.html#w-public">public</i> <i class=k data-h="ro/pages/words.html#w-final">final</i> <i class=k data-h="ro/pages/words.html#w-class">class</i> <a tabindex=-1 class=t href="../../ro/pages/lesson-auto.html#code-Intake">Intake</a> <i class=k data-h="ro/pages/words.html#w-implements">implements</i> <a tabindex=-1 class=t href="../../ro/api/command.Subsystem.html">Subsystem</a> {
     enum <i class=t>State</i> { OFF, COLLECTING, HOLDING, RELEASING }
 
-    <i class=k>static</i> <i class=k>final</i> <i class=k>int</i> ID = <i class=n>4</i>;
-    <i class=k>private</i> <i class=k>static</i> <i class=k>final</i> <i class=k>double</i> RELEASE_SECONDS = <i class=n>0.5</i>;
+    <i class=k data-h="ro/pages/words.html#w-static">static</i> <i class=k data-h="ro/pages/words.html#w-final">final</i> <i class=k data-h="ro/pages/words.html#w-int">int</i> ID = <i class=n>4</i>;
+    <i class=k data-h="ro/pages/words.html#w-private">private</i> <i class=k data-h="ro/pages/words.html#w-static">static</i> <i class=k data-h="ro/pages/words.html#w-final">final</i> <i class=k data-h="ro/pages/words.html#w-double">double</i> RELEASE_SECONDS = <i class=n>0.5</i>;
 
-    <i class=k>private</i> <i class=k>final</i> <i class=t>CachedMotor</i> motor;
-    <i class=k>private</i> <i class=k>final</i> <i class=t>BooleanSupplier</i> hasPiece;
-    <i class=k>private</i> <i class=t>State</i> state = <i class=t>State</i>.OFF;
-    <i class=k>private</i> <i class=k>double</i> secondsInState;
-    <i class=k>private</i> <i class=k>double</i> dt;
+    <i class=k data-h="ro/pages/words.html#w-private">private</i> <i class=k data-h="ro/pages/words.html#w-final">final</i> <a tabindex=-1 class=t href="../../ro/api/hardware.CachedMotor.html">CachedMotor</a> motor;
+    <i class=k data-h="ro/pages/words.html#w-private">private</i> <i class=k data-h="ro/pages/words.html#w-final">final</i> <a tabindex=-1 class=t href="../../ro/pages/words.html#w-booleansupplier">BooleanSupplier</a> hasPiece;
+    <i class=k data-h="ro/pages/words.html#w-private">private</i> <i class=t>State</i> state = <i class=t>State</i>.OFF;
+    <i class=k data-h="ro/pages/words.html#w-private">private</i> <i class=k data-h="ro/pages/words.html#w-double">double</i> secondsInState;
+    <i class=k data-h="ro/pages/words.html#w-private">private</i> <i class=k data-h="ro/pages/words.html#w-double">double</i> dt;
 
-    <i class=t>Intake</i>(<i class=t>CachedMotor</i> motor, <i class=t>BooleanSupplier</i> hasPiece) {
-        <i class=k>this</i>.motor = motor;
-        <i class=k>this</i>.hasPiece = hasPiece;
+    <a tabindex=-1 class=t href="../../ro/pages/lesson-auto.html#code-Intake">Intake</a>(<a tabindex=-1 class=t href="../../ro/api/hardware.CachedMotor.html">CachedMotor</a> motor, <a tabindex=-1 class=t href="../../ro/pages/words.html#w-booleansupplier">BooleanSupplier</a> hasPiece) {
+        <i class=k data-h="ro/pages/words.html#w-this">this</i>.motor = motor;
+        <i class=k data-h="ro/pages/words.html#w-this">this</i>.hasPiece = hasPiece;
     }
 
-    <i class=a>@Override</i>
-    <i class=k>public</i> <i class=k>int</i> <i class=f>subsystemId</i>() {
-        <i class=k>return</i> ID;
+    <i class=a data-h="ro/pages/words.html#w-override">@Override</i>
+    <i class=k data-h="ro/pages/words.html#w-public">public</i> <i class=k data-h="ro/pages/words.html#w-int">int</i> <a tabindex=-1 class=f href="../../ro/api/command.Subsystem.html#subsystemId">subsystemId</a>() {
+        <i class=k data-h="ro/pages/words.html#w-return">return</i> ID;
     }
 
     <i class=t>State</i> <i class=f>state</i>() {
-        <i class=k>return</i> state;
+        <i class=k data-h="ro/pages/words.html#w-return">return</i> state;
     }
 
-    <i class=k>void</i> <i class=f>collect</i>() {
-        <i class=k>if</i> (state == <i class=t>State</i>.OFF) {
+    <i class=k data-h="ro/pages/words.html#w-void">void</i> <i class=f>collect</i>() {
+        <i class=k data-h="ro/pages/words.html#w-if">if</i> (state == <i class=t>State</i>.OFF) {
             <i class=f>change</i>(<i class=t>State</i>.COLLECTING);
         }
     }
 
-    <i class=k>void</i> <i class=f>release</i>() {
-        <i class=k>if</i> (state == <i class=t>State</i>.HOLDING) {
+    <i class=k data-h="ro/pages/words.html#w-void">void</i> <i class=f>release</i>() {
+        <i class=k data-h="ro/pages/words.html#w-if">if</i> (state == <i class=t>State</i>.HOLDING) {
             <i class=f>change</i>(<i class=t>State</i>.RELEASING);
         }
     }
 
-    <i class=k>void</i> <i class=f>off</i>() {
+    <i class=k data-h="ro/pages/words.html#w-void">void</i> <i class=f>off</i>() {
         <i class=f>change</i>(<i class=t>State</i>.OFF);
     }
 
-    <i class=k>private</i> <i class=k>void</i> <i class=f>change</i>(<i class=t>State</i> next) {
+    <i class=k data-h="ro/pages/words.html#w-private">private</i> <i class=k data-h="ro/pages/words.html#w-void">void</i> <i class=f>change</i>(<i class=t>State</i> next) {
         state = next;
         secondsInState = <i class=n>0.0</i>;
     }
 
-    <i class=a>@Override</i>
-    <i class=k>public</i> <i class=k>void</i> <i class=f>compute</i>(<i class=k>double</i> dtSeconds) {
+    <i class=a data-h="ro/pages/words.html#w-override">@Override</i>
+    <i class=k data-h="ro/pages/words.html#w-public">public</i> <i class=k data-h="ro/pages/words.html#w-void">void</i> <a tabindex=-1 class=f href="../../ro/api/command.Subsystem.html#compute">compute</a>(<i class=k data-h="ro/pages/words.html#w-double">double</i> dtSeconds) {
         dt = dtSeconds;
         secondsInState += dtSeconds;
         switch (state) {
-            <i class=k>case</i> COLLECTING:
-                motor.<i class=f>setTargetPower</i>(<i class=n>1.0</i>);
-                <i class=k>if</i> (hasPiece.<i class=f>getAsBoolean</i>()) {
+            <i class=k data-h="ro/pages/words.html#w-case">case</i> COLLECTING:
+                motor.<a tabindex=-1 class=f href="../../ro/api/hardware.CachedMotor.html#setTargetPower">setTargetPower</a>(<i class=n>1.0</i>);
+                <i class=k data-h="ro/pages/words.html#w-if">if</i> (hasPiece.<i class=f>getAsBoolean</i>()) {
                     <i class=f>change</i>(<i class=t>State</i>.HOLDING);
                 }
-                <i class=k>break</i>;
-            <i class=k>case</i> HOLDING:
-                motor.<i class=f>setTargetPower</i>(<i class=n>0.1</i>);
-                <i class=k>break</i>;
-            <i class=k>case</i> RELEASING:
-                motor.<i class=f>setTargetPower</i>(-<i class=n>0.6</i>);
-                <i class=k>if</i> (secondsInState &gt;= RELEASE_SECONDS) {
+                <i class=k data-h="ro/pages/words.html#w-break">break</i>;
+            <i class=k data-h="ro/pages/words.html#w-case">case</i> HOLDING:
+                motor.<a tabindex=-1 class=f href="../../ro/api/hardware.CachedMotor.html#setTargetPower">setTargetPower</a>(<i class=n>0.1</i>);
+                <i class=k data-h="ro/pages/words.html#w-break">break</i>;
+            <i class=k data-h="ro/pages/words.html#w-case">case</i> RELEASING:
+                motor.<a tabindex=-1 class=f href="../../ro/api/hardware.CachedMotor.html#setTargetPower">setTargetPower</a>(-<i class=n>0.6</i>);
+                <i class=k data-h="ro/pages/words.html#w-if">if</i> (secondsInState &gt;= RELEASE_SECONDS) {
                     <i class=f>change</i>(<i class=t>State</i>.OFF);
                 }
-                <i class=k>break</i>;
+                <i class=k data-h="ro/pages/words.html#w-break">break</i>;
             default:
-                motor.<i class=f>setTargetPower</i>(<i class=n>0.0</i>);
-                <i class=k>break</i>;
+                motor.<a tabindex=-1 class=f href="../../ro/api/hardware.CachedMotor.html#setTargetPower">setTargetPower</a>(<i class=n>0.0</i>);
+                <i class=k data-h="ro/pages/words.html#w-break">break</i>;
         }
     }
 
-    <i class=a>@Override</i>
-    <i class=k>public</i> <i class=k>void</i> <i class=f>writeActuators</i>() {
-        motor.<i class=f>flush</i>(dt);
+    <i class=a data-h="ro/pages/words.html#w-override">@Override</i>
+    <i class=k data-h="ro/pages/words.html#w-public">public</i> <i class=k data-h="ro/pages/words.html#w-void">void</i> <a tabindex=-1 class=f href="../../ro/api/command.Subsystem.html#writeActuators">writeActuators</a>() {
+        motor.<a tabindex=-1 class=f href="../../ro/api/hardware.CachedMotor.html#flush">flush</a>(dt);
     }
 
-    <i class=k>void</i> <i class=f>stop</i>() {
-        <i class=t>MotorShutdown</i>.<i class=f>stopAll</i>(motor);
+    <i class=k data-h="ro/pages/words.html#w-void">void</i> <i class=f>stop</i>() {
+        <a tabindex=-1 class=t href="../../ro/api/hardware.MotorShutdown.html">MotorShutdown</a>.<a tabindex=-1 class=f href="../../ro/api/hardware.MotorShutdown.html#stopAll">stopAll</a>(motor);
     }
 }</code></pre></figure>
 <p>Butoanele doar cer, iar starea decide. <code>collect()</code> nu face nimic cât timp intake-ul este plin, deci un pilot nu poate strica nimic dacă apasă în momentul nepotrivit. Fără stări ai nevoie de multe variabile adevărat/fals, precum <code>isFull</code> și <code>isReleasing</code>, iar mai devreme sau mai târziu două dintre ele se contrazic.</p>
 <p>Desenează stările ca cercuri și schimbările ca săgeți înainte să scrii cod. Dacă lipsește o săgeată pe hârtie, lipsește și în cod.</p>
 <h2 id="stare-sau-comanda">Stare sau comandă?<a class=anchor href="#stare-sau-comanda" aria-label="Link către această parte">#</a></h2>
-<div class=table><table><tr><th>Folosește</th><th>Pentru</th></tr><tr><td>stări într-un subsistem</td><td>ce face un singur mecanism chiar acum</td></tr><tr><td>comenzi</td><td>ordinea lucrurilor, de multe ori cu mai multe mecanisme</td></tr></table></div>
+<div class=table><table><tr><th>Folosește</th><th>Pentru</th></tr><tr><td>stări într-un <a class=term href="../../ro/pages/words.html#w-subsystem-subsistem">subsistem</a></td><td>ce face un singur mecanism chiar acum</td></tr><tr><td>comenzi</td><td>ordinea lucrurilor, de multe ori cu mai multe mecanisme</td></tr></table></div>
 <h2 id="decide-in-timpul-rularii">Decide în timpul rulării<a class=anchor href="#decide-in-timpul-rularii" aria-label="Link către această parte">#</a></h2>
-<p>O secvență (<code>sequence</code>) este fixată când o construiești în <code>onInit()</code>. Comanda aceasta pune o întrebare în momentul în care pornește, apoi rulează una din alte două:</p>
-<figure class=code><figcaption><span>Choose.java</span><button class=copyfile data-file="package org.firstinspires.ftc.teamcode;
+<p>O secvență (<code>sequence</code>) este fixată când o construiești în <a class=cls href="../../ro/api/hardware.KodiOpMode.html#onInit"><code>onInit()</code></a>. <a class=term href="../../ro/pages/words.html#w-command-comanda">Comanda</a> aceasta pune o întrebare în momentul în care pornește, apoi rulează una din alte două:</p>
+<figure class=code><span class=mark id="code-Choose"></span><figcaption><span>Choose.java</span><button class=copyfile data-file="package org.firstinspires.ftc.teamcode;
 
 import java.util.function.BooleanSupplier;
 import org.kodikas.ftclib.command.Command;
@@ -224,48 +224,48 @@ public final class Choose implements Command {
         chosen.end(interrupted);
     }
 }
-">Copiază tot fișierul</button><button class=copy>Copiază</button></figcaption><pre><code data-example="choose"><i class=k>public</i> <i class=k>final</i> <i class=k>class</i> <i class=t>Choose</i> <i class=k>implements</i> <i class=t>Command</i> {
-    <i class=k>private</i> <i class=k>final</i> <i class=t>BooleanSupplier</i> question;
-    <i class=k>private</i> <i class=k>final</i> <i class=t>Command</i> yes;
-    <i class=k>private</i> <i class=k>final</i> <i class=t>Command</i> no;
-    <i class=k>private</i> <i class=t>Command</i> chosen;
+">Copiază tot fișierul</button><button class=copy>Copiază</button></figcaption><pre><code data-example="choose"><i class=k data-h="ro/pages/words.html#w-public">public</i> <i class=k data-h="ro/pages/words.html#w-final">final</i> <i class=k data-h="ro/pages/words.html#w-class">class</i> <a tabindex=-1 class=t href="../../ro/pages/lesson-auto.html#code-Choose">Choose</a> <i class=k data-h="ro/pages/words.html#w-implements">implements</i> <a tabindex=-1 class=t href="../../ro/api/command.Command.html">Command</a> {
+    <i class=k data-h="ro/pages/words.html#w-private">private</i> <i class=k data-h="ro/pages/words.html#w-final">final</i> <a tabindex=-1 class=t href="../../ro/pages/words.html#w-booleansupplier">BooleanSupplier</a> question;
+    <i class=k data-h="ro/pages/words.html#w-private">private</i> <i class=k data-h="ro/pages/words.html#w-final">final</i> <a tabindex=-1 class=t href="../../ro/api/command.Command.html">Command</a> yes;
+    <i class=k data-h="ro/pages/words.html#w-private">private</i> <i class=k data-h="ro/pages/words.html#w-final">final</i> <a tabindex=-1 class=t href="../../ro/api/command.Command.html">Command</a> no;
+    <i class=k data-h="ro/pages/words.html#w-private">private</i> <a tabindex=-1 class=t href="../../ro/api/command.Command.html">Command</a> chosen;
 
-    <i class=t>Choose</i>(<i class=t>BooleanSupplier</i> question, <i class=t>Command</i> yes, <i class=t>Command</i> no) {
-        <i class=k>this</i>.question = question;
-        <i class=k>this</i>.yes = yes;
-        <i class=k>this</i>.no = no;
+    <a tabindex=-1 class=t href="../../ro/pages/lesson-auto.html#code-Choose">Choose</a>(<a tabindex=-1 class=t href="../../ro/pages/words.html#w-booleansupplier">BooleanSupplier</a> question, <a tabindex=-1 class=t href="../../ro/api/command.Command.html">Command</a> yes, <a tabindex=-1 class=t href="../../ro/api/command.Command.html">Command</a> no) {
+        <i class=k data-h="ro/pages/words.html#w-this">this</i>.question = question;
+        <i class=k data-h="ro/pages/words.html#w-this">this</i>.yes = yes;
+        <i class=k data-h="ro/pages/words.html#w-this">this</i>.no = no;
     }
 
-    <i class=a>@Override</i>
-    <i class=k>public</i> <i class=k>int</i> <i class=f>requirementsMask</i>() {
-        <i class=k>return</i> yes.<i class=f>requirementsMask</i>() | no.<i class=f>requirementsMask</i>();
+    <i class=a data-h="ro/pages/words.html#w-override">@Override</i>
+    <i class=k data-h="ro/pages/words.html#w-public">public</i> <i class=k data-h="ro/pages/words.html#w-int">int</i> <a tabindex=-1 class=f href="../../ro/api/command.Command.html#requirementsMask">requirementsMask</a>() {
+        <i class=k data-h="ro/pages/words.html#w-return">return</i> yes.<a tabindex=-1 class=f href="../../ro/api/command.Command.html#requirementsMask">requirementsMask</a>() | no.<a tabindex=-1 class=f href="../../ro/api/command.Command.html#requirementsMask">requirementsMask</a>();
     }
 
-    <i class=a>@Override</i>
-    <i class=k>public</i> <i class=k>void</i> <i class=f>init</i>() {
+    <i class=a data-h="ro/pages/words.html#w-override">@Override</i>
+    <i class=k data-h="ro/pages/words.html#w-public">public</i> <i class=k data-h="ro/pages/words.html#w-void">void</i> <a tabindex=-1 class=f href="../../ro/api/command.Command.html#init">init</a>() {
         chosen = question.<i class=f>getAsBoolean</i>() ? yes : no; <i class=c>// asked once, when it starts</i>
-        chosen.<i class=f>init</i>();
+        chosen.<a tabindex=-1 class=f href="../../ro/api/command.Command.html#init">init</a>();
     }
 
-    <i class=a>@Override</i>
-    <i class=k>public</i> <i class=k>void</i> <i class=f>execute</i>(<i class=k>double</i> dtSeconds) {
-        chosen.<i class=f>execute</i>(dtSeconds);
+    <i class=a data-h="ro/pages/words.html#w-override">@Override</i>
+    <i class=k data-h="ro/pages/words.html#w-public">public</i> <i class=k data-h="ro/pages/words.html#w-void">void</i> <a tabindex=-1 class=f href="../../ro/api/command.Command.html#execute">execute</a>(<i class=k data-h="ro/pages/words.html#w-double">double</i> dtSeconds) {
+        chosen.<a tabindex=-1 class=f href="../../ro/api/command.Command.html#execute">execute</a>(dtSeconds);
     }
 
-    <i class=a>@Override</i>
-    <i class=k>public</i> <i class=k>boolean</i> <i class=f>isFinished</i>() {
-        <i class=k>return</i> chosen.<i class=f>isFinished</i>();
+    <i class=a data-h="ro/pages/words.html#w-override">@Override</i>
+    <i class=k data-h="ro/pages/words.html#w-public">public</i> <i class=k data-h="ro/pages/words.html#w-boolean">boolean</i> <a tabindex=-1 class=f href="../../ro/api/command.Command.html#isFinished">isFinished</a>() {
+        <i class=k data-h="ro/pages/words.html#w-return">return</i> chosen.<a tabindex=-1 class=f href="../../ro/api/command.Command.html#isFinished">isFinished</a>();
     }
 
-    <i class=a>@Override</i>
-    <i class=k>public</i> <i class=k>void</i> <i class=f>end</i>(<i class=k>boolean</i> interrupted) {
-        chosen.<i class=f>end</i>(interrupted);
+    <i class=a data-h="ro/pages/words.html#w-override">@Override</i>
+    <i class=k data-h="ro/pages/words.html#w-public">public</i> <i class=k data-h="ro/pages/words.html#w-void">void</i> <a tabindex=-1 class=f href="../../ro/api/command.Command.html#end">end</a>(<i class=k data-h="ro/pages/words.html#w-boolean">boolean</i> interrupted) {
+        chosen.<a tabindex=-1 class=f href="../../ro/api/command.Command.html#end">end</a>(interrupted);
     }
 }</code></pre></figure>
 <p>Are nevoie de mecanismele ambelor comenzi, pentru că nimeni nu știe răspunsul dinainte.</p>
 <h2 id="tot-auto-ul">Tot Auto-ul<a class=anchor href="#tot-auto-ul" aria-label="Link către această parte">#</a></h2>
-<p>Duce prima piesă, face cel mult două cicluri și parchează. Folosește <code>Robot</code>, <code>FollowPath</code> și <code>WaitSeconds</code> din <a href="../../ro/pages/lesson-path.html">lecțiile anterioare</a> și <code>Lift</code> din <a href="../../ro/pages/lesson-lift.html">ultima</a>.</p>
-<figure class=code><figcaption><span>CycleAuto.java</span><button class=copyfile data-file="package org.firstinspires.ftc.teamcode;
+<p>Duce prima piesă, face cel mult două cicluri și parchează. Folosește <a class=cls href="../../ro/pages/lesson-drive.html#code-Robot"><code>Robot</code></a>, <a class=cls href="../../ro/pages/lesson-path.html#code-FollowPath"><code>FollowPath</code></a> și <a class=cls href="../../ro/pages/lesson-path.html#code-WaitSeconds"><code>WaitSeconds</code></a> din <a href="../../ro/pages/lesson-path.html">lecțiile anterioare</a> și <a class=cls href="../../ro/pages/lesson-lift.html#code-Lift"><code>Lift</code></a> din <a href="../../ro/pages/lesson-lift.html">ultima</a>.</p>
+<figure class=code><span class=mark id="code-CycleAuto"></span><figcaption><span>CycleAuto.java</span><button class=copyfile data-file="package org.firstinspires.ftc.teamcode;
 
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.hardware.DcMotor;
@@ -378,111 +378,111 @@ public class CycleAuto extends KodiOpMode {
         }
     }
 }
-">Copiază tot fișierul</button><button class=copy>Copiază</button></figcaption><pre><code data-example="cycles"><i class=a>@Autonomous</i>(name = <i class=s>"CycleAuto"</i>)
-<i class=k>public</i> <i class=k>class</i> <i class=t>CycleAuto</i> <i class=k>extends</i> <i class=t>KodiOpMode</i> {
-    <i class=k>private</i> <i class=k>static</i> <i class=k>final</i> <i class=k>double</i> AUTO_SECONDS = <i class=n>29.5</i>;  <i class=c>// everything stops here</i>
-    <i class=k>private</i> <i class=k>static</i> <i class=k>final</i> <i class=k>double</i> CYCLE_SECONDS = <i class=n>8.0</i>;  <i class=c>// one cycle and parking, measure it</i>
+">Copiază tot fișierul</button><button class=copy>Copiază</button></figcaption><pre><code data-example="cycles"><i class=a data-h="ro/pages/words.html#w-autonomous">@Autonomous</i>(name = <i class=s>"CycleAuto"</i>)
+<i class=k data-h="ro/pages/words.html#w-public">public</i> <i class=k data-h="ro/pages/words.html#w-class">class</i> <a tabindex=-1 class=t href="../../ro/pages/lesson-auto.html#code-CycleAuto">CycleAuto</a> <i class=k data-h="ro/pages/words.html#w-extends">extends</i> <a tabindex=-1 class=t href="../../ro/api/hardware.KodiOpMode.html">KodiOpMode</a> {
+    <i class=k data-h="ro/pages/words.html#w-private">private</i> <i class=k data-h="ro/pages/words.html#w-static">static</i> <i class=k data-h="ro/pages/words.html#w-final">final</i> <i class=k data-h="ro/pages/words.html#w-double">double</i> AUTO_SECONDS = <i class=n>29.5</i>;  <i class=c>// everything stops here</i>
+    <i class=k data-h="ro/pages/words.html#w-private">private</i> <i class=k data-h="ro/pages/words.html#w-static">static</i> <i class=k data-h="ro/pages/words.html#w-final">final</i> <i class=k data-h="ro/pages/words.html#w-double">double</i> CYCLE_SECONDS = <i class=n>8.0</i>;  <i class=c>// one cycle and parking, measure it</i>
 
-    <i class=k>private</i> <i class=k>final</i> <i class=t>Vec2d</i> start = <i class=t>Vec2d</i>.<i class=f>of</i>(<i class=n>0.30</i>, <i class=n>0.60</i>);
-    <i class=k>private</i> <i class=k>final</i> <i class=t>Vec2d</i> goal = <i class=t>Vec2d</i>.<i class=f>of</i>(<i class=n>1.50</i>, <i class=n>0.60</i>);
-    <i class=k>private</i> <i class=k>final</i> <i class=t>Vec2d</i> pieces = <i class=t>Vec2d</i>.<i class=f>of</i>(<i class=n>1.50</i>, <i class=n>1.80</i>);
-    <i class=k>private</i> <i class=k>final</i> <i class=t>Vec2d</i> parking = <i class=t>Vec2d</i>.<i class=f>of</i>(<i class=n>0.60</i>, <i class=n>0.60</i>);
+    <i class=k data-h="ro/pages/words.html#w-private">private</i> <i class=k data-h="ro/pages/words.html#w-final">final</i> <a tabindex=-1 class=t href="../../ro/api/math.Vec2d.html">Vec2d</a> start = <a tabindex=-1 class=t href="../../ro/api/math.Vec2d.html">Vec2d</a>.<a tabindex=-1 class=f href="../../ro/api/math.Vec2d.html#of">of</a>(<i class=n>0.30</i>, <i class=n>0.60</i>);
+    <i class=k data-h="ro/pages/words.html#w-private">private</i> <i class=k data-h="ro/pages/words.html#w-final">final</i> <a tabindex=-1 class=t href="../../ro/api/math.Vec2d.html">Vec2d</a> goal = <a tabindex=-1 class=t href="../../ro/api/math.Vec2d.html">Vec2d</a>.<a tabindex=-1 class=f href="../../ro/api/math.Vec2d.html#of">of</a>(<i class=n>1.50</i>, <i class=n>0.60</i>);
+    <i class=k data-h="ro/pages/words.html#w-private">private</i> <i class=k data-h="ro/pages/words.html#w-final">final</i> <a tabindex=-1 class=t href="../../ro/api/math.Vec2d.html">Vec2d</a> pieces = <a tabindex=-1 class=t href="../../ro/api/math.Vec2d.html">Vec2d</a>.<a tabindex=-1 class=f href="../../ro/api/math.Vec2d.html#of">of</a>(<i class=n>1.50</i>, <i class=n>1.80</i>);
+    <i class=k data-h="ro/pages/words.html#w-private">private</i> <i class=k data-h="ro/pages/words.html#w-final">final</i> <a tabindex=-1 class=t href="../../ro/api/math.Vec2d.html">Vec2d</a> parking = <a tabindex=-1 class=t href="../../ro/api/math.Vec2d.html">Vec2d</a>.<a tabindex=-1 class=f href="../../ro/api/math.Vec2d.html#of">of</a>(<i class=n>0.60</i>, <i class=n>0.60</i>);
 
-    <i class=k>private</i> <i class=t>Robot</i> robot;
-    <i class=k>private</i> <i class=t>Lift</i> lift;
-    <i class=k>private</i> <i class=t>Command</i> routine;
-    <i class=k>private</i> <i class=k>double</i> seconds;
+    <i class=k data-h="ro/pages/words.html#w-private">private</i> <a tabindex=-1 class=t href="../../ro/pages/lesson-drive.html#code-Robot">Robot</a> robot;
+    <i class=k data-h="ro/pages/words.html#w-private">private</i> <a tabindex=-1 class=t href="../../ro/pages/lesson-lift.html#code-Lift">Lift</a> lift;
+    <i class=k data-h="ro/pages/words.html#w-private">private</i> <a tabindex=-1 class=t href="../../ro/api/command.Command.html">Command</a> routine;
+    <i class=k data-h="ro/pages/words.html#w-private">private</i> <i class=k data-h="ro/pages/words.html#w-double">double</i> seconds;
 
-    <i class=a>@Override</i>
-    <i class=k>protected</i> <i class=k>void</i> <i class=f>onInit</i>() {
-        robot = <i class=k>new</i> <i class=t>Robot</i>(hardwareMap, <i class=f>getScheduler</i>());
-        <i class=t>DcMotorEx</i> raw = hardwareMap.<i class=f>get</i>(<i class=t>DcMotorEx</i>.<i class=k>class</i>, <i class=s>"lift"</i>);
-        <i class=t>CachedMotor</i> liftMotor = <i class=k>new</i> <i class=t>CachedMotor</i>(
-                raw, <i class=t>PowerBudgeter</i>.<i class=t>PriorityTier</i>.CRITICAL_BALLISTICS, robot.power);
-        liftMotor.<i class=f>configure</i>(<i class=t>DcMotorSimple</i>.<i class=t>Direction</i>.FORWARD,
-                <i class=t>DcMotor</i>.<i class=t>RunMode</i>.RUN_WITHOUT_ENCODER, <i class=t>DcMotor</i>.<i class=t>ZeroPowerBehavior</i>.BRAKE);
-        lift = <i class=k>new</i> <i class=t>Lift</i>(liftMotor, raw::getCurrentPosition);
-        <i class=f>getScheduler</i>().<i class=f>registerSubsystem</i>(lift);
+    <i class=a data-h="ro/pages/words.html#w-override">@Override</i>
+    <i class=k data-h="ro/pages/words.html#w-protected">protected</i> <i class=k data-h="ro/pages/words.html#w-void">void</i> <a tabindex=-1 class=f href="../../ro/api/hardware.KodiOpMode.html#onInit">onInit</a>() {
+        robot = <i class=k data-h="ro/pages/words.html#w-new">new</i> <a tabindex=-1 class=t href="../../ro/pages/lesson-drive.html#code-Robot">Robot</a>(hardwareMap, <a tabindex=-1 class=f href="../../ro/api/hardware.KodiOpMode.html#getScheduler">getScheduler</a>());
+        <a tabindex=-1 class=t href="../../ro/pages/words.html#w-dcmotorex">DcMotorEx</a> raw = hardwareMap.<a tabindex=-1 class=f href="../../ro/pages/words.html#w-hardwaremap-get">get</a>(<a tabindex=-1 class=t href="../../ro/pages/words.html#w-dcmotorex">DcMotorEx</a>.<i class=k data-h="ro/pages/words.html#w-class">class</i>, <i class=s>"lift"</i>);
+        <a tabindex=-1 class=t href="../../ro/api/hardware.CachedMotor.html">CachedMotor</a> liftMotor = <i class=k data-h="ro/pages/words.html#w-new">new</i> <a tabindex=-1 class=t href="../../ro/api/hardware.CachedMotor.html#new">CachedMotor</a>(
+                raw, <a tabindex=-1 class=t href="../../ro/api/hardware.PowerBudgeter.html">PowerBudgeter</a>.<a tabindex=-1 class=t href="../../ro/api/hardware.PowerBudgeter.html#PriorityTier">PriorityTier</a>.CRITICAL_BALLISTICS, robot.power);
+        liftMotor.<a tabindex=-1 class=f href="../../ro/api/hardware.CachedMotor.html#configure">configure</a>(<a tabindex=-1 class=t href="../../ro/pages/words.html#w-dcmotorsimple">DcMotorSimple</a>.<a tabindex=-1 class=t href="../../ro/pages/words.html#w-direction">Direction</a>.FORWARD,
+                <a tabindex=-1 class=t href="../../ro/pages/words.html#w-dcmotor">DcMotor</a>.<a tabindex=-1 class=t href="../../ro/pages/words.html#w-runmode">RunMode</a>.RUN_WITHOUT_ENCODER, <a tabindex=-1 class=t href="../../ro/pages/words.html#w-dcmotor">DcMotor</a>.<a tabindex=-1 class=t href="../../ro/pages/words.html#w-zeropowerbehavior">ZeroPowerBehavior</a>.BRAKE);
+        lift = <i class=k data-h="ro/pages/words.html#w-new">new</i> <a tabindex=-1 class=t href="../../ro/pages/lesson-lift.html#code-Lift">Lift</a>(liftMotor, raw::getCurrentPosition);
+        <a tabindex=-1 class=f href="../../ro/api/hardware.KodiOpMode.html#getScheduler">getScheduler</a>().<i class=f>registerSubsystem</i>(lift);
 
-        <i class=t>Command</i> wholeAuto = <i class=t>Commands</i>.<i class=f>sequence</i>(
-                <i class=t>Commands</i>.<i class=f>waitUntil</i>(robot.odometry::isReady),
-                <i class=t>Commands</i>.<i class=f>parallel</i>(<i class=f>drive</i>(start, goal), <i class=f>liftTo</i>(<i class=n>0.45</i>)),
+        <a tabindex=-1 class=t href="../../ro/api/command.Command.html">Command</a> wholeAuto = <a tabindex=-1 class=t href="../../ro/api/command.Commands.html">Commands</a>.<a tabindex=-1 class=f href="../../ro/api/command.Commands.html#sequence">sequence</a>(
+                <a tabindex=-1 class=t href="../../ro/api/command.Commands.html">Commands</a>.<a tabindex=-1 class=f href="../../ro/api/command.Commands.html#waitUntil">waitUntil</a>(robot.odometry::isReady),
+                <a tabindex=-1 class=t href="../../ro/api/command.Commands.html">Commands</a>.<a tabindex=-1 class=f href="../../ro/api/command.Commands.html#parallel">parallel</a>(<i class=f>drive</i>(start, goal), <i class=f>liftTo</i>(<i class=n>0.45</i>)),
                 <i class=f>score</i>(),
                 <i class=f>cycleIfTime</i>(),
                 <i class=f>cycleIfTime</i>(),
                 <i class=f>drive</i>(goal, parking));
-        routine = <i class=t>Commands</i>.<i class=f>race</i>(wholeAuto, <i class=t>Commands</i>.<i class=f>waitUntil</i>(() -&gt; seconds &gt;= AUTO_SECONDS));
+        routine = <a tabindex=-1 class=t href="../../ro/api/command.Commands.html">Commands</a>.<a tabindex=-1 class=f href="../../ro/api/command.Commands.html#race">race</a>(wholeAuto, <a tabindex=-1 class=t href="../../ro/api/command.Commands.html">Commands</a>.<a tabindex=-1 class=f href="../../ro/api/command.Commands.html#waitUntil">waitUntil</a>(() -&gt; seconds &gt;= AUTO_SECONDS));
     }
 
-    <i class=k>private</i> <i class=t>Command</i> <i class=f>cycleIfTime</i>() {
-        <i class=t>Command</i> cycle = <i class=t>Commands</i>.<i class=f>sequence</i>(
+    <i class=k data-h="ro/pages/words.html#w-private">private</i> <a tabindex=-1 class=t href="../../ro/api/command.Command.html">Command</a> <i class=f>cycleIfTime</i>() {
+        <a tabindex=-1 class=t href="../../ro/api/command.Command.html">Command</a> cycle = <a tabindex=-1 class=t href="../../ro/api/command.Commands.html">Commands</a>.<a tabindex=-1 class=f href="../../ro/api/command.Commands.html#sequence">sequence</a>(
                 <i class=f>drive</i>(goal, pieces),
-                <i class=k>new</i> <i class=t>WaitSeconds</i>(<i class=n>0.5</i>),               <i class=c>// your intake works here</i>
-                <i class=f>onlyAt</i>(pieces, <i class=t>Commands</i>.<i class=f>parallel</i>(<i class=f>drive</i>(pieces, goal), <i class=f>liftTo</i>(<i class=n>0.45</i>))),
+                <i class=k data-h="ro/pages/words.html#w-new">new</i> <a tabindex=-1 class=t href="../../ro/pages/lesson-path.html#code-WaitSeconds">WaitSeconds</a>(<i class=n>0.5</i>),               <i class=c>// your intake works here</i>
+                <i class=f>onlyAt</i>(pieces, <a tabindex=-1 class=t href="../../ro/api/command.Commands.html">Commands</a>.<a tabindex=-1 class=f href="../../ro/api/command.Commands.html#parallel">parallel</a>(<i class=f>drive</i>(pieces, goal), <i class=f>liftTo</i>(<i class=n>0.45</i>))),
                 <i class=f>score</i>());
-        <i class=k>return</i> <i class=k>new</i> <i class=t>Choose</i>(() -&gt; seconds + CYCLE_SECONDS &lt; AUTO_SECONDS, cycle, <i class=f>nothing</i>());
+        <i class=k data-h="ro/pages/words.html#w-return">return</i> <i class=k data-h="ro/pages/words.html#w-new">new</i> <a tabindex=-1 class=t href="../../ro/pages/lesson-auto.html#code-Choose">Choose</a>(() -&gt; seconds + CYCLE_SECONDS &lt; AUTO_SECONDS, cycle, <i class=f>nothing</i>());
     }
 
-    <i class=k>private</i> <i class=t>Command</i> <i class=f>score</i>() {
-        <i class=k>return</i> <i class=f>onlyAt</i>(goal, <i class=t>Commands</i>.<i class=f>sequence</i>(
-                <i class=k>new</i> <i class=t>WaitSeconds</i>(<i class=n>0.3</i>),               <i class=c>// your claw opens here</i>
+    <i class=k data-h="ro/pages/words.html#w-private">private</i> <a tabindex=-1 class=t href="../../ro/api/command.Command.html">Command</a> <i class=f>score</i>() {
+        <i class=k data-h="ro/pages/words.html#w-return">return</i> <i class=f>onlyAt</i>(goal, <a tabindex=-1 class=t href="../../ro/api/command.Commands.html">Commands</a>.<a tabindex=-1 class=f href="../../ro/api/command.Commands.html#sequence">sequence</a>(
+                <i class=k data-h="ro/pages/words.html#w-new">new</i> <a tabindex=-1 class=t href="../../ro/pages/lesson-path.html#code-WaitSeconds">WaitSeconds</a>(<i class=n>0.3</i>),               <i class=c>// your claw opens here</i>
                 <i class=f>liftTo</i>(<i class=n>0.0</i>)));
     }
 
-    <i class=k>private</i> <i class=t>Command</i> <i class=f>liftTo</i>(<i class=k>double</i> meters) {
-        <i class=k>return</i> <i class=t>Commands</i>.<i class=f>race</i>(<i class=k>new</i> <i class=t>LiftTo</i>(lift, meters), <i class=k>new</i> <i class=t>WaitSeconds</i>(<i class=n>2.0</i>));
+    <i class=k data-h="ro/pages/words.html#w-private">private</i> <a tabindex=-1 class=t href="../../ro/api/command.Command.html">Command</a> <i class=f>liftTo</i>(<i class=k data-h="ro/pages/words.html#w-double">double</i> meters) {
+        <i class=k data-h="ro/pages/words.html#w-return">return</i> <a tabindex=-1 class=t href="../../ro/api/command.Commands.html">Commands</a>.<a tabindex=-1 class=f href="../../ro/api/command.Commands.html#race">race</a>(<i class=k data-h="ro/pages/words.html#w-new">new</i> <a tabindex=-1 class=t href="../../ro/pages/lesson-lift.html#code-LiftTo">LiftTo</a>(lift, meters), <i class=k data-h="ro/pages/words.html#w-new">new</i> <a tabindex=-1 class=t href="../../ro/pages/lesson-path.html#code-WaitSeconds">WaitSeconds</a>(<i class=n>2.0</i>));
     }
 
-    <i class=k>private</i> <i class=t>Command</i> <i class=f>drive</i>(<i class=t>Vec2d</i> from, <i class=t>Vec2d</i> to) {
-        <i class=t>KodiPathChain</i> path = <i class=t>KodiPathChain</i>.<i class=f>builder</i>(<i class=t>Pose2d</i>.<i class=f>of</i>(from.x, from.y, <i class=n>0.0</i>))
-                .<i class=f>lineTo</i>(to)
-                .<i class=f>withConstantHeading</i>(<i class=n>0.0</i>)
-                .<i class=f>build</i>();
-        <i class=t>Command</i> follow = <i class=k>new</i> <i class=t>FollowPath</i>(robot.drive, robot.odometry, path, <i class=f>getScheduler</i>());
-        <i class=k>return</i> <i class=f>onlyAt</i>(from, <i class=t>Commands</i>.<i class=f>race</i>(follow, <i class=k>new</i> <i class=t>WaitSeconds</i>(<i class=n>4.0</i>)));
+    <i class=k data-h="ro/pages/words.html#w-private">private</i> <a tabindex=-1 class=t href="../../ro/api/command.Command.html">Command</a> <i class=f>drive</i>(<a tabindex=-1 class=t href="../../ro/api/math.Vec2d.html">Vec2d</a> from, <a tabindex=-1 class=t href="../../ro/api/math.Vec2d.html">Vec2d</a> to) {
+        <a tabindex=-1 class=t href="../../ro/api/pursuit.KodiPathChain.html">KodiPathChain</a> path = <a tabindex=-1 class=t href="../../ro/api/pursuit.KodiPathChain.html">KodiPathChain</a>.<a tabindex=-1 class=f href="../../ro/api/pursuit.KodiPathChain.html#builder">builder</a>(<a tabindex=-1 class=t href="../../ro/api/math.Pose2d.html">Pose2d</a>.<a tabindex=-1 class=f href="../../ro/api/math.Pose2d.html#of">of</a>(from.x, from.y, <i class=n>0.0</i>))
+                .<a tabindex=-1 class=f href="../../ro/api/pursuit.KodiPathChain.html#lineTo">lineTo</a>(to)
+                .<a tabindex=-1 class=f href="../../ro/api/pursuit.KodiPathChain.html#withConstantHeading">withConstantHeading</a>(<i class=n>0.0</i>)
+                .<a tabindex=-1 class=f href="../../ro/api/pursuit.KodiPathChain.html#build">build</a>();
+        <a tabindex=-1 class=t href="../../ro/api/command.Command.html">Command</a> follow = <i class=k data-h="ro/pages/words.html#w-new">new</i> <a tabindex=-1 class=t href="../../ro/pages/lesson-path.html#code-FollowPath">FollowPath</a>(robot.drive, robot.odometry, path, <a tabindex=-1 class=f href="../../ro/api/hardware.KodiOpMode.html#getScheduler">getScheduler</a>());
+        <i class=k data-h="ro/pages/words.html#w-return">return</i> <i class=f>onlyAt</i>(from, <a tabindex=-1 class=t href="../../ro/api/command.Commands.html">Commands</a>.<a tabindex=-1 class=f href="../../ro/api/command.Commands.html#race">race</a>(follow, <i class=k data-h="ro/pages/words.html#w-new">new</i> <a tabindex=-1 class=t href="../../ro/pages/lesson-path.html#code-WaitSeconds">WaitSeconds</a>(<i class=n>4.0</i>)));
     }
 
     <i class=c>/** Skips the command when the robot is somewhere else, for example after a crash. */</i>
-    <i class=k>private</i> <i class=t>Command</i> <i class=f>onlyAt</i>(<i class=t>Vec2d</i> place, <i class=t>Command</i> command) {
-        <i class=k>return</i> <i class=k>new</i> <i class=t>Choose</i>(
-                () -&gt; <i class=t>Math</i>.<i class=f>hypot</i>(robot.odometry.<i class=f>pose</i>().x - place.x,
-                        robot.odometry.<i class=f>pose</i>().y - place.y) &lt; <i class=n>0.10</i>,
+    <i class=k data-h="ro/pages/words.html#w-private">private</i> <a tabindex=-1 class=t href="../../ro/api/command.Command.html">Command</a> <i class=f>onlyAt</i>(<a tabindex=-1 class=t href="../../ro/api/math.Vec2d.html">Vec2d</a> place, <a tabindex=-1 class=t href="../../ro/api/command.Command.html">Command</a> command) {
+        <i class=k data-h="ro/pages/words.html#w-return">return</i> <i class=k data-h="ro/pages/words.html#w-new">new</i> <a tabindex=-1 class=t href="../../ro/pages/lesson-auto.html#code-Choose">Choose</a>(
+                () -&gt; <a tabindex=-1 class=t href="../../ro/pages/words.html#w-math">Math</a>.<a tabindex=-1 class=f href="../../ro/pages/words.html#w-math-hypot">hypot</a>(robot.odometry.<a tabindex=-1 class=f href="../../ro/pages/lesson-position.html#code-Odometry">pose</a>().x - place.x,
+                        robot.odometry.<a tabindex=-1 class=f href="../../ro/pages/lesson-position.html#code-Odometry">pose</a>().y - place.y) &lt; <i class=n>0.10</i>,
                 command, <i class=f>nothing</i>());
     }
 
-    <i class=k>private</i> <i class=k>static</i> <i class=t>Command</i> <i class=f>nothing</i>() {
-        <i class=k>return</i> <i class=t>Commands</i>.<i class=f>runOnce</i>(() -&gt; { });
+    <i class=k data-h="ro/pages/words.html#w-private">private</i> <i class=k data-h="ro/pages/words.html#w-static">static</i> <a tabindex=-1 class=t href="../../ro/api/command.Command.html">Command</a> <i class=f>nothing</i>() {
+        <i class=k data-h="ro/pages/words.html#w-return">return</i> <a tabindex=-1 class=t href="../../ro/api/command.Commands.html">Commands</a>.<a tabindex=-1 class=f href="../../ro/api/command.Commands.html#runOnce">runOnce</a>(() -&gt; { });
     }
 
-    <i class=a>@Override</i>
-    <i class=k>protected</i> <i class=k>void</i> <i class=f>onStart</i>() {
+    <i class=a data-h="ro/pages/words.html#w-override">@Override</i>
+    <i class=k data-h="ro/pages/words.html#w-protected">protected</i> <i class=k data-h="ro/pages/words.html#w-void">void</i> <a tabindex=-1 class=f href="../../ro/api/hardware.KodiOpMode.html#onStart">onStart</a>() {
         seconds = <i class=n>0.0</i>;
-        robot.odometry.<i class=f>startAt</i>(<i class=t>Pose2d</i>.<i class=f>of</i>(start.x, start.y, <i class=n>0.0</i>));
-        <i class=f>getScheduler</i>().<i class=f>schedule</i>(routine);
+        robot.odometry.<a tabindex=-1 class=f href="../../ro/pages/lesson-position.html#code-Odometry">startAt</a>(<a tabindex=-1 class=t href="../../ro/api/math.Pose2d.html">Pose2d</a>.<a tabindex=-1 class=f href="../../ro/api/math.Pose2d.html#of">of</a>(start.x, start.y, <i class=n>0.0</i>));
+        <a tabindex=-1 class=f href="../../ro/api/hardware.KodiOpMode.html#getScheduler">getScheduler</a>().<i class=f>schedule</i>(routine);
     }
 
-    <i class=a>@Override</i>
-    <i class=k>protected</i> <i class=k>void</i> <i class=f>onLoop</i>(<i class=k>double</i> dtSeconds) {
-        seconds += <i class=f>getLastElapsedSeconds</i>();
+    <i class=a data-h="ro/pages/words.html#w-override">@Override</i>
+    <i class=k data-h="ro/pages/words.html#w-protected">protected</i> <i class=k data-h="ro/pages/words.html#w-void">void</i> <a tabindex=-1 class=f href="../../ro/api/hardware.KodiOpMode.html#onLoop">onLoop</a>(<i class=k data-h="ro/pages/words.html#w-double">double</i> dtSeconds) {
+        seconds += <a tabindex=-1 class=f href="../../ro/api/hardware.KodiOpMode.html#getLastElapsedSeconds">getLastElapsedSeconds</a>();
     }
 
-    <i class=a>@Override</i>
-    <i class=k>protected</i> <i class=k>void</i> <i class=f>onStop</i>() {
-        <i class=k>if</i> (robot != <i class=k>null</i>) {
-            robot.drive.<i class=f>stop</i>();
+    <i class=a data-h="ro/pages/words.html#w-override">@Override</i>
+    <i class=k data-h="ro/pages/words.html#w-protected">protected</i> <i class=k data-h="ro/pages/words.html#w-void">void</i> <a tabindex=-1 class=f href="../../ro/api/hardware.KodiOpMode.html#onStop">onStop</a>() {
+        <i class=k data-h="ro/pages/words.html#w-if">if</i> (robot != <i class=k data-h="ro/pages/words.html#w-null">null</i>) {
+            robot.drive.<a tabindex=-1 class=f href="../../ro/pages/lesson-drive.html#code-MecanumDrive">stop</a>();
         }
-        <i class=k>if</i> (lift != <i class=k>null</i>) {
-            lift.<i class=f>stop</i>();
+        <i class=k data-h="ro/pages/words.html#w-if">if</i> (lift != <i class=k data-h="ro/pages/words.html#w-null">null</i>) {
+            lift.<a tabindex=-1 class=f href="../../ro/pages/lesson-lift.html#code-Lift">stop</a>();
         }
     }
 }</code></pre></figure>
 <p>Citește-l de la mijloc: <code>wholeAuto</code> este planul, în șase linii. Tot ce urmează doar explică cuvintele folosite acolo.</p>
 <h2 id="patru-reguli-care-salveaza-un-auto">Patru reguli care salvează un Auto<a class=anchor href="#patru-reguli-care-salveaza-un-auto" aria-label="Link către această parte">#</a></h2>
-<ul><li><b>Fiecare mișcare are o limită de timp.</b> Un robot blocat renunță după 4 s, iar un lift după 2 s.</li><li><b>Un traseu pornește doar de unde începe.</b> După o ciocnire, robotul este în altă parte. Atunci <code>onlyAt</code> sare peste drum, ca robotul să nu taie terenul de-a curmezișul.</li><li><b>Întreabă de timp înainte de un ciclu, nu în timpul lui.</b> O jumătate de ciclu nu aduce puncte și lasă robotul departe. Măsoară cât durează un ciclu cu parcare și adaugă o secundă.</li><li><b>O limită în jurul tuturor.</b> <code>race</code>, cel din exterior, oprește totul la 29.5 s, orice s-ar întâmpla.</li></ul>
+<ul><li><b>Fiecare mișcare are o limită de timp.</b> Un robot blocat renunță după 4 s, iar un lift după 2 s.</li><li><b>Un <a class=term href="../../ro/pages/words.html#w-path-chain-traseu">traseu</a> pornește doar de unde începe.</b> După o ciocnire, robotul este în altă parte. Atunci <code>onlyAt</code> sare peste drum, ca robotul să nu taie terenul de-a curmezișul.</li><li><b>Întreabă de timp înainte de un ciclu, nu în timpul lui.</b> O jumătate de ciclu nu aduce puncte și lasă robotul departe. Măsoară cât durează un ciclu cu parcare și adaugă o secundă.</li><li><b>O limită în jurul tuturor.</b> <code>race</code>, cel din exterior, oprește totul la 29.5 s, orice s-ar întâmpla.</li></ul>
 <h2 id="ambele-aliante">Ambele alianțe<a class=anchor href="#ambele-aliante" aria-label="Link către această parte">#</a></h2>
-<p>Scrie Auto-ul pentru o alianță și <a href="../../ro/pages/paths.html#cealalta-alianta">oglindește punctele</a> pentru cealaltă. Nu copia fișierul, altfel vei repara fiecare greșeală de două ori.</p>
+<p>Scrie Auto-ul pentru o <a class=term href="../../ro/pages/words.html#w-alliance-alianta">alianță</a> și <a href="../../ro/pages/paths.html#cealalta-alianta">oglindește punctele</a> pentru cealaltă. Nu copia fișierul, altfel vei repara fiecare greșeală de două ori.</p>
 <h2 id="testeaza-l-inainte-sa-l-rulezi">Testează-l înainte să-l rulezi<a class=anchor href="#testeaza-l-inainte-sa-l-rulezi" aria-label="Link către această parte">#</a></h2>
 <p>Rulează-l <a href="../../ro/pages/lesson-test.html#ruleaza-un-opmode-intreg">pe calculator</a> în trei situații diferite: totul merge, ceva blochează drumul și este deja târziu. Exact asta face testul acestei lecții. Pe teren începe cu un singur ciclu, la jumătate din viteză.</p>
 <h2 id="incearca-singur">Încearcă singur<a class=anchor href="#incearca-singur" aria-label="Link către această parte">#</a></h2>
-<ol><li>Pune un <code>Intake</code> în ciclu: <code>collect()</code> înainte de drum, apoi așteaptă până este <code>HOLDING</code> sau a trecut 1 s.</li><li>Dacă după asta intake-ul este gol, sari peste drumul înapoi la țintă. De ce comandă ai nevoie?</li><li>Arată numele pasului curent pe Driver Station cu un <a class=cls data-c="command.Commands" href="../../api/command.Commands.html#runOnce"><code>Commands.runOnce</code></a> înaintea fiecăruia.</li></ol>
+<ol><li>Pune un <a class=cls href="../../ro/pages/lesson-auto.html#code-Intake"><code>Intake</code></a> în ciclu: <code>collect()</code> înainte de drum, apoi așteaptă până este <code>HOLDING</code> sau a trecut 1 s.</li><li>Dacă după asta intake-ul este gol, sari peste drumul înapoi la țintă. De ce <a class=term href="../../ro/pages/words.html#w-command-comanda">comandă</a> ai nevoie?</li><li>Arată numele pasului curent pe Driver Station cu un <a class=cls href="../../ro/api/command.Commands.html#runOnce"><code>Commands.runOnce</code></a> înaintea fiecăruia.</li></ol>
 <div class=next><a href="../../ro/pages/lesson-lift.html"><small>Înapoi</small>7. Lifturi, brațe și PID</a><a class=fwd href="../../ro/pages/lesson-bugs.html"><small>Înainte</small>9. Găsește greșelile</a></div><p class=made>Kodikas Pursuit Reimagined, <a href="https://kodikas.site/">Kodikas Robotics #24032</a>. <a href="../../ro/pages/about.html">Licența MIT</a> · <a href="https://github.com/UrsacheMihai/kodikas-kodipursuit">GitHub</a></p></main><aside aria-label="Pe această pagină"><b>Pe această pagină</b><a class=l2 href="#un-mecanism-cu-stari">Un mecanism cu stări</a><a class=l2 href="#stare-sau-comanda">Stare sau comandă?</a><a class=l2 href="#decide-in-timpul-rularii">Decide în timpul rulării</a><a class=l2 href="#tot-auto-ul">Tot Auto-ul</a><a class=l2 href="#patru-reguli-care-salveaza-un-auto">Patru reguli care salvează un Auto</a><a class=l2 href="#ambele-aliante">Ambele alianțe</a><a class=l2 href="#testeaza-l-inainte-sa-l-rulezi">Testează-l înainte să-l rulezi</a><a class=l2 href="#incearca-singur">Încearcă singur</a></aside></div><script src="../../ro/pages/data.js"></script><script src="../../pages/site.js"></script></body></html>

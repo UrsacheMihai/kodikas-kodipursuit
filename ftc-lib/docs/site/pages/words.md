@@ -61,3 +61,94 @@
 | Tick | one run of the loop. For an encoder it is one count. |
 | Time of flight | how long the shot is in the air |
 | Trigger | something that starts commands, such as a button |
+
+## Words of Java
+
+You see these words in every example. Point at one in an example to read its line.
+
+| Word | Meaning |
+|---|---|
+| `abstract` | unfinished on purpose: another class has to fill in the missing methods |
+| `boolean` | a value that is either `true` or `false` |
+| `break` | leaves the loop or the `switch` right away |
+| `case` | one of the choices of a `switch` |
+| `class` | a plan for objects: what they know and what they can do |
+| `double` | a number with a decimal point, such as 0.35 |
+| `else` | what happens when the condition of the `if` is not true |
+| `extends` | this class takes over everything from another class and adds its own parts |
+| `false` | no, off, not the case |
+| `final` | set once and never changed again |
+| `for` | repeats a part of the code, usually a counted number of times |
+| `if` | does something only when the condition is true |
+| `implements` | this class promises to have the methods that an interface asks for |
+| `import` | tells Java where a class comes from, so you can use its short name |
+| `int` | a whole number, such as 4 |
+| `long` | a whole number with room for very large values, such as a time in nanoseconds |
+| `new` | makes an object from a class |
+| `null` | nothing: the variable has no object. Using it stops the OpMode with an error. |
+| `package` | the folder in which the class lives |
+| `private` | only this class can use it |
+| `protected` | this class and the classes that extend it can use it |
+| `public` | every other class can use it |
+| `return` | ends the method and hands back a result |
+| `static` | belongs to the class itself, so you need no object to use it |
+| `super` | the class above this one, whose version of a method you want to call |
+| `this` | the object in which the code is running |
+| `true` | yes, on, the case |
+| `void` | the method gives nothing back |
+| `while` | repeats a part of the code as long as the condition is true |
+| `@Override` | this method replaces one from the class above. Java checks that the name is right. |
+| `Math` | the calculations that come with Java, such as `Math.abs` and `Math.hypot` |
+| `Math.toRadians` | turns degrees into radians, the unit that the library uses for angles |
+| `Math.toDegrees` | turns radians into degrees, which people read more easily |
+| `Math.abs` | the size of a number without its sign: both −3 and 3 give 3 |
+| `Math.max` | the larger of two numbers |
+| `Math.min` | the smaller of two numbers |
+| `Math.hypot` | the length of the slanted line when you know how far it goes to the side and up |
+| `Math.sqrt` | the square root |
+| `Math.cos`, `Math.sin` | how much of a movement at some angle goes forward and how much goes to the side |
+| `String` | a piece of text |
+| `List` | several objects in a row, in a fixed order |
+| `ArrayList` | a list that grows when you add something |
+| `Arrays` | helpers for rows of values, for example to make a list from them |
+| `File` | the address of a file on the Control Hub or the computer |
+| `BooleanSupplier` | a question with the answer yes or no, asked again every time it is needed |
+| `DoubleSupplier` | a source of a number, read again every time it is needed |
+| `IntSupplier` | a source of a whole number, read again every time it is needed |
+| `NaN` | "not a number": the result of an impossible calculation or a missing reading |
+
+## Classes of the FTC software
+
+These come with the FTC SDK, not with Pursuit.
+
+| Word | Meaning |
+|---|---|
+| `@TeleOp` | puts the class into the TeleOp list of the Driver Station |
+| `@Autonomous` | puts the class into the Autonomous list of the Driver Station |
+| `@Disabled` | hides the OpMode from the Driver Station |
+| `@Test` | marks a method that runs as a test on the computer |
+| `assertEquals` | the test fails when the two values are not equal. For decimal numbers the last value says how far apart they may be. |
+| `HardwareMap` | finds a motor, servo or sensor by the name in the robot configuration |
+| `HardwareMap.get` | gives you the device with this name. A wrong name stops the OpMode with an error. |
+| `DcMotor` | a motor on a hub |
+| `DcMotorEx` | a motor with more functions, such as its speed and current |
+| `DcMotorSimple` | the simplest kind of motor: only power and direction |
+| `Servo` | a servo that turns to a position from 0 to 1 |
+| `CRServo` | a servo that keeps turning, like a small motor |
+| `AnalogInput` | a sensor that answers with a voltage |
+| `Direction` | whether positive power turns the motor forward or in reverse |
+| `ZeroPowerBehavior` | what a motor does at power 0: `BRAKE` resists, `FLOAT` lets it roll |
+| `setZeroPowerBehavior` | chooses what the motor does at power 0 |
+| `setMode` | chooses how the hub treats the motor, or resets its encoder |
+| `getCurrentPosition` | the count of the encoder since its last reset |
+| `RunMode` | how a hub treats a motor: plain power, a kept speed, or a reset of the encoder |
+| `VoltageSensor` | measures the voltage of the battery |
+| `Gamepad` | the sticks and buttons of one driver |
+| `IMU` | the sensor in the hub that measures turning |
+| `GoBildaPinpointDriver` | talks to the Pinpoint, a small computer that reads two pods and a gyro |
+| `EncoderDirection` | which way a pod counts up |
+| `GoBildaOdometryPods` | the pod models that the Pinpoint already knows |
+| `DeviceStatus` | whether the Pinpoint is ready or has a fault |
+| `DistanceUnit` | the unit of a length, for example meters or inches |
+| `AngleUnit` | the unit of an angle: radians or degrees |
+| `UnnormalizedAngleUnit` | the unit of an angle that may go past a full turn, or of a turning speed |

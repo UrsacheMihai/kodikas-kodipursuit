@@ -1,5 +1,5 @@
 # Dicționar
-> Explicații scurte pentru cuvintele din această documentație. Paginile claselor sunt în engleză, de aceea cuvintele englezești apar primele.
+> Explicații scurte pentru cuvintele din această documentație. Codul folosește cuvintele englezești, de aceea ele apar primele.
 
 | Cuvânt | Înseamnă |
 |---|---|
@@ -61,3 +61,94 @@
 | Tick | o rulare a buclei. La un encoder este o unitate numărată. |
 | Time of flight (timp de zbor) | cât timp stă aruncarea în aer |
 | Trigger | ceva care pornește comenzi, de exemplu un buton |
+
+## Cuvintele din Java
+
+Vezi aceste cuvinte în fiecare exemplu. Ține mausul peste un cuvânt dintr-un exemplu ca să îi citești rândul.
+
+| Cuvânt | Înțeles |
+|---|---|
+| `abstract` | neterminat intenționat: altă clasă trebuie să scrie metodele care lipsesc |
+| `boolean` | o valoare care este `true` sau `false` |
+| `break` | iese imediat din buclă sau din `switch` |
+| `case` | una dintre variantele unui `switch` |
+| `class` | un plan pentru obiecte: ce știu și ce pot face |
+| `double` | un număr cu zecimale, de exemplu 0.35 |
+| `else` | ce se întâmplă când condiția din `if` nu este adevărată |
+| `extends` | clasa aceasta preia tot de la altă clasă și adaugă părțile ei |
+| `false` | nu, oprit, neadevărat |
+| `final` | se stabilește o dată și nu se mai schimbă |
+| `for` | repetă o parte din cod, de obicei de un număr stabilit de ori |
+| `if` | face ceva doar când condiția este adevărată |
+| `implements` | clasa promite că are metodele cerute de o interfață |
+| `import` | îi spune lui Java de unde vine o clasă, ca să îi poți folosi numele scurt |
+| `int` | un număr întreg, de exemplu 4 |
+| `long` | un număr întreg cu loc pentru valori foarte mari, de exemplu un timp în nanosecunde |
+| `new` | creează un obiect dintr-o clasă |
+| `null` | nimic: variabila nu are niciun obiect. Dacă o folosești, OpMode-ul se oprește cu o eroare. |
+| `package` | dosarul în care stă clasa |
+| `private` | doar clasa aceasta îl poate folosi |
+| `protected` | îl pot folosi clasa aceasta și clasele care o extind |
+| `public` | îl poate folosi orice altă clasă |
+| `return` | încheie metoda și dă înapoi un rezultat |
+| `static` | aparține clasei, deci nu ai nevoie de un obiect ca să îl folosești |
+| `super` | clasa de deasupra, a cărei variantă de metodă vrei să o apelezi |
+| `this` | obiectul în care rulează codul |
+| `true` | da, pornit, adevărat |
+| `void` | metoda nu dă nimic înapoi |
+| `while` | repetă o parte din cod cât timp condiția este adevărată |
+| `@Override` | metoda aceasta înlocuiește una din clasa de deasupra. Java verifică dacă numele este corect. |
+| `Math` | calculele care vin cu Java, de exemplu `Math.abs` și `Math.hypot` |
+| `Math.toRadians` | transformă gradele în radiani, unitatea folosită de bibliotecă pentru unghiuri |
+| `Math.toDegrees` | transformă radianii în grade, mai ușor de citit pentru oameni |
+| `Math.abs` | mărimea unui număr fără semn: și −3, și 3 dau 3 |
+| `Math.max` | cel mai mare dintre două numere |
+| `Math.min` | cel mai mic dintre două numere |
+| `Math.hypot` | lungimea liniei oblice când știi cât merge în lateral și cât în sus |
+| `Math.sqrt` | rădăcina pătrată |
+| `Math.cos`, `Math.sin` | cât dintr-o mișcare la un unghi merge înainte și cât merge în lateral |
+| `String` | o bucată de text |
+| `List` | mai multe obiecte la rând, într-o ordine stabilită |
+| `ArrayList` | o listă care crește când adaugi ceva |
+| `Arrays` | ajutoare pentru șiruri de valori, de exemplu ca să faci o listă din ele |
+| `File` | adresa unui fișier de pe Control Hub sau de pe calculator |
+| `BooleanSupplier` | o întrebare cu răspunsul da sau nu, pusă din nou de fiecare dată când e nevoie |
+| `DoubleSupplier` | o sursă pentru un număr, citită din nou de fiecare dată când e nevoie |
+| `IntSupplier` | o sursă pentru un număr întreg, citită din nou de fiecare dată când e nevoie |
+| `NaN` | „nu este un număr”: rezultatul unui calcul imposibil sau al unei citiri care lipsește |
+
+## Clase din programul FTC
+
+Acestea vin cu FTC SDK, nu cu Pursuit.
+
+| Cuvânt | Înțeles |
+|---|---|
+| `@TeleOp` | pune clasa în lista TeleOp de pe Driver Station |
+| `@Autonomous` | pune clasa în lista Autonomous de pe Driver Station |
+| `@Disabled` | ascunde OpMode-ul de pe Driver Station |
+| `@Test` | marchează o metodă care rulează ca test pe calculator |
+| `assertEquals` | testul pică dacă cele două valori nu sunt egale. La numerele cu zecimale, ultima valoare spune cât de mult pot diferi. |
+| `HardwareMap` | găsește un motor, un servo sau un senzor după numele din configurația robotului |
+| `HardwareMap.get` | îți dă dispozitivul cu acest nume. Un nume greșit oprește OpMode-ul cu o eroare. |
+| `DcMotor` | un motor legat la un hub |
+| `DcMotorEx` | un motor cu mai multe funcții, de exemplu viteza și curentul lui |
+| `DcMotorSimple` | cel mai simplu fel de motor: doar putere și direcție |
+| `Servo` | un servo care se rotește până la o poziție de la 0 la 1 |
+| `CRServo` | un servo care se rotește continuu, ca un motor mic |
+| `AnalogInput` | un senzor care răspunde cu o tensiune |
+| `Direction` | dacă puterea pozitivă rotește motorul înainte sau invers |
+| `ZeroPowerBehavior` | ce face motorul la puterea 0: `BRAKE` se opune mișcării, `FLOAT` îl lasă să se rotească liber |
+| `setZeroPowerBehavior` | alege ce face motorul la puterea 0 |
+| `setMode` | alege cum tratează hubul motorul sau îi resetează encoderul |
+| `getCurrentPosition` | cât a numărat encoderul de la ultima resetare |
+| `RunMode` | cum tratează hubul un motor: putere simplă, viteză păstrată sau resetarea encoderului |
+| `VoltageSensor` | măsoară tensiunea bateriei |
+| `Gamepad` | manetele și butoanele unui pilot |
+| `IMU` | senzorul din hub care măsoară rotirea |
+| `GoBildaPinpointDriver` | comunică cu Pinpoint, un calculator mic care citește două poduri și un giroscop |
+| `EncoderDirection` | în ce sens crește numărătoarea unui pod |
+| `GoBildaOdometryPods` | modelele de poduri pe care Pinpoint le cunoaște deja |
+| `DeviceStatus` | dacă Pinpoint este gata sau are un defect |
+| `DistanceUnit` | unitatea unei lungimi, de exemplu metri sau inci |
+| `AngleUnit` | unitatea unui unghi: radiani sau grade |
+| `UnnormalizedAngleUnit` | unitatea unui unghi care poate trece de o rotire completă sau a unei viteze de rotire |

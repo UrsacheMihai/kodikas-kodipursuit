@@ -23,23 +23,23 @@
 <p><code>NullPointerException</code> means that something was never created. On that line, look at everything in front of a dot.</p>
 <h2 id="cut-the-way-to-a-motor-in-half">Cut the way to a motor in half<a class=anchor href="#cut-the-way-to-a-motor-in-half" aria-label="Link to this part">#</a></h2>
 <p>"The lift does not move" can have ten reasons. Show every station between the button and the motor:</p>
-<figure class=code><figcaption><span>Inside onLoop</span><button class=copy>Copy</button></figcaption><pre><code data-example="chain">telemetryCompact.<i class=f>beginTick</i>();
-telemetryCompact.<i class=f>addBoolean</i>(<i class=s>"1 button"</i>, gamepad1.a);
-telemetryCompact.<i class=f>addBoolean</i>(<i class=s>"2 command"</i>, <i class=f>getScheduler</i>().<i class=f>isScheduled</i>(raise));
-telemetryCompact.<i class=f>addDouble</i>(<i class=s>"3 wanted power"</i>, motor.<i class=f>getTargetPower</i>(), <i class=n>2</i>);
-telemetryCompact.<i class=f>addDouble</i>(<i class=s>"4 sent power"</i>, motor.<i class=f>getLastWrittenPower</i>(), <i class=n>2</i>);
-telemetryCompact.<i class=f>addDouble</i>(<i class=s>"5 height"</i>, lift.<i class=f>height</i>(), <i class=n>3</i>);
-telemetryCompact.<i class=f>commitTick</i>();</code></pre></figure>
-<div class=table><table><tr><th>The first wrong line</th><th>The bug is in</th></tr><tr><td>1 button</td><td>the gamepad: wrong button, or START + A was not pressed</td></tr><tr><td>2 command</td><td>the trigger, or another command took the lift away</td></tr><tr><td>3 wanted power</td><td>the lift's own calculation, or it switched itself off</td></tr><tr><td>4 sent power</td><td>the battery limit, or <code>flush</code> is missing</td></tr><tr><td>5 height</td><td>the cable, the port, the name, the encoder or the mechanics</td></tr></table></div>
+<figure class=code><figcaption><span>Inside onLoop</span><button class=copy>Copy</button></figcaption><pre><code data-example="chain">telemetryCompact.<a tabindex=-1 class=f href="../api/hardware.TelemetryCompact.html#beginTick">beginTick</a>();
+telemetryCompact.<a tabindex=-1 class=f href="../api/hardware.TelemetryCompact.html#addBoolean">addBoolean</a>(<i class=s>"1 button"</i>, gamepad1.a);
+telemetryCompact.<a tabindex=-1 class=f href="../api/hardware.TelemetryCompact.html#addBoolean">addBoolean</a>(<i class=s>"2 command"</i>, <i class=f>getScheduler</i>().<i class=f>isScheduled</i>(raise));
+telemetryCompact.<a tabindex=-1 class=f href="../api/hardware.TelemetryCompact.html#addDouble">addDouble</a>(<i class=s>"3 wanted power"</i>, motor.<i class=f>getTargetPower</i>(), <i class=n>2</i>);
+telemetryCompact.<a tabindex=-1 class=f href="../api/hardware.TelemetryCompact.html#addDouble">addDouble</a>(<i class=s>"4 sent power"</i>, motor.<i class=f>getLastWrittenPower</i>(), <i class=n>2</i>);
+telemetryCompact.<a tabindex=-1 class=f href="../api/hardware.TelemetryCompact.html#addDouble">addDouble</a>(<i class=s>"5 height"</i>, lift.<i class=f>height</i>(), <i class=n>3</i>);
+telemetryCompact.<a tabindex=-1 class=f href="../api/hardware.TelemetryCompact.html#commitTick">commitTick</a>();</code></pre></figure>
+<div class=table><table><tr><th>The first wrong line</th><th>The bug is in</th></tr><tr><td>1 button</td><td>the gamepad: wrong button, or START + A was not pressed</td></tr><tr><td>2 <a class=term href="../pages/words.html#w-command">command</a></td><td>the <a class=term href="../pages/words.html#w-trigger">trigger</a>, or another command took the lift away</td></tr><tr><td>3 wanted <a class=term href="../pages/words.html#w-power">power</a></td><td>the lift's own calculation, or it switched itself off</td></tr><tr><td>4 sent power</td><td>the battery limit, or <code>flush</code> is missing</td></tr><tr><td>5 height</td><td>the cable, the port, the name, the encoder or the mechanics</td></tr></table></div>
 <p>The first wrong line is the place. Everything after it is only a consequence.</p>
 <h2 id="from-bug-to-test">From bug to test<a class=anchor href="#from-bug-to-test" aria-label="Link to this part">#</a></h2>
-<p>A robot should turn to a heading. It works in every try, until somebody starts it near 180°:</p>
-<figure class=code><figcaption><span>Java</span><button class=copy>Copy</button></figcaption><pre><code data-example="bugcode"><i class=k>static</i> <i class=k>double</i> <i class=f>turnSpeed</i>(<i class=k>double</i> wantedHeading, <i class=k>double</i> heading) {
-    <i class=k>double</i> error = wantedHeading - heading;
-    <i class=k>return</i> <i class=n>3.0</i> * error; <i class=c>// rad/s, positive turns left</i>
+<p>A robot should turn to a <a class=term href="../pages/words.html#w-heading">heading</a>. It works in every try, until somebody starts it near 180°:</p>
+<figure class=code><figcaption><span>Java</span><button class=copy>Copy</button></figcaption><pre><code data-example="bugcode"><i class=k data-h="pages/words.html#w-static">static</i> <i class=k data-h="pages/words.html#w-double">double</i> <i class=f>turnSpeed</i>(<i class=k data-h="pages/words.html#w-double">double</i> wantedHeading, <i class=k data-h="pages/words.html#w-double">double</i> heading) {
+    <i class=k data-h="pages/words.html#w-double">double</i> error = wantedHeading - heading;
+    <i class=k data-h="pages/words.html#w-return">return</i> <i class=n>3.0</i> * error; <i class=c>// rad/s, positive turns left</i>
 }</code></pre></figure>
 <p>It looks at 170° and should go to −170°. That is only 20° to the left. Write that down as a test before you touch the code:</p>
-<figure class=code><figcaption><span>TurnToHeadingTest.java</span><button class=copyfile data-file="package org.firstinspires.ftc.teamcode;
+<figure class=code><span class=mark id="code-TurnToHeadingTest"></span><figcaption><span>TurnToHeadingTest.java</span><button class=copyfile data-file="package org.firstinspires.ftc.teamcode;
 
 import org.junit.Test;
 import static org.junit.Assert.assertEquals;
@@ -55,34 +55,34 @@ public class TurnToHeadingTest {
         assertEquals(3.0 * Math.toRadians(20.0), speed, 1.0e-9); // 20° to the left
     }
 }
-">Copy whole file</button><button class=copy>Copy</button></figcaption><pre><code data-example="bugtest"><i class=k>public</i> <i class=k>class</i> <i class=t>TurnToHeadingTest</i> {
-    <i class=a>@Test</i>
-    <i class=k>public</i> <i class=k>void</i> <i class=f>turnsTheShortWayPastTheBack</i>() {
-        <i class=k>double</i> heading = <i class=t>Math</i>.<i class=f>toRadians</i>(<i class=n>170.0</i>);
-        <i class=k>double</i> wanted = <i class=t>Math</i>.<i class=f>toRadians</i>(-<i class=n>170.0</i>);
+">Copy whole file</button><button class=copy>Copy</button></figcaption><pre><code data-example="bugtest"><i class=k data-h="pages/words.html#w-public">public</i> <i class=k data-h="pages/words.html#w-class">class</i> <a tabindex=-1 class=t href="../pages/lesson-bugs.html#code-TurnToHeadingTest">TurnToHeadingTest</a> {
+    <i class=a data-h="pages/words.html#w-test">@Test</i>
+    <i class=k data-h="pages/words.html#w-public">public</i> <i class=k data-h="pages/words.html#w-void">void</i> <i class=f>turnsTheShortWayPastTheBack</i>() {
+        <i class=k data-h="pages/words.html#w-double">double</i> heading = <a tabindex=-1 class=t href="../pages/words.html#w-math">Math</a>.<a tabindex=-1 class=f href="../pages/words.html#w-math-toradians">toRadians</a>(<i class=n>170.0</i>);
+        <i class=k data-h="pages/words.html#w-double">double</i> wanted = <a tabindex=-1 class=t href="../pages/words.html#w-math">Math</a>.<a tabindex=-1 class=f href="../pages/words.html#w-math-toradians">toRadians</a>(-<i class=n>170.0</i>);
 
-        <i class=k>double</i> speed = <i class=t>TurnToHeading</i>.<i class=f>turnSpeed</i>(wanted, heading);
+        <i class=k data-h="pages/words.html#w-double">double</i> speed = <i class=t>TurnToHeading</i>.<i class=f>turnSpeed</i>(wanted, heading);
 
-        <i class=f>assertEquals</i>(<i class=n>3.0</i> * <i class=t>Math</i>.<i class=f>toRadians</i>(<i class=n>20.0</i>), speed, <i class=n>1.0e</i>-<i class=n>9</i>); <i class=c>// 20° to the left</i>
+        <a tabindex=-1 class=f href="../pages/words.html#w-assertequals">assertEquals</a>(<i class=n>3.0</i> * <a tabindex=-1 class=t href="../pages/words.html#w-math">Math</a>.<a tabindex=-1 class=f href="../pages/words.html#w-math-toradians">toRadians</a>(<i class=n>20.0</i>), speed, <i class=n>1.0e</i>-<i class=n>9</i>); <i class=c>// 20° to the left</i>
     }
 }</code></pre></figure>
 <p>It fails: the code asks for 340° to the right. The angles jump from 180° to −180°, and a plain minus does not know that. Now the fix:</p>
-<figure class=code><figcaption><span>Java</span><button class=copy>Copy</button></figcaption><pre><code data-example="bugfix"><i class=k>static</i> <i class=k>double</i> <i class=f>turnSpeed</i>(<i class=k>double</i> wantedHeading, <i class=k>double</i> heading) {
-    <i class=k>double</i> error = <i class=t>MathUtil</i>.<i class=f>angleDiffRad</i>(wantedHeading, heading);
-    <i class=k>return</i> <i class=n>3.0</i> * error; <i class=c>// rad/s, positive turns left</i>
+<figure class=code><figcaption><span>Java</span><button class=copy>Copy</button></figcaption><pre><code data-example="bugfix"><i class=k data-h="pages/words.html#w-static">static</i> <i class=k data-h="pages/words.html#w-double">double</i> <i class=f>turnSpeed</i>(<i class=k data-h="pages/words.html#w-double">double</i> wantedHeading, <i class=k data-h="pages/words.html#w-double">double</i> heading) {
+    <i class=k data-h="pages/words.html#w-double">double</i> error = <a tabindex=-1 class=t href="../api/math.MathUtil.html">MathUtil</a>.<a tabindex=-1 class=f href="../api/math.MathUtil.html#angleDiffRad">angleDiffRad</a>(wantedHeading, heading);
+    <i class=k data-h="pages/words.html#w-return">return</i> <i class=n>3.0</i> * error; <i class=c>// rad/s, positive turns left</i>
 }</code></pre></figure>
 <p>The test passes, and it stays in the project. If somebody breaks this again in March, you know it after a few seconds and not in a match.</p>
 <h2 id="bugs-without-a-message">Bugs without a message<a class=anchor href="#bugs-without-a-message" aria-label="Link to this part">#</a></h2>
 <p>These give no error. The robot just does something else:</p>
-<div class=table><table><tr><th>You see</th><th>Often it is</th></tr><tr><td>a command never gets to its second step</td><td>it is created again in every loop, see below</td></tr><tr><td>a subsystem does nothing</td><td>it is not registered</td></tr><tr><td>a power is always 0</td><td><code>1 / 2</code> is 0 in Java. Write <code>1.0 / 2</code>.</td></tr><tr><td>it turns far too much</td><td>degrees where radians belong</td></tr><tr><td>a text is never recognised</td><td><code>==</code> compares objects. Use <code>equals</code>.</td></tr><tr><td>it works only the first time after switching on</td><td>a <code>static</code> variable kept its old value</td></tr><tr><td>it works in the pit but not in a match</td><td>battery, Wi-Fi, or another starting position</td></tr></table></div>
+<div class=table><table><tr><th>You see</th><th>Often it is</th></tr><tr><td>a <a class=term href="../pages/words.html#w-command">command</a> never gets to its second step</td><td>it is created again in every loop, see below</td></tr><tr><td>a <a class=term href="../pages/words.html#w-subsystem">subsystem</a> does nothing</td><td>it is not registered</td></tr><tr><td>a <a class=term href="../pages/words.html#w-power">power</a> is always 0</td><td><code>1 / 2</code> is 0 in Java. Write <code>1.0 / 2</code>.</td></tr><tr><td>it turns far too much</td><td>degrees where radians belong</td></tr><tr><td>a text is never recognised</td><td><code>==</code> compares objects. Use <code>equals</code>.</td></tr><tr><td>it works only the first time after switching on</td><td>a <a class=cls href="../pages/words.html#w-static"><code>static</code></a> variable kept its old value</td></tr><tr><td>it works in the pit but not in a match</td><td>battery, Wi-Fi, or another starting position</td></tr></table></div>
 <figure class=code><figcaption><span>Java</span><button class=copy>Copy</button></figcaption><pre><code data-example="restart"><i class=c>// Wrong: a new command in every loop. Each one stops the one before.</i>
-<i class=k>if</i> (buttonHeld) {
-    scheduler.<i class=f>schedule</i>(<i class=t>Commands</i>.<i class=f>sequence</i>(<i class=k>new</i> <i class=t>WaitSeconds</i>(<i class=n>0.3</i>), openClaw));
+<i class=k data-h="pages/words.html#w-if">if</i> (buttonHeld) {
+    scheduler.<a tabindex=-1 class=f href="../api/command.KodiScheduler.html#schedule">schedule</a>(<a tabindex=-1 class=t href="../api/command.Commands.html">Commands</a>.<a tabindex=-1 class=f href="../api/command.Commands.html#sequence">sequence</a>(<i class=k data-h="pages/words.html#w-new">new</i> <a tabindex=-1 class=t href="../pages/lesson-path.html#code-WaitSeconds">WaitSeconds</a>(<i class=n>0.3</i>), openClaw));
 }</code></pre></figure>
-<p>The command waits 0.3 s, but it starts again every 0.02 s, so the claw never opens. Create it once in <code>onInit()</code> and start it with a <a href="../pages/buttons.html">button</a>.</p>
+<p>The command waits 0.3 s, but it starts again every 0.02 s, so the claw never opens. Create it once in <a class=cls href="../api/hardware.KodiOpMode.html#onInit"><code>onInit()</code></a> and start it with a <a href="../pages/buttons.html">button</a>.</p>
 <h2 id="bugs-that-come-and-go">Bugs that come and go<a class=anchor href="#bugs-that-come-and-go" aria-label="Link to this part">#</a></h2>
 <p>You cannot look at the screen fast enough. <a href="../pages/logging.html">Record the run</a> and put the wanted and the measured value into one chart:</p>
-<div class=table><table><tr><th>In the chart</th><th>Look at</th></tr><tr><td>wanted is already wrong</td><td>your own logic</td></tr><tr><td>measured follows late</td><td>power, limits, tuning</td></tr><tr><td>measured stays flat</td><td>the sensor or its cable</td></tr><tr><td>single wild points</td><td>a loose cable, or a reading that must be rejected</td></tr><tr><td>gaps in the time</td><td>something slow in the loop</td></tr></table></div>
+<div class=table><table><tr><th>In the chart</th><th>Look at</th></tr><tr><td>wanted is already wrong</td><td>your own logic</td></tr><tr><td>measured follows late</td><td><a class=term href="../pages/words.html#w-power">power</a>, limits, tuning</td></tr><tr><td>measured stays flat</td><td>the sensor or its cable</td></tr><tr><td>single wild points</td><td>a loose cable, or a reading that must be rejected</td></tr><tr><td>gaps in the time</td><td>something slow in the loop</td></tr></table></div>
 <h2 id="ask-for-help">Ask for help<a class=anchor href="#ask-for-help" aria-label="Link to this part">#</a></h2>
 <p>Explain the bug aloud to somebody, even if they do not program. Surprisingly often you find it in the middle of the sentence. If not, send all of this: what you did, what you expected, what happened, the whole crash message and the smallest code that shows it.</p>
 <h2 id="try-it-yourself">Try it yourself<a class=anchor href="#try-it-yourself" aria-label="Link to this part">#</a></h2>

@@ -123,3 +123,4 @@ pre i{font-style:normal}.k{color:var(--k)}.s{color:var(--s)}.c{color:var(--c)}.t
 .phone{display:none;align-self:center;padding:10px 6px}
 #notice{position:fixed;z-index:20;left:50%;bottom:28px;transform:translateX(-50%);width:min(480px,calc(100vw - 32px));background:var(--paper);color:var(--ink);border:2px solid var(--ink);border-radius:8px;padding:16px 20px;display:grid;gap:8px}
 #notice p{margin:0}#notice #noticetitle{font-weight:600}#notice div{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+#tip{position:fixed;z-index:40;width:max-content;max-width:min(300px,calc(100vw - 16px));background:var(--ink);color:var(--paper);border:1px solid var(--edge);padding:9px 13px;border-radius:6px;font-size:14.5px;line-height:1.4;pointer-events:none}

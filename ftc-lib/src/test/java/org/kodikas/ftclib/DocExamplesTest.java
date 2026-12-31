@@ -368,6 +368,11 @@ public class DocExamplesTest {
         File[] classes = CLASSES.listFiles((folder, name) -> name.endsWith(".html"));
         assertTrue("docs/api is missing", classes != null);
         pages.addAll(Arrays.asList(classes));
+        for (String folder : new String[] {"docs/ro/pages", "docs/ro/api"}) {
+            File[] romanian = new File(folder).listFiles((dir, name) -> name.endsWith(".html"));
+            assertTrue(folder + " is missing", romanian != null && romanian.length > 0);
+            pages.addAll(Arrays.asList(romanian));
+        }
         String source = read(SOURCE) + read(LESSONS) + read(REFERENCE) + read(WORKSHOP);
         Set<String> shownNames = new TreeSet<>();
         Set<String> shownCode = new TreeSet<>();
@@ -383,7 +388,7 @@ public class DocExamplesTest {
             Matcher example = Pattern.compile(
                     "<code data-example=\"(\\w+)\">(.*?)</code>", Pattern.DOTALL).matcher(html);
             while (example.find()) {
-                String shown = plain(example.group(2).replaceAll("</?i[^>]*>", "")).trim();
+                String shown = plain(example.group(2).replaceAll("</?[ia]\\b[^>]*>", "")).trim();
                 assertEquals(page.getName() + " " + example.group(1),
                         inItsOwnFile(cut(source, example.group(1))), shown);
                 shownCode.add(shown);

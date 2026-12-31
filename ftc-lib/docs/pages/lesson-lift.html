@@ -5,10 +5,10 @@
 <p>The lift should go to the dashed line. Choose a case, then move the sliders.</p>
 <div class=demo data-demo=lift></div>
 <h2 id="what-the-letters-mean">What the letters mean<a class=anchor href="#what-the-letters-mean" aria-label="Link to this part">#</a></h2>
-<p>The error is the wanted height minus the real height. PID turns it into a motor power:</p>
+<p>The error is the wanted height minus the real height. PID turns it into a motor <a class=term href="../pages/words.html#w-power">power</a>:</p>
 <div class=table><table><tr><th>Part</th><th>Asks</th><th>Too little</th><th>Too much</th></tr><tr><td><b>P</b></td><td>how far away am I?</td><td>slow, stops early</td><td>swings around the target</td></tr><tr><td><b>I</b></td><td>have I been off for a long time?</td><td>a small error stays</td><td>swings slowly, overshoots</td></tr><tr><td><b>D</b></td><td>how fast am I moving?</td><td>overshoots</td><td>shakes and hums</td></tr></table></div>
 <p>For a lift there is something better than I: the power that just carries its weight. In the code it is <code>HOLD_POWER</code>. Then P only has to correct what is left. Most FTC lifts and arms work well without I.</p>
-<figure class=code><figcaption><span>Pid.java</span><button class=copyfile data-file="package org.firstinspires.ftc.teamcode;
+<figure class=code><span class=mark id="code-Pid"></span><figcaption><span>Pid.java</span><button class=copyfile data-file="package org.firstinspires.ftc.teamcode;
 
 import org.kodikas.ftclib.math.MathUtil;
 
@@ -46,44 +46,44 @@ public final class Pid {
         return kP * error + sum - kD * speed;
     }
 }
-">Copy whole file</button><button class=copy>Copy</button></figcaption><pre><code data-example="pid"><i class=k>public</i> <i class=k>final</i> <i class=k>class</i> <i class=t>Pid</i> {
-    <i class=k>private</i> <i class=k>final</i> <i class=k>double</i> kP;
-    <i class=k>private</i> <i class=k>final</i> <i class=k>double</i> kI;
-    <i class=k>private</i> <i class=k>final</i> <i class=k>double</i> kD;
-    <i class=k>private</i> <i class=k>final</i> <i class=k>double</i> maxFromI; <i class=c>// the most power the I part may add</i>
-    <i class=k>private</i> <i class=k>double</i> sum;
-    <i class=k>private</i> <i class=k>double</i> lastMeasured = <i class=t>Double</i>.<i class=t>NaN</i>;
+">Copy whole file</button><button class=copy>Copy</button></figcaption><pre><code data-example="pid"><i class=k data-h="pages/words.html#w-public">public</i> <i class=k data-h="pages/words.html#w-final">final</i> <i class=k data-h="pages/words.html#w-class">class</i> <a tabindex=-1 class=t href="../pages/lesson-lift.html#code-Pid">Pid</a> {
+    <i class=k data-h="pages/words.html#w-private">private</i> <i class=k data-h="pages/words.html#w-final">final</i> <i class=k data-h="pages/words.html#w-double">double</i> kP;
+    <i class=k data-h="pages/words.html#w-private">private</i> <i class=k data-h="pages/words.html#w-final">final</i> <i class=k data-h="pages/words.html#w-double">double</i> kI;
+    <i class=k data-h="pages/words.html#w-private">private</i> <i class=k data-h="pages/words.html#w-final">final</i> <i class=k data-h="pages/words.html#w-double">double</i> kD;
+    <i class=k data-h="pages/words.html#w-private">private</i> <i class=k data-h="pages/words.html#w-final">final</i> <i class=k data-h="pages/words.html#w-double">double</i> maxFromI; <i class=c>// the most power the I part may add</i>
+    <i class=k data-h="pages/words.html#w-private">private</i> <i class=k data-h="pages/words.html#w-double">double</i> sum;
+    <i class=k data-h="pages/words.html#w-private">private</i> <i class=k data-h="pages/words.html#w-double">double</i> lastMeasured = <a tabindex=-1 class=t href="../pages/words.html#w-double">Double</a>.<a tabindex=-1 class=t href="../pages/words.html#w-nan">NaN</a>;
 
-    <i class=t>Pid</i>(<i class=k>double</i> kP, <i class=k>double</i> kI, <i class=k>double</i> kD, <i class=k>double</i> maxFromI) {
-        <i class=k>this</i>.kP = kP;
-        <i class=k>this</i>.kI = kI;
-        <i class=k>this</i>.kD = kD;
-        <i class=k>this</i>.maxFromI = maxFromI;
+    <a tabindex=-1 class=t href="../pages/lesson-lift.html#code-Pid">Pid</a>(<i class=k data-h="pages/words.html#w-double">double</i> kP, <i class=k data-h="pages/words.html#w-double">double</i> kI, <i class=k data-h="pages/words.html#w-double">double</i> kD, <i class=k data-h="pages/words.html#w-double">double</i> maxFromI) {
+        <i class=k data-h="pages/words.html#w-this">this</i>.kP = kP;
+        <i class=k data-h="pages/words.html#w-this">this</i>.kI = kI;
+        <i class=k data-h="pages/words.html#w-this">this</i>.kD = kD;
+        <i class=k data-h="pages/words.html#w-this">this</i>.maxFromI = maxFromI;
     }
 
     <i class=c>/** Forgets the past. Call it when a new movement starts. */</i>
-    <i class=k>void</i> <i class=f>reset</i>() {
+    <i class=k data-h="pages/words.html#w-void">void</i> <i class=f>reset</i>() {
         sum = <i class=n>0.0</i>;
-        lastMeasured = <i class=t>Double</i>.<i class=t>NaN</i>;
+        lastMeasured = <a tabindex=-1 class=t href="../pages/words.html#w-double">Double</a>.<a tabindex=-1 class=t href="../pages/words.html#w-nan">NaN</a>;
     }
 
-    <i class=k>double</i> <i class=f>calculate</i>(<i class=k>double</i> wanted, <i class=k>double</i> measured, <i class=k>double</i> dtSeconds) {
-        <i class=k>double</i> error = wanted - measured;
-        <i class=k>double</i> speed = <i class=n>0.0</i>;
-        <i class=k>if</i> (dtSeconds &gt; <i class=n>0.0</i>) {
-            <i class=k>if</i> (!<i class=t>Double</i>.<i class=f>isNaN</i>(lastMeasured)) {
+    <i class=k data-h="pages/words.html#w-double">double</i> <i class=f>calculate</i>(<i class=k data-h="pages/words.html#w-double">double</i> wanted, <i class=k data-h="pages/words.html#w-double">double</i> measured, <i class=k data-h="pages/words.html#w-double">double</i> dtSeconds) {
+        <i class=k data-h="pages/words.html#w-double">double</i> error = wanted - measured;
+        <i class=k data-h="pages/words.html#w-double">double</i> speed = <i class=n>0.0</i>;
+        <i class=k data-h="pages/words.html#w-if">if</i> (dtSeconds &gt; <i class=n>0.0</i>) {
+            <i class=k data-h="pages/words.html#w-if">if</i> (!<a tabindex=-1 class=t href="../pages/words.html#w-double">Double</a>.<i class=f>isNaN</i>(lastMeasured)) {
                 speed = (measured - lastMeasured) / dtSeconds;
             }
             lastMeasured = measured;
-            sum = <i class=t>MathUtil</i>.<i class=f>clamp</i>(sum + kI * error * dtSeconds, -maxFromI, maxFromI);
+            sum = <a tabindex=-1 class=t href="../api/math.MathUtil.html">MathUtil</a>.<a tabindex=-1 class=f href="../api/math.MathUtil.html#clamp">clamp</a>(sum + kI * error * dtSeconds, -maxFromI, maxFromI);
         }
-        <i class=k>return</i> kP * error + sum - kD * speed;
+        <i class=k data-h="pages/words.html#w-return">return</i> kP * error + sum - kD * speed;
     }
 }</code></pre></figure>
 <p>Three details that many versions on the internet get wrong:</p>
 <ul><li>D uses the measured speed and not the change of the error. Otherwise the motor jerks each time you set a new target.</li><li><code>maxFromI</code> limits the I part. Without a limit it grows while the lift is blocked, and then the lift shoots up.</li><li><code>dtSeconds</code> is part of the calculation, so a slower loop does not change the behaviour as much.</li></ul>
 <h2 id="the-lift">The lift<a class=anchor href="#the-lift" aria-label="Link to this part">#</a></h2>
-<figure class=code><figcaption><span>Lift.java</span><button class=copyfile data-file="package org.firstinspires.ftc.teamcode;
+<figure class=code><span class=mark id="code-Lift"></span><figcaption><span>Lift.java</span><button class=copyfile data-file="package org.firstinspires.ftc.teamcode;
 
 import java.util.function.IntSupplier;
 import org.kodikas.ftclib.command.Subsystem;
@@ -171,98 +171,98 @@ public final class Lift implements Subsystem {
         MotorShutdown.stopAll(motor);
     }
 }
-">Copy whole file</button><button class=copy>Copy</button></figcaption><pre><code data-example="lift"><i class=k>public</i> <i class=k>final</i> <i class=k>class</i> <i class=t>Lift</i> <i class=k>implements</i> <i class=t>Subsystem</i> {
-    <i class=k>static</i> <i class=k>final</i> <i class=k>int</i> ID = <i class=n>3</i>;
-    <i class=k>static</i> <i class=k>final</i> <i class=k>double</i> HIGHEST = <i class=n>0.60</i>;                 <i class=c>// meters, just below the top</i>
-    <i class=k>private</i> <i class=k>static</i> <i class=k>final</i> <i class=k>double</i> TICKS_PER_METER = <i class=n>4000</i>; <i class=c>// measure it</i>
-    <i class=k>private</i> <i class=k>static</i> <i class=k>final</i> <i class=k>double</i> HOLD_POWER = <i class=n>0.12</i>;      <i class=c>// carries the weight</i>
-    <i class=k>private</i> <i class=k>static</i> <i class=k>final</i> <i class=k>double</i> MAX_UP = <i class=n>1.0</i>;
-    <i class=k>private</i> <i class=k>static</i> <i class=k>final</i> <i class=k>double</i> MAX_DOWN = <i class=n>0.40</i>;        <i class=c>// gravity helps on the way down</i>
-    <i class=k>private</i> <i class=k>static</i> <i class=k>final</i> <i class=k>double</i> CLOSE_ENOUGH = <i class=n>0.01</i>;    <i class=c>// meters</i>
-    <i class=k>private</i> <i class=k>static</i> <i class=k>final</i> <i class=k>double</i> JAM_SECONDS = <i class=n>0.40</i>;
+">Copy whole file</button><button class=copy>Copy</button></figcaption><pre><code data-example="lift"><i class=k data-h="pages/words.html#w-public">public</i> <i class=k data-h="pages/words.html#w-final">final</i> <i class=k data-h="pages/words.html#w-class">class</i> <a tabindex=-1 class=t href="../pages/lesson-lift.html#code-Lift">Lift</a> <i class=k data-h="pages/words.html#w-implements">implements</i> <a tabindex=-1 class=t href="../api/command.Subsystem.html">Subsystem</a> {
+    <i class=k data-h="pages/words.html#w-static">static</i> <i class=k data-h="pages/words.html#w-final">final</i> <i class=k data-h="pages/words.html#w-int">int</i> ID = <i class=n>3</i>;
+    <i class=k data-h="pages/words.html#w-static">static</i> <i class=k data-h="pages/words.html#w-final">final</i> <i class=k data-h="pages/words.html#w-double">double</i> HIGHEST = <i class=n>0.60</i>;                 <i class=c>// meters, just below the top</i>
+    <i class=k data-h="pages/words.html#w-private">private</i> <i class=k data-h="pages/words.html#w-static">static</i> <i class=k data-h="pages/words.html#w-final">final</i> <i class=k data-h="pages/words.html#w-double">double</i> TICKS_PER_METER = <i class=n>4000</i>; <i class=c>// measure it</i>
+    <i class=k data-h="pages/words.html#w-private">private</i> <i class=k data-h="pages/words.html#w-static">static</i> <i class=k data-h="pages/words.html#w-final">final</i> <i class=k data-h="pages/words.html#w-double">double</i> HOLD_POWER = <i class=n>0.12</i>;      <i class=c>// carries the weight</i>
+    <i class=k data-h="pages/words.html#w-private">private</i> <i class=k data-h="pages/words.html#w-static">static</i> <i class=k data-h="pages/words.html#w-final">final</i> <i class=k data-h="pages/words.html#w-double">double</i> MAX_UP = <i class=n>1.0</i>;
+    <i class=k data-h="pages/words.html#w-private">private</i> <i class=k data-h="pages/words.html#w-static">static</i> <i class=k data-h="pages/words.html#w-final">final</i> <i class=k data-h="pages/words.html#w-double">double</i> MAX_DOWN = <i class=n>0.40</i>;        <i class=c>// gravity helps on the way down</i>
+    <i class=k data-h="pages/words.html#w-private">private</i> <i class=k data-h="pages/words.html#w-static">static</i> <i class=k data-h="pages/words.html#w-final">final</i> <i class=k data-h="pages/words.html#w-double">double</i> CLOSE_ENOUGH = <i class=n>0.01</i>;    <i class=c>// meters</i>
+    <i class=k data-h="pages/words.html#w-private">private</i> <i class=k data-h="pages/words.html#w-static">static</i> <i class=k data-h="pages/words.html#w-final">final</i> <i class=k data-h="pages/words.html#w-double">double</i> JAM_SECONDS = <i class=n>0.40</i>;
 
-    <i class=k>private</i> <i class=k>final</i> <i class=t>Pid</i> pid = <i class=k>new</i> <i class=t>Pid</i>(<i class=n>8.0</i>, <i class=n>0.0</i>, <i class=n>0.50</i>, <i class=n>0.0</i>);
-    <i class=k>private</i> <i class=k>final</i> <i class=t>CachedMotor</i> motor;
-    <i class=k>private</i> <i class=k>final</i> <i class=t>IntSupplier</i> encoder;
-    <i class=k>private</i> <i class=k>double</i> height;
-    <i class=k>private</i> <i class=k>double</i> lastHeight;
-    <i class=k>private</i> <i class=k>double</i> wantedHeight;
-    <i class=k>private</i> <i class=k>double</i> pushing; <i class=c>// seconds of pushing without moving</i>
-    <i class=k>private</i> <i class=k>boolean</i> jammed;
-    <i class=k>private</i> <i class=k>double</i> dt;
+    <i class=k data-h="pages/words.html#w-private">private</i> <i class=k data-h="pages/words.html#w-final">final</i> <a tabindex=-1 class=t href="../pages/lesson-lift.html#code-Pid">Pid</a> pid = <i class=k data-h="pages/words.html#w-new">new</i> <a tabindex=-1 class=t href="../pages/lesson-lift.html#code-Pid">Pid</a>(<i class=n>8.0</i>, <i class=n>0.0</i>, <i class=n>0.50</i>, <i class=n>0.0</i>);
+    <i class=k data-h="pages/words.html#w-private">private</i> <i class=k data-h="pages/words.html#w-final">final</i> <a tabindex=-1 class=t href="../api/hardware.CachedMotor.html">CachedMotor</a> motor;
+    <i class=k data-h="pages/words.html#w-private">private</i> <i class=k data-h="pages/words.html#w-final">final</i> <a tabindex=-1 class=t href="../pages/words.html#w-intsupplier">IntSupplier</a> encoder;
+    <i class=k data-h="pages/words.html#w-private">private</i> <i class=k data-h="pages/words.html#w-double">double</i> height;
+    <i class=k data-h="pages/words.html#w-private">private</i> <i class=k data-h="pages/words.html#w-double">double</i> lastHeight;
+    <i class=k data-h="pages/words.html#w-private">private</i> <i class=k data-h="pages/words.html#w-double">double</i> wantedHeight;
+    <i class=k data-h="pages/words.html#w-private">private</i> <i class=k data-h="pages/words.html#w-double">double</i> pushing; <i class=c>// seconds of pushing without moving</i>
+    <i class=k data-h="pages/words.html#w-private">private</i> <i class=k data-h="pages/words.html#w-boolean">boolean</i> jammed;
+    <i class=k data-h="pages/words.html#w-private">private</i> <i class=k data-h="pages/words.html#w-double">double</i> dt;
 
-    <i class=t>Lift</i>(<i class=t>CachedMotor</i> motor, <i class=t>IntSupplier</i> encoder) {
-        <i class=k>this</i>.motor = motor;
-        <i class=k>this</i>.encoder = encoder;
+    <a tabindex=-1 class=t href="../pages/lesson-lift.html#code-Lift">Lift</a>(<a tabindex=-1 class=t href="../api/hardware.CachedMotor.html">CachedMotor</a> motor, <a tabindex=-1 class=t href="../pages/words.html#w-intsupplier">IntSupplier</a> encoder) {
+        <i class=k data-h="pages/words.html#w-this">this</i>.motor = motor;
+        <i class=k data-h="pages/words.html#w-this">this</i>.encoder = encoder;
     }
 
-    <i class=a>@Override</i>
-    <i class=k>public</i> <i class=k>int</i> <i class=f>subsystemId</i>() {
-        <i class=k>return</i> ID;
+    <i class=a data-h="pages/words.html#w-override">@Override</i>
+    <i class=k data-h="pages/words.html#w-public">public</i> <i class=k data-h="pages/words.html#w-int">int</i> <a tabindex=-1 class=f href="../api/command.Subsystem.html#subsystemId">subsystemId</a>() {
+        <i class=k data-h="pages/words.html#w-return">return</i> ID;
     }
 
-    <i class=k>void</i> <i class=f>goTo</i>(<i class=k>double</i> meters) {
-        wantedHeight = <i class=t>MathUtil</i>.<i class=f>clamp</i>(meters, <i class=n>0.0</i>, HIGHEST);
-        jammed = <i class=k>false</i>;
+    <i class=k data-h="pages/words.html#w-void">void</i> <i class=f>goTo</i>(<i class=k data-h="pages/words.html#w-double">double</i> meters) {
+        wantedHeight = <a tabindex=-1 class=t href="../api/math.MathUtil.html">MathUtil</a>.<a tabindex=-1 class=f href="../api/math.MathUtil.html#clamp">clamp</a>(meters, <i class=n>0.0</i>, HIGHEST);
+        jammed = <i class=k data-h="pages/words.html#w-false">false</i>;
         pushing = <i class=n>0.0</i>;
-        pid.<i class=f>reset</i>();
+        pid.<a tabindex=-1 class=f href="../pages/lesson-lift.html#code-Pid">reset</a>();
     }
 
-    <i class=k>double</i> <i class=f>height</i>() {
-        <i class=k>return</i> height;
+    <i class=k data-h="pages/words.html#w-double">double</i> <i class=f>height</i>() {
+        <i class=k data-h="pages/words.html#w-return">return</i> height;
     }
 
-    <i class=k>boolean</i> <i class=f>isThere</i>() {
-        <i class=k>return</i> !jammed &amp;&amp; <i class=t>Math</i>.<i class=f>abs</i>(wantedHeight - height) &lt; CLOSE_ENOUGH;
+    <i class=k data-h="pages/words.html#w-boolean">boolean</i> <i class=f>isThere</i>() {
+        <i class=k data-h="pages/words.html#w-return">return</i> !jammed &amp;&amp; <a tabindex=-1 class=t href="../pages/words.html#w-math">Math</a>.<a tabindex=-1 class=f href="../pages/words.html#w-math-abs">abs</a>(wantedHeight - height) &lt; CLOSE_ENOUGH;
     }
 
-    <i class=k>boolean</i> <i class=f>isJammed</i>() {
-        <i class=k>return</i> jammed;
+    <i class=k data-h="pages/words.html#w-boolean">boolean</i> <i class=f>isJammed</i>() {
+        <i class=k data-h="pages/words.html#w-return">return</i> jammed;
     }
 
-    <i class=a>@Override</i>
-    <i class=k>public</i> <i class=k>void</i> <i class=f>readSensors</i>(<i class=k>double</i> dtSeconds) {
+    <i class=a data-h="pages/words.html#w-override">@Override</i>
+    <i class=k data-h="pages/words.html#w-public">public</i> <i class=k data-h="pages/words.html#w-void">void</i> <a tabindex=-1 class=f href="../api/command.Subsystem.html#readSensors">readSensors</a>(<i class=k data-h="pages/words.html#w-double">double</i> dtSeconds) {
         dt = dtSeconds;
         lastHeight = height;
         height = encoder.<i class=f>getAsInt</i>() / TICKS_PER_METER;
     }
 
-    <i class=a>@Override</i>
-    <i class=k>public</i> <i class=k>void</i> <i class=f>compute</i>(<i class=k>double</i> dtSeconds) {
-        <i class=k>double</i> power = HOLD_POWER + pid.<i class=f>calculate</i>(wantedHeight, height, dtSeconds);
-        <i class=k>if</i> (wantedHeight == <i class=n>0.0</i> &amp;&amp; height &lt; CLOSE_ENOUGH) {
+    <i class=a data-h="pages/words.html#w-override">@Override</i>
+    <i class=k data-h="pages/words.html#w-public">public</i> <i class=k data-h="pages/words.html#w-void">void</i> <a tabindex=-1 class=f href="../api/command.Subsystem.html#compute">compute</a>(<i class=k data-h="pages/words.html#w-double">double</i> dtSeconds) {
+        <i class=k data-h="pages/words.html#w-double">double</i> power = HOLD_POWER + pid.<a tabindex=-1 class=f href="../pages/lesson-lift.html#code-Pid">calculate</a>(wantedHeight, height, dtSeconds);
+        <i class=k data-h="pages/words.html#w-if">if</i> (wantedHeight == <i class=n>0.0</i> &amp;&amp; height &lt; CLOSE_ENOUGH) {
             power = <i class=n>0.0</i>; <i class=c>// it rests at the bottom</i>
         }
-        power = <i class=t>MathUtil</i>.<i class=f>clamp</i>(power, -MAX_DOWN, MAX_UP);
+        power = <a tabindex=-1 class=t href="../api/math.MathUtil.html">MathUtil</a>.<a tabindex=-1 class=f href="../api/math.MathUtil.html#clamp">clamp</a>(power, -MAX_DOWN, MAX_UP);
 
-        <i class=k>boolean</i> still = <i class=t>Math</i>.<i class=f>abs</i>(height - lastHeight) &lt; <i class=n>0.02</i> * dtSeconds; <i class=c>// under 2 cm/s</i>
-        <i class=k>boolean</i> hard = <i class=t>Math</i>.<i class=f>abs</i>(power - HOLD_POWER) &gt; <i class=n>0.30</i>;
+        <i class=k data-h="pages/words.html#w-boolean">boolean</i> still = <a tabindex=-1 class=t href="../pages/words.html#w-math">Math</a>.<a tabindex=-1 class=f href="../pages/words.html#w-math-abs">abs</a>(height - lastHeight) &lt; <i class=n>0.02</i> * dtSeconds; <i class=c>// under 2 cm/s</i>
+        <i class=k data-h="pages/words.html#w-boolean">boolean</i> hard = <a tabindex=-1 class=t href="../pages/words.html#w-math">Math</a>.<a tabindex=-1 class=f href="../pages/words.html#w-math-abs">abs</a>(power - HOLD_POWER) &gt; <i class=n>0.30</i>;
         pushing = still &amp;&amp; hard ? pushing + dtSeconds : <i class=n>0.0</i>;
         jammed |= pushing &gt; JAM_SECONDS;
-        motor.<i class=f>setTargetPower</i>(jammed ? <i class=n>0.0</i> : power);
+        motor.<a tabindex=-1 class=f href="../api/hardware.CachedMotor.html#setTargetPower">setTargetPower</a>(jammed ? <i class=n>0.0</i> : power);
     }
 
-    <i class=a>@Override</i>
-    <i class=k>public</i> <i class=k>void</i> <i class=f>writeActuators</i>() {
-        motor.<i class=f>flush</i>(dt);
+    <i class=a data-h="pages/words.html#w-override">@Override</i>
+    <i class=k data-h="pages/words.html#w-public">public</i> <i class=k data-h="pages/words.html#w-void">void</i> <a tabindex=-1 class=f href="../api/command.Subsystem.html#writeActuators">writeActuators</a>() {
+        motor.<a tabindex=-1 class=f href="../api/hardware.CachedMotor.html#flush">flush</a>(dt);
     }
 
-    <i class=k>void</i> <i class=f>stop</i>() {
-        <i class=t>MotorShutdown</i>.<i class=f>stopAll</i>(motor);
+    <i class=k data-h="pages/words.html#w-void">void</i> <i class=f>stop</i>() {
+        <a tabindex=-1 class=t href="../api/hardware.MotorShutdown.html">MotorShutdown</a>.<a tabindex=-1 class=f href="../api/hardware.MotorShutdown.html#stopAll">stopAll</a>(motor);
     }
 }</code></pre></figure>
-<ul><li>Call <code>goTo</code> once for each movement, not in every loop. It never goes above <code>HIGHEST</code>.</li><li>If the motor pushes for 0.4 s and nothing moves, the lift switches itself off. It tries again with the next <code>goTo</code>. The same happens when the encoder cable is loose.</li><li>Use <code>CRITICAL_BALLISTICS</code> for its motor. <code>robot.power</code> is the battery protection from <code>Robot</code>. Without it the priority does nothing. With <code>AUXILIARY</code> the motor stops when the battery gets weak, and the lift would sink.</li></ul>
-<p>In <code>onInit()</code> you create it like this. The encoder starts at zero there, so the lift must be <b>all the way down</b> before INIT:</p>
-<figure class=code><figcaption><span>Inside onInit</span><button class=copy>Copy</button></figcaption><pre><code data-example="createlift"><i class=t>DcMotorEx</i> raw = hardwareMap.<i class=f>get</i>(<i class=t>DcMotorEx</i>.<i class=k>class</i>, <i class=s>"lift"</i>);
-<i class=t>CachedMotor</i> motor = <i class=k>new</i> <i class=t>CachedMotor</i>(
-        raw, <i class=t>PowerBudgeter</i>.<i class=t>PriorityTier</i>.CRITICAL_BALLISTICS, robot.power);
-motor.<i class=f>configure</i>(<i class=t>DcMotorSimple</i>.<i class=t>Direction</i>.FORWARD,
-        <i class=t>DcMotor</i>.<i class=t>RunMode</i>.RUN_WITHOUT_ENCODER, <i class=t>DcMotor</i>.<i class=t>ZeroPowerBehavior</i>.BRAKE);
-<i class=t>Lift</i> lift = <i class=k>new</i> <i class=t>Lift</i>(motor, raw::getCurrentPosition);
-scheduler.<i class=f>registerSubsystem</i>(lift); <i class=c>// in an OpMode: getScheduler()</i></code></pre></figure>
-<p>Call <code>lift.stop()</code> in <code>onStop()</code>.</p>
+<ul><li>Call <code>goTo</code> once for each movement, not in every loop. It never goes above <code>HIGHEST</code>.</li><li>If the motor pushes for 0.4 s and nothing moves, the lift switches itself off. It tries again with the next <code>goTo</code>. The same happens when the encoder cable is loose.</li><li>Use <code>CRITICAL_BALLISTICS</code> for its motor. <code>robot.power</code> is the battery protection from <a class=cls href="../pages/lesson-drive.html#code-Robot"><code>Robot</code></a>. Without it the priority does nothing. With <code>AUXILIARY</code> the motor stops when the battery gets weak, and the lift would sink.</li></ul>
+<p>In <a class=cls href="../api/hardware.KodiOpMode.html#onInit"><code>onInit()</code></a> you create it like this. The encoder starts at zero there, so the lift must be <b>all the way down</b> before INIT:</p>
+<figure class=code><figcaption><span>Inside onInit</span><button class=copy>Copy</button></figcaption><pre><code data-example="createlift"><a tabindex=-1 class=t href="../pages/words.html#w-dcmotorex">DcMotorEx</a> raw = hardwareMap.<a tabindex=-1 class=f href="../pages/words.html#w-hardwaremap-get">get</a>(<a tabindex=-1 class=t href="../pages/words.html#w-dcmotorex">DcMotorEx</a>.<i class=k data-h="pages/words.html#w-class">class</i>, <i class=s>"lift"</i>);
+<a tabindex=-1 class=t href="../api/hardware.CachedMotor.html">CachedMotor</a> motor = <i class=k data-h="pages/words.html#w-new">new</i> <a tabindex=-1 class=t href="../api/hardware.CachedMotor.html#new">CachedMotor</a>(
+        raw, <a tabindex=-1 class=t href="../api/hardware.PowerBudgeter.html">PowerBudgeter</a>.<a tabindex=-1 class=t href="../api/hardware.PowerBudgeter.html#PriorityTier">PriorityTier</a>.CRITICAL_BALLISTICS, robot.power);
+motor.<a tabindex=-1 class=f href="../api/hardware.CachedMotor.html#configure">configure</a>(<a tabindex=-1 class=t href="../pages/words.html#w-dcmotorsimple">DcMotorSimple</a>.<a tabindex=-1 class=t href="../pages/words.html#w-direction">Direction</a>.FORWARD,
+        <a tabindex=-1 class=t href="../pages/words.html#w-dcmotor">DcMotor</a>.<a tabindex=-1 class=t href="../pages/words.html#w-runmode">RunMode</a>.RUN_WITHOUT_ENCODER, <a tabindex=-1 class=t href="../pages/words.html#w-dcmotor">DcMotor</a>.<a tabindex=-1 class=t href="../pages/words.html#w-zeropowerbehavior">ZeroPowerBehavior</a>.BRAKE);
+<a tabindex=-1 class=t href="../pages/lesson-lift.html#code-Lift">Lift</a> lift = <i class=k data-h="pages/words.html#w-new">new</i> <a tabindex=-1 class=t href="../pages/lesson-lift.html#code-Lift">Lift</a>(motor, raw::getCurrentPosition);
+scheduler.<a tabindex=-1 class=f href="../api/command.KodiScheduler.html#registerSubsystem">registerSubsystem</a>(lift); <i class=c>// in an OpMode: getScheduler()</i></code></pre></figure>
+<p>Call <code>lift.stop()</code> in <a class=cls href="../api/hardware.KodiOpMode.html#onStop"><code>onStop()</code></a>.</p>
 <h2 id="a-command-for-it">A command for it<a class=anchor href="#a-command-for-it" aria-label="Link to this part">#</a></h2>
-<figure class=code><figcaption><span>LiftTo.java</span><button class=copyfile data-file="package org.firstinspires.ftc.teamcode;
+<figure class=code><span class=mark id="code-LiftTo"></span><figcaption><span>LiftTo.java</span><button class=copyfile data-file="package org.firstinspires.ftc.teamcode;
 
 import org.kodikas.ftclib.command.Command;
 
@@ -297,40 +297,40 @@ public final class LiftTo implements Command {
         }
     }
 }
-">Copy whole file</button><button class=copy>Copy</button></figcaption><pre><code data-example="liftto"><i class=k>public</i> <i class=k>final</i> <i class=k>class</i> <i class=t>LiftTo</i> <i class=k>implements</i> <i class=t>Command</i> {
-    <i class=k>private</i> <i class=k>final</i> <i class=t>Lift</i> lift;
-    <i class=k>private</i> <i class=k>final</i> <i class=k>double</i> meters;
+">Copy whole file</button><button class=copy>Copy</button></figcaption><pre><code data-example="liftto"><i class=k data-h="pages/words.html#w-public">public</i> <i class=k data-h="pages/words.html#w-final">final</i> <i class=k data-h="pages/words.html#w-class">class</i> <a tabindex=-1 class=t href="../pages/lesson-lift.html#code-LiftTo">LiftTo</a> <i class=k data-h="pages/words.html#w-implements">implements</i> <a tabindex=-1 class=t href="../api/command.Command.html">Command</a> {
+    <i class=k data-h="pages/words.html#w-private">private</i> <i class=k data-h="pages/words.html#w-final">final</i> <a tabindex=-1 class=t href="../pages/lesson-lift.html#code-Lift">Lift</a> lift;
+    <i class=k data-h="pages/words.html#w-private">private</i> <i class=k data-h="pages/words.html#w-final">final</i> <i class=k data-h="pages/words.html#w-double">double</i> meters;
 
-    <i class=t>LiftTo</i>(<i class=t>Lift</i> lift, <i class=k>double</i> meters) {
-        <i class=k>this</i>.lift = lift;
-        <i class=k>this</i>.meters = meters;
+    <a tabindex=-1 class=t href="../pages/lesson-lift.html#code-LiftTo">LiftTo</a>(<a tabindex=-1 class=t href="../pages/lesson-lift.html#code-Lift">Lift</a> lift, <i class=k data-h="pages/words.html#w-double">double</i> meters) {
+        <i class=k data-h="pages/words.html#w-this">this</i>.lift = lift;
+        <i class=k data-h="pages/words.html#w-this">this</i>.meters = meters;
     }
 
-    <i class=a>@Override</i>
-    <i class=k>public</i> <i class=k>int</i> <i class=f>requirementsMask</i>() {
-        <i class=k>return</i> lift.<i class=f>requirementMask</i>();
+    <i class=a data-h="pages/words.html#w-override">@Override</i>
+    <i class=k data-h="pages/words.html#w-public">public</i> <i class=k data-h="pages/words.html#w-int">int</i> <a tabindex=-1 class=f href="../api/command.Command.html#requirementsMask">requirementsMask</a>() {
+        <i class=k data-h="pages/words.html#w-return">return</i> lift.<a tabindex=-1 class=f href="../pages/lesson-lift.html#code-Lift">requirementMask</a>();
     }
 
-    <i class=a>@Override</i>
-    <i class=k>public</i> <i class=k>void</i> <i class=f>init</i>() {
-        lift.<i class=f>goTo</i>(meters);
+    <i class=a data-h="pages/words.html#w-override">@Override</i>
+    <i class=k data-h="pages/words.html#w-public">public</i> <i class=k data-h="pages/words.html#w-void">void</i> <a tabindex=-1 class=f href="../api/command.Command.html#init">init</a>() {
+        lift.<a tabindex=-1 class=f href="../pages/lesson-lift.html#code-Lift">goTo</a>(meters);
     }
 
-    <i class=a>@Override</i>
-    <i class=k>public</i> <i class=k>boolean</i> <i class=f>isFinished</i>() {
-        <i class=k>return</i> lift.<i class=f>isThere</i>();
+    <i class=a data-h="pages/words.html#w-override">@Override</i>
+    <i class=k data-h="pages/words.html#w-public">public</i> <i class=k data-h="pages/words.html#w-boolean">boolean</i> <a tabindex=-1 class=f href="../api/command.Command.html#isFinished">isFinished</a>() {
+        <i class=k data-h="pages/words.html#w-return">return</i> lift.<a tabindex=-1 class=f href="../pages/lesson-lift.html#code-Lift">isThere</a>();
     }
 
-    <i class=a>@Override</i>
-    <i class=k>public</i> <i class=k>void</i> <i class=f>end</i>(<i class=k>boolean</i> interrupted) {
-        <i class=k>if</i> (interrupted &amp;&amp; !lift.<i class=f>isJammed</i>()) {
-            lift.<i class=f>goTo</i>(lift.<i class=f>height</i>()); <i class=c>// hold it where it is</i>
+    <i class=a data-h="pages/words.html#w-override">@Override</i>
+    <i class=k data-h="pages/words.html#w-public">public</i> <i class=k data-h="pages/words.html#w-void">void</i> <a tabindex=-1 class=f href="../api/command.Command.html#end">end</a>(<i class=k data-h="pages/words.html#w-boolean">boolean</i> interrupted) {
+        <i class=k data-h="pages/words.html#w-if">if</i> (interrupted &amp;&amp; !lift.<a tabindex=-1 class=f href="../pages/lesson-lift.html#code-Lift">isJammed</a>()) {
+            lift.<a tabindex=-1 class=f href="../pages/lesson-lift.html#code-Lift">goTo</a>(lift.<a tabindex=-1 class=f href="../pages/lesson-lift.html#code-Lift">height</a>()); <i class=c>// hold it where it is</i>
         }
     }
 }</code></pre></figure>
-<p>If something else stops the command, the lift stays where it is. A jammed lift never arrives, so always add a time limit: <a class=cls data-c="command.Commands" href="../api/command.Commands.html#race"><code>Commands.race(new LiftTo(lift, 0.45), new WaitSeconds(2.0))</code></a>.</p>
+<p>If something else stops the <a class=term href="../pages/words.html#w-command">command</a>, the lift stays where it is. A jammed lift never arrives, so always add a time limit: <a class=cls href="../api/command.Commands.html#race"><code>Commands.race(new LiftTo(lift, 0.45), new WaitSeconds(2.0))</code></a>.</p>
 <h2 id="tune-it">Tune it<a class=anchor href="#tune-it" aria-label="Link to this part">#</a></h2>
-<div class="box warn"><p>Keep hands and hair away from the lift. For the first runs set <code>MAX_UP</code> and <code>MAX_DOWN</code> to 0.3 and keep a finger on STOP. With so little power the lift does not notice yet when something blocks it on the way up.</p>
+<div class="box warn"><p>Keep hands and hair away from the lift. For the first runs set <code>MAX_UP</code> and <code>MAX_DOWN</code> to 0.3 and keep a finger on STOP. With so little <a class=term href="../pages/words.html#w-power">power</a> the lift does not notice yet when something blocks it on the way up.</p>
 </div>
 <div class="steps"><h3 id="check-the-direction-by-hand">Check the direction by hand<a class=anchor href="#check-the-direction-by-hand" aria-label="Link to this part">#</a></h3>
 <p>Switch the robot on, show <code>lift.height()</code> on the Driver Station and push the lift up by hand. The number must grow. If it falls, change the motor's direction.</p>
@@ -346,14 +346,14 @@ public final class LiftTo implements Command {
 <p>Tune with the heaviest load that the lift will carry, then try it empty.</p>
 <h2 id="an-arm-is-different">An arm is different<a class=anchor href="#an-arm-is-different" aria-label="Link to this part">#</a></h2>
 <p>A lift weighs the same at every height. An arm that turns is hardest to hold when it is level, and needs nothing when it points straight up. The cosine does exactly that:</p>
-<figure class=code><figcaption><span>Java</span><button class=copy>Copy</button></figcaption><pre><code data-example="armhold"><i class=k>double</i> startAngle = <i class=t>Math</i>.<i class=f>toRadians</i>(-<i class=n>40.0</i>);  <i class=c>// where the arm rests, 0 is level</i>
-<i class=k>double</i> levelPower = <i class=n>0.20</i>;                   <i class=c>// holds the arm when it is level</i>
+<figure class=code><figcaption><span>Java</span><button class=copy>Copy</button></figcaption><pre><code data-example="armhold"><i class=k data-h="pages/words.html#w-double">double</i> startAngle = <a tabindex=-1 class=t href="../pages/words.html#w-math">Math</a>.<a tabindex=-1 class=f href="../pages/words.html#w-math-toradians">toRadians</a>(-<i class=n>40.0</i>);  <i class=c>// where the arm rests, 0 is level</i>
+<i class=k data-h="pages/words.html#w-double">double</i> levelPower = <i class=n>0.20</i>;                   <i class=c>// holds the arm when it is level</i>
 
-<i class=k>double</i> angle = startAngle + ticks / ticksPerRadian;
-<i class=k>double</i> power = levelPower * <i class=t>Math</i>.<i class=f>cos</i>(angle)
-        + pid.<i class=f>calculate</i>(wantedAngle, angle, dtSeconds);</code></pre></figure>
-<p>0 must be the level position, or the holding power is wrong everywhere. To turn <code>Lift</code> into an arm, use radians and change three more places:</p>
+<i class=k data-h="pages/words.html#w-double">double</i> angle = startAngle + ticks / ticksPerRadian;
+<i class=k data-h="pages/words.html#w-double">double</i> power = levelPower * <a tabindex=-1 class=t href="../pages/words.html#w-math">Math</a>.<a tabindex=-1 class=f href="../pages/words.html#w-math-cos-math-sin">cos</a>(angle)
+        + pid.<a tabindex=-1 class=f href="../pages/lesson-lift.html#code-Pid">calculate</a>(wantedAngle, angle, dtSeconds);</code></pre></figure>
+<p>0 must be the level position, or the holding <a class=term href="../pages/words.html#w-power">power</a> is wrong everywhere. To turn <a class=cls href="../pages/lesson-lift.html#code-Lift"><code>Lift</code></a> into an arm, use radians and change three more places:</p>
 <ul><li><code>goTo</code> limits the target to the lowest and highest angle of your arm. The lowest one can be below 0.</li><li>The motor may only rest at the lowest angle, not at 0. At 0 the arm is level and needs the most power.</li><li>The jam check compares with <code>levelPower * Math.cos(angle)</code> instead of <code>HOLD_POWER</code>.</li></ul>
 <h2 id="try-it-yourself">Try it yourself<a class=anchor href="#try-it-yourself" aria-label="Link to this part">#</a></h2>
-<ol><li>Give the lift three heights on three buttons, with one <code>LiftTo</code> each.</li><li>Write a test in which something blocks the lift at 10 cm. Does the motor stop?</li><li>Record <code>wantedHeight</code> and <code>height</code> with a <a href="../pages/logging.html">log</a> and look at both in one chart.</li></ol>
+<ol><li>Give the lift three heights on three buttons, with one <a class=cls href="../pages/lesson-lift.html#code-LiftTo"><code>LiftTo</code></a> each.</li><li>Write a test in which something blocks the lift at 10 cm. Does the motor stop?</li><li>Record <code>wantedHeight</code> and <code>height</code> with a <a href="../pages/logging.html">log</a> and look at both in one chart.</li></ol>
 <div class=next><a href="../pages/lesson-inside.html"><small>Back</small>6. How the code works inside</a><a class=fwd href="../pages/lesson-auto.html"><small>Next</small>8. Bigger Autos and states</a></div><p class=made>Kodikas Pursuit Reimagined, <a href="https://kodikas.site/">Kodikas Robotics #24032</a>. <a href="../pages/about.html">MIT licence</a> · <a href="https://github.com/UrsacheMihai/kodikas-kodipursuit">GitHub</a></p></main><aside aria-label="On this page"><b>On this page</b><a class=l2 href="#try-it-first">Try it first</a><a class=l2 href="#what-the-letters-mean">What the letters mean</a><a class=l2 href="#the-lift">The lift</a><a class=l2 href="#a-command-for-it">A command for it</a><a class=l2 href="#tune-it">Tune it</a><a class=l3 href="#check-the-direction-by-hand">Check the direction by hand</a><a class=l3 href="#measure-ticks-per-meter">Measure TICKS_PER_METER</a><a class=l3 href="#find-hold-power">Find HOLD_POWER</a><a class=l3 href="#raise-kp">Raise kP</a><a class=l3 href="#add-kd">Add kD</a><a class=l2 href="#an-arm-is-different">An arm is different</a><a class=l2 href="#try-it-yourself">Try it yourself</a></aside></div><script src="../pages/data.js"></script><script src="../pages/site.js"></script></body></html>

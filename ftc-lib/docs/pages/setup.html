@@ -8,7 +8,7 @@
 <p>Skip this step if your team already has a project for this season.</p>
 <p>In Android Studio, choose <b>Get from VCS</b> on the welcome screen, or <b>File &gt; New &gt; Project from Version Control</b>. Paste the address of the official FTC project:</p>
 <figure class=code><figcaption><span>Repository address</span><button class=copy>Copy</button></figcaption><pre><code>https://github.com/FIRST-Tech-Challenge/FtcRobotController</code></pre></figure>
-<p>Pick a folder with a short path and no spaces or accents, such as <code>C:\ftc\robot</code>. Long paths cause strange build errors on Windows.</p>
+<p>Pick a folder with a short <a class=term href="../pages/words.html#w-path-chain">path</a> and no spaces or accents, such as <code>C:\ftc\robot</code>. Long paths cause strange build errors on Windows.</p>
 <p>Android Studio then downloads the FTC SDK. The first time takes several minutes. It is ready when the bar at the bottom is empty. If it asks to update the Android Gradle plugin, say no. The FTC project chooses that version.</p>
 <h3 id="add-pursuit">Add Pursuit<a class=anchor href="#add-pursuit" aria-label="Link to this part">#</a></h3>
 <p>Open <code>TeamCode/build.gradle</code>. It already has a <code>dependencies</code> block. Add the new line there, and the <code>repositories</code> block above it:</p>
@@ -20,18 +20,18 @@ dependencies {
     implementation <i class=f>project</i>(<i class=s>':FtcRobotController'</i>)
     implementation <i class=s>'org.kodikas:kodikas-pursuit-reimagined:2.4.0'</i>
 }</code></pre></figure>
-<p>Press <b>Sync Project with Gradle Files</b>, the elephant at the top right. After that, Android Studio completes names such as <a class=cls data-c="pursuit.KodiPathChain" href="../api/pursuit.KodiPathChain.html"><code>KodiPathChain</code></a> while you type.</p>
+<p>Press <b>Sync Project with Gradle Files</b>, the elephant at the top right. After that, Android Studio completes names such as <a class=cls href="../api/pursuit.KodiPathChain.html"><code>KodiPathChain</code></a> while you type.</p>
 <h3 id="put-the-code-on-the-robot">Put the code on the robot<a class=anchor href="#put-the-code-on-the-robot" aria-label="Link to this part">#</a></h3>
 <ol><li>Switch the robot on and connect the Control Hub to the PC with a USB-C cable.</li><li>In the bar at the top of Android Studio, choose <code>TeamCode</code> and then the Control Hub.</li><li>Press the green <b>Run</b> button.</li></ol>
-<p>The Driver Station shows your OpModes when the Robot Controller app has restarted.</p>
+<p>The Driver Station shows your <a class=term href="../pages/words.html#w-opmode">OpModes</a> when the Robot Controller app has restarted.</p>
 <h3 id="name-the-motors">Name the motors<a class=anchor href="#name-the-motors" aria-label="Link to this part">#</a></h3>
 <p>The code finds each motor by its name. On the Driver Station, open <b>Configure Robot</b> and use exactly the names from your code. For the lessons these are:</p>
-<div class=table><table><tr><th>Name</th><th>Device</th></tr><tr><td><code>frontLeft</code>, <code>frontRight</code>, <code>backLeft</code>, <code>backRight</code></td><td>the four drive motors</td></tr><tr><td><code>pinpoint</code></td><td>goBILDA Pinpoint, on an I2C port</td></tr><tr><td><code>armMotor</code></td><td>any motor, for the first OpMode</td></tr></table></div>
+<div class=table><table><tr><th>Name</th><th>Device</th></tr><tr><td><code>frontLeft</code>, <code>frontRight</code>, <code>backLeft</code>, <code>backRight</code></td><td>the four drive motors</td></tr><tr><td><code>pinpoint</code></td><td>goBILDA Pinpoint, on an I2C port</td></tr><tr><td><code>armMotor</code></td><td>any motor, for the first <a class=term href="../pages/words.html#w-opmode">OpMode</a></td></tr></table></div>
 <p>Save the configuration and activate it.</p>
 </div>
 <div class="box note"><p>Pursuit 2.4.0 was built and tested with FTC SDK 12.0.0. It always uses the SDK of your own project. If a later SDK changes something the library needs, the build shows an error.</p>
 </div>
-<div class="box note"><p>You use version 1.0.0, which was called Kodi Pursuit? Take the new address and the new <code>implementation</code> line from above. Then rename <code>org.kodikas.ftclib.kodipursuit</code> to <code>org.kodikas.ftclib.pursuit</code> and <code>KodiPursuitFollower</code> to <a class=cls data-c="pursuit.PursuitFollower" href="../api/pursuit.PursuitFollower.html"><code>PursuitFollower</code></a> in your code. Nothing else changed.</p>
+<div class="box note"><p>You use version 1.0.0, which was called Kodi Pursuit? Take the new address and the new <code>implementation</code> line from above. Then rename <code>org.kodikas.ftclib.kodipursuit</code> to <code>org.kodikas.ftclib.pursuit</code> and <code>KodiPursuitFollower</code> to <a class=cls href="../api/pursuit.PursuitFollower.html"><code>PursuitFollower</code></a> in your code. Nothing else changed.</p>
 </div>
 <h2 id="prepare-tests-on-the-pc">Prepare tests on the PC<a class=anchor href="#prepare-tests-on-the-pc" aria-label="Link to this part">#</a></h2>
 <p>You only need this for <a href="../pages/lesson-test.html">tests without a robot</a>. Add to <code>TeamCode/build.gradle</code>:</p>

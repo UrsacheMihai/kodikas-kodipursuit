@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang=en data-root="../"><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>1. Make the robot drive | Pursuit</title><meta name=description content="Four mecanum wheels and one gamepad. At the end the robot drives forward, sideways and turns at the same time."><meta property="og:title" content="1. Make the robot drive | Pursuit"><meta property="og:description" content="Four mecanum wheels and one gamepad. At the end the robot drives forward, sideways and turns at the same time."><meta property="og:type" content=website><link rel=alternate hreflang=en href="https://kodikas-pursuit-reimagined.kodikas.site/pages/lesson-drive.html"><link rel=alternate hreflang=ro href="https://kodikas-pursuit-reimagined.kodikas.site/ro/pages/lesson-drive.html"><script>try{var t=localStorage.getItem('pursuit-theme');if(t)document.documentElement.dataset.theme=t;localStorage.setItem('pursuit-lang','en')}catch(e){}</script><link rel=icon href="../pages/icon.svg"><link rel=stylesheet href="../pages/site.css"></head><body class=""><a class=skip href="#main">Skip to the text</a><header><button id=menu aria-label="Open the list of pages" aria-expanded=false><span></span></button><a class=logo href="../index.html" aria-label="Pursuit, first page"><img src="../pages/logo.svg" alt=""><svg class=wide viewBox="0 0 301 10" shape-rendering=crispEdges aria-hidden=true><path fill=#fff d="M0 0h4v1h-4zM7 0h5v1h-5zM0 1h4v1h-4zM6 1h6v1h-6zM0 2h4v1h-4zM5 2h6v1h-6zM0 3h10v1h-10zM0 4h9v1h-9zM0 5h9v1h-9zM0 6h10v1h-10zM0 7h4v1h-4zM5 7h6v1h-6zM0 8h4v1h-4zM6 8h6v1h-6zM0 9h4v1h-4zM7 9h5v1h-5zM31 0h9v1h-9zM31 1h10v1h-10zM31 2h4v1h-4zM37 2h5v1h-5zM31 3h4v1h-4zM38 3h4v1h-4zM31 4h4v1h-4zM38 4h4v1h-4zM31 5h4v1h-4zM38 5h4v1h-4zM31 6h4v1h-4zM38 6h4v1h-4zM31 7h4v1h-4zM37 7h5v1h-5zM31 8h10v1h-10zM31 9h9v1h-9zM43 0h10v1h-10zM43 1h10v1h-10zM46 2h4v1h-4zM46 3h4v1h-4zM46 4h4v1h-4zM46 5h4v1h-4zM46 6h4v1h-4zM46 7h4v1h-4zM43 8h10v1h-10zM43 9h10v1h-10zM54 0h4v1h-4zM61 0h5v1h-5zM54 1h4v1h-4zM60 1h6v1h-6zM54 2h4v1h-4zM59 2h6v1h-6zM54 3h10v1h-10zM54 4h9v1h-9zM54 5h9v1h-9zM54 6h10v1h-10zM54 7h4v1h-4zM59 7h6v1h-6zM54 8h4v1h-4zM60 8h6v1h-6zM54 9h4v1h-4zM61 9h5v1h-5zM68 0h9v1h-9zM67 1h11v1h-11zM67 2h4v1h-4zM74 2h4v1h-4zM67 3h4v1h-4zM74 3h4v1h-4zM67 4h11v1h-11zM67 5h11v1h-11zM67 6h4v1h-4zM74 6h4v1h-4zM67 7h4v1h-4zM74 7h4v1h-4zM67 8h4v1h-4zM74 8h4v1h-4zM67 9h4v1h-4zM74 9h4v1h-4zM80 0h10v1h-10zM79 1h11v1h-11zM79 2h4v1h-4zM79 3h4v1h-4zM79 4h10v1h-10zM80 5h10v1h-10zM86 6h4v1h-4zM86 7h4v1h-4zM79 8h11v1h-11zM79 9h10v1h-10zM95 0h10v1h-10zM95 1h11v1h-11zM95 2h4v1h-4zM102 2h4v1h-4zM95 3h4v1h-4zM102 3h4v1h-4zM95 4h11v1h-11zM95 5h10v1h-10zM95 6h4v1h-4zM95 7h4v1h-4zM95 8h4v1h-4zM95 9h4v1h-4zM107 0h4v1h-4zM114 0h4v1h-4zM107 1h4v1h-4zM114 1h4v1h-4zM107 2h4v1h-4zM114 2h4v1h-4zM107 3h4v1h-4zM114 3h4v1h-4zM107 4h4v1h-4zM114 4h4v1h-4zM107 5h4v1h-4zM114 5h4v1h-4zM107 6h4v1h-4zM114 6h4v1h-4zM107 7h4v1h-4zM114 7h4v1h-4zM107 8h11v1h-11zM108 9h9v1h-9zM119 0h10v1h-10zM119 1h11v1h-11zM119 2h4v1h-4zM126 2h4v1h-4zM119 3h4v1h-4zM126 3h4v1h-4zM119 4h11v1h-11zM119 5h10v1h-10zM119 6h4v1h-4zM124 6h4v1h-4zM119 7h4v1h-4zM125 7h4v1h-4zM119 8h4v1h-4zM126 8h4v1h-4zM119 9h4v1h-4zM126 9h4v1h-4zM132 0h10v1h-10zM131 1h11v1h-11zM131 2h4v1h-4zM131 3h4v1h-4zM131 4h10v1h-10zM132 5h10v1h-10zM138 6h4v1h-4zM138 7h4v1h-4zM131 8h11v1h-11zM131 9h10v1h-10zM143 0h4v1h-4zM150 0h4v1h-4zM143 1h4v1h-4zM150 1h4v1h-4zM143 2h4v1h-4zM150 2h4v1h-4zM143 3h4v1h-4zM150 3h4v1h-4zM143 4h4v1h-4zM150 4h4v1h-4zM143 5h4v1h-4zM150 5h4v1h-4zM143 6h4v1h-4zM150 6h4v1h-4zM143 7h4v1h-4zM150 7h4v1h-4zM143 8h11v1h-11zM144 9h9v1h-9zM155 0h10v1h-10zM155 1h10v1h-10zM158 2h4v1h-4zM158 3h4v1h-4zM158 4h4v1h-4zM158 5h4v1h-4zM158 6h4v1h-4zM158 7h4v1h-4zM155 8h10v1h-10zM155 9h10v1h-10zM166 0h10v1h-10zM166 1h10v1h-10zM169 2h4v1h-4zM169 3h4v1h-4zM169 4h4v1h-4zM169 5h4v1h-4zM169 6h4v1h-4zM169 7h4v1h-4zM169 8h4v1h-4zM169 9h4v1h-4zM181 0h10v1h-10zM181 1h11v1h-11zM181 2h4v1h-4zM188 2h4v1h-4zM181 3h4v1h-4zM188 3h4v1h-4zM181 4h11v1h-11zM181 5h10v1h-10zM181 6h4v1h-4zM186 6h4v1h-4zM181 7h4v1h-4zM187 7h4v1h-4zM181 8h4v1h-4zM188 8h4v1h-4zM181 9h4v1h-4zM188 9h4v1h-4zM193 0h10v1h-10zM193 1h10v1h-10zM193 2h4v1h-4zM193 3h4v1h-4zM193 4h9v1h-9zM193 5h9v1h-9zM193 6h4v1h-4zM193 7h4v1h-4zM193 8h10v1h-10zM193 9h10v1h-10zM204 0h10v1h-10zM204 1h10v1h-10zM207 2h4v1h-4zM207 3h4v1h-4zM207 4h4v1h-4zM207 5h4v1h-4zM207 6h4v1h-4zM207 7h4v1h-4zM204 8h10v1h-10zM204 9h10v1h-10zM215 0h4v1h-4zM226 0h4v1h-4zM215 1h5v1h-5zM225 1h5v1h-5zM215 2h6v1h-6zM224 2h6v1h-6zM215 3h7v1h-7zM223 3h7v1h-7zM215 4h15v1h-15zM215 5h4v1h-4zM220 5h5v1h-5zM226 5h4v1h-4zM215 6h4v1h-4zM221 6h3v1h-3zM226 6h4v1h-4zM215 7h4v1h-4zM222 7h1v1h-1zM226 7h4v1h-4zM215 8h4v1h-4zM226 8h4v1h-4zM215 9h4v1h-4zM226 9h4v1h-4zM232 0h9v1h-9zM231 1h11v1h-11zM231 2h4v1h-4zM238 2h4v1h-4zM231 3h4v1h-4zM238 3h4v1h-4zM231 4h11v1h-11zM231 5h11v1h-11zM231 6h4v1h-4zM238 6h4v1h-4zM231 7h4v1h-4zM238 7h4v1h-4zM231 8h4v1h-4zM238 8h4v1h-4zM231 9h4v1h-4zM238 9h4v1h-4zM244 0h10v1h-10zM243 1h11v1h-11zM243 2h4v1h-4zM243 3h4v1h-4zM243 4h4v1h-4zM249 4h5v1h-5zM243 5h4v1h-4zM249 5h5v1h-5zM243 6h4v1h-4zM250 6h4v1h-4zM243 7h4v1h-4zM250 7h4v1h-4zM243 8h11v1h-11zM244 9h10v1h-10zM255 0h10v1h-10zM255 1h10v1h-10zM258 2h4v1h-4zM258 3h4v1h-4zM258 4h4v1h-4zM258 5h4v1h-4zM258 6h4v1h-4zM258 7h4v1h-4zM255 8h10v1h-10zM255 9h10v1h-10zM266 0h4v1h-4zM274 0h4v1h-4zM266 1h5v1h-5zM274 1h4v1h-4zM266 2h6v1h-6zM274 2h4v1h-4zM266 3h7v1h-7zM274 3h4v1h-4zM266 4h12v1h-12zM266 5h12v1h-12zM266 6h4v1h-4zM271 6h7v1h-7zM266 7h4v1h-4zM272 7h6v1h-6zM266 8h4v1h-4zM273 8h5v1h-5zM266 9h4v1h-4zM274 9h4v1h-4zM279 0h10v1h-10zM279 1h10v1h-10zM279 2h4v1h-4zM279 3h4v1h-4zM279 4h9v1h-9zM279 5h9v1h-9zM279 6h4v1h-4zM279 7h4v1h-4zM279 8h10v1h-10zM279 9h10v1h-10zM290 0h9v1h-9zM290 1h10v1h-10zM290 2h4v1h-4zM296 2h5v1h-5zM290 3h4v1h-4zM297 3h4v1h-4zM290 4h4v1h-4zM297 4h4v1h-4zM290 5h4v1h-4zM297 5h4v1h-4zM290 6h4v1h-4zM297 6h4v1h-4zM290 7h4v1h-4zM296 7h5v1h-5zM290 8h10v1h-10zM290 9h9v1h-9z"/><path fill=#b3fa3c d="M17 0h4v1h-4zM22 0h4v1h-4zM16 1h5v1h-5zM22 1h5v1h-5zM15 2h5v1h-5zM23 2h5v1h-5zM14 3h5v1h-5zM24 3h5v1h-5zM13 4h5v1h-5zM25 4h5v1h-5zM13 5h5v1h-5zM25 5h5v1h-5zM14 6h5v1h-5zM24 6h5v1h-5zM15 7h5v1h-5zM23 7h5v1h-5zM16 8h5v1h-5zM22 8h5v1h-5zM17 9h4v1h-4zM22 9h4v1h-4z"/></svg><svg class=tall viewBox="0 0 120 34" shape-rendering=crispEdges aria-hidden=true><path fill=#fff d="M0 0h4v1h-4zM7 0h5v1h-5zM0 1h4v1h-4zM6 1h6v1h-6zM0 2h4v1h-4zM5 2h6v1h-6zM0 3h10v1h-10zM0 4h9v1h-9zM0 5h9v1h-9zM0 6h10v1h-10zM0 7h4v1h-4zM5 7h6v1h-6zM0 8h4v1h-4zM6 8h6v1h-6zM0 9h4v1h-4zM7 9h5v1h-5zM31 0h9v1h-9zM31 1h10v1h-10zM31 2h4v1h-4zM37 2h5v1h-5zM31 3h4v1h-4zM38 3h4v1h-4zM31 4h4v1h-4zM38 4h4v1h-4zM31 5h4v1h-4zM38 5h4v1h-4zM31 6h4v1h-4zM38 6h4v1h-4zM31 7h4v1h-4zM37 7h5v1h-5zM31 8h10v1h-10zM31 9h9v1h-9zM43 0h10v1h-10zM43 1h10v1h-10zM46 2h4v1h-4zM46 3h4v1h-4zM46 4h4v1h-4zM46 5h4v1h-4zM46 6h4v1h-4zM46 7h4v1h-4zM43 8h10v1h-10zM43 9h10v1h-10zM54 0h4v1h-4zM61 0h5v1h-5zM54 1h4v1h-4zM60 1h6v1h-6zM54 2h4v1h-4zM59 2h6v1h-6zM54 3h10v1h-10zM54 4h9v1h-9zM54 5h9v1h-9zM54 6h10v1h-10zM54 7h4v1h-4zM59 7h6v1h-6zM54 8h4v1h-4zM60 8h6v1h-6zM54 9h4v1h-4zM61 9h5v1h-5zM68 0h9v1h-9zM67 1h11v1h-11zM67 2h4v1h-4zM74 2h4v1h-4zM67 3h4v1h-4zM74 3h4v1h-4zM67 4h11v1h-11zM67 5h11v1h-11zM67 6h4v1h-4zM74 6h4v1h-4zM67 7h4v1h-4zM74 7h4v1h-4zM67 8h4v1h-4zM74 8h4v1h-4zM67 9h4v1h-4zM74 9h4v1h-4zM80 0h10v1h-10zM79 1h11v1h-11zM79 2h4v1h-4zM79 3h4v1h-4zM79 4h10v1h-10zM80 5h10v1h-10zM86 6h4v1h-4zM86 7h4v1h-4zM79 8h11v1h-11zM79 9h10v1h-10zM0 12h10v1h-10zM0 13h11v1h-11zM0 14h4v1h-4zM7 14h4v1h-4zM0 15h4v1h-4zM7 15h4v1h-4zM0 16h11v1h-11zM0 17h10v1h-10zM0 18h4v1h-4zM0 19h4v1h-4zM0 20h4v1h-4zM0 21h4v1h-4zM12 12h4v1h-4zM19 12h4v1h-4zM12 13h4v1h-4zM19 13h4v1h-4zM12 14h4v1h-4zM19 14h4v1h-4zM12 15h4v1h-4zM19 15h4v1h-4zM12 16h4v1h-4zM19 16h4v1h-4zM12 17h4v1h-4zM19 17h4v1h-4zM12 18h4v1h-4zM19 18h4v1h-4zM12 19h4v1h-4zM19 19h4v1h-4zM12 20h11v1h-11zM13 21h9v1h-9zM24 12h10v1h-10zM24 13h11v1h-11zM24 14h4v1h-4zM31 14h4v1h-4zM24 15h4v1h-4zM31 15h4v1h-4zM24 16h11v1h-11zM24 17h10v1h-10zM24 18h4v1h-4zM29 18h4v1h-4zM24 19h4v1h-4zM30 19h4v1h-4zM24 20h4v1h-4zM31 20h4v1h-4zM24 21h4v1h-4zM31 21h4v1h-4zM37 12h10v1h-10zM36 13h11v1h-11zM36 14h4v1h-4zM36 15h4v1h-4zM36 16h10v1h-10zM37 17h10v1h-10zM43 18h4v1h-4zM43 19h4v1h-4zM36 20h11v1h-11zM36 21h10v1h-10zM48 12h4v1h-4zM55 12h4v1h-4zM48 13h4v1h-4zM55 13h4v1h-4zM48 14h4v1h-4zM55 14h4v1h-4zM48 15h4v1h-4zM55 15h4v1h-4zM48 16h4v1h-4zM55 16h4v1h-4zM48 17h4v1h-4zM55 17h4v1h-4zM48 18h4v1h-4zM55 18h4v1h-4zM48 19h4v1h-4zM55 19h4v1h-4zM48 20h11v1h-11zM49 21h9v1h-9zM60 12h10v1h-10zM60 13h10v1h-10zM63 14h4v1h-4zM63 15h4v1h-4zM63 16h4v1h-4zM63 17h4v1h-4zM63 18h4v1h-4zM63 19h4v1h-4zM60 20h10v1h-10zM60 21h10v1h-10zM71 12h10v1h-10zM71 13h10v1h-10zM74 14h4v1h-4zM74 15h4v1h-4zM74 16h4v1h-4zM74 17h4v1h-4zM74 18h4v1h-4zM74 19h4v1h-4zM74 20h4v1h-4zM74 21h4v1h-4zM0 24h10v1h-10zM0 25h11v1h-11zM0 26h4v1h-4zM7 26h4v1h-4zM0 27h4v1h-4zM7 27h4v1h-4zM0 28h11v1h-11zM0 29h10v1h-10zM0 30h4v1h-4zM5 30h4v1h-4zM0 31h4v1h-4zM6 31h4v1h-4zM0 32h4v1h-4zM7 32h4v1h-4zM0 33h4v1h-4zM7 33h4v1h-4zM12 24h10v1h-10zM12 25h10v1h-10zM12 26h4v1h-4zM12 27h4v1h-4zM12 28h9v1h-9zM12 29h9v1h-9zM12 30h4v1h-4zM12 31h4v1h-4zM12 32h10v1h-10zM12 33h10v1h-10zM23 24h10v1h-10zM23 25h10v1h-10zM26 26h4v1h-4zM26 27h4v1h-4zM26 28h4v1h-4zM26 29h4v1h-4zM26 30h4v1h-4zM26 31h4v1h-4zM23 32h10v1h-10zM23 33h10v1h-10zM34 24h4v1h-4zM45 24h4v1h-4zM34 25h5v1h-5zM44 25h5v1h-5zM34 26h6v1h-6zM43 26h6v1h-6zM34 27h7v1h-7zM42 27h7v1h-7zM34 28h15v1h-15zM34 29h4v1h-4zM39 29h5v1h-5zM45 29h4v1h-4zM34 30h4v1h-4zM40 30h3v1h-3zM45 30h4v1h-4zM34 31h4v1h-4zM41 31h1v1h-1zM45 31h4v1h-4zM34 32h4v1h-4zM45 32h4v1h-4zM34 33h4v1h-4zM45 33h4v1h-4zM51 24h9v1h-9zM50 25h11v1h-11zM50 26h4v1h-4zM57 26h4v1h-4zM50 27h4v1h-4zM57 27h4v1h-4zM50 28h11v1h-11zM50 29h11v1h-11zM50 30h4v1h-4zM57 30h4v1h-4zM50 31h4v1h-4zM57 31h4v1h-4zM50 32h4v1h-4zM57 32h4v1h-4zM50 33h4v1h-4zM57 33h4v1h-4zM63 24h10v1h-10zM62 25h11v1h-11zM62 26h4v1h-4zM62 27h4v1h-4zM62 28h4v1h-4zM68 28h5v1h-5zM62 29h4v1h-4zM68 29h5v1h-5zM62 30h4v1h-4zM69 30h4v1h-4zM62 31h4v1h-4zM69 31h4v1h-4zM62 32h11v1h-11zM63 33h10v1h-10zM74 24h10v1h-10zM74 25h10v1h-10zM77 26h4v1h-4zM77 27h4v1h-4zM77 28h4v1h-4zM77 29h4v1h-4zM77 30h4v1h-4zM77 31h4v1h-4zM74 32h10v1h-10zM74 33h10v1h-10zM85 24h4v1h-4zM93 24h4v1h-4zM85 25h5v1h-5zM93 25h4v1h-4zM85 26h6v1h-6zM93 26h4v1h-4zM85 27h7v1h-7zM93 27h4v1h-4zM85 28h12v1h-12zM85 29h12v1h-12zM85 30h4v1h-4zM90 30h7v1h-7zM85 31h4v1h-4zM91 31h6v1h-6zM85 32h4v1h-4zM92 32h5v1h-5zM85 33h4v1h-4zM93 33h4v1h-4zM98 24h10v1h-10zM98 25h10v1h-10zM98 26h4v1h-4zM98 27h4v1h-4zM98 28h9v1h-9zM98 29h9v1h-9zM98 30h4v1h-4zM98 31h4v1h-4zM98 32h10v1h-10zM98 33h10v1h-10zM109 24h9v1h-9zM109 25h10v1h-10zM109 26h4v1h-4zM115 26h5v1h-5zM109 27h4v1h-4zM116 27h4v1h-4zM109 28h4v1h-4zM116 28h4v1h-4zM109 29h4v1h-4zM116 29h4v1h-4zM109 30h4v1h-4zM116 30h4v1h-4zM109 31h4v1h-4zM115 31h5v1h-5zM109 32h10v1h-10zM109 33h9v1h-9z"/><path fill=#b3fa3c d="M17 0h4v1h-4zM22 0h4v1h-4zM16 1h5v1h-5zM22 1h5v1h-5zM15 2h5v1h-5zM23 2h5v1h-5zM14 3h5v1h-5zM24 3h5v1h-5zM13 4h5v1h-5zM25 4h5v1h-5zM13 5h5v1h-5zM25 5h5v1h-5zM14 6h5v1h-5zM24 6h5v1h-5zM15 7h5v1h-5zM23 7h5v1h-5zM16 8h5v1h-5zM22 8h5v1h-5zM17 9h4v1h-4zM22 9h4v1h-4z"/></svg><svg class=brief viewBox="0 0 81 10" shape-rendering=crispEdges aria-hidden=true><path fill=#fff d="M0 0h10v1h-10zM0 1h11v1h-11zM0 2h4v1h-4zM7 2h4v1h-4zM0 3h4v1h-4zM7 3h4v1h-4zM0 4h11v1h-11zM0 5h10v1h-10zM0 6h4v1h-4zM0 7h4v1h-4zM0 8h4v1h-4zM0 9h4v1h-4zM12 0h4v1h-4zM19 0h4v1h-4zM12 1h4v1h-4zM19 1h4v1h-4zM12 2h4v1h-4zM19 2h4v1h-4zM12 3h4v1h-4zM19 3h4v1h-4zM12 4h4v1h-4zM19 4h4v1h-4zM12 5h4v1h-4zM19 5h4v1h-4zM12 6h4v1h-4zM19 6h4v1h-4zM12 7h4v1h-4zM19 7h4v1h-4zM12 8h11v1h-11zM13 9h9v1h-9zM24 0h10v1h-10zM24 1h11v1h-11zM24 2h4v1h-4zM31 2h4v1h-4zM24 3h4v1h-4zM31 3h4v1h-4zM24 4h11v1h-11zM24 5h10v1h-10zM24 6h4v1h-4zM29 6h4v1h-4zM24 7h4v1h-4zM30 7h4v1h-4zM24 8h4v1h-4zM31 8h4v1h-4zM24 9h4v1h-4zM31 9h4v1h-4zM37 0h10v1h-10zM36 1h11v1h-11zM36 2h4v1h-4zM36 3h4v1h-4zM36 4h10v1h-10zM37 5h10v1h-10zM43 6h4v1h-4zM43 7h4v1h-4zM36 8h11v1h-11zM36 9h10v1h-10zM48 0h4v1h-4zM55 0h4v1h-4zM48 1h4v1h-4zM55 1h4v1h-4zM48 2h4v1h-4zM55 2h4v1h-4zM48 3h4v1h-4zM55 3h4v1h-4zM48 4h4v1h-4zM55 4h4v1h-4zM48 5h4v1h-4zM55 5h4v1h-4zM48 6h4v1h-4zM55 6h4v1h-4zM48 7h4v1h-4zM55 7h4v1h-4zM48 8h11v1h-11zM49 9h9v1h-9zM60 0h10v1h-10zM60 1h10v1h-10zM63 2h4v1h-4zM63 3h4v1h-4zM63 4h4v1h-4zM63 5h4v1h-4zM63 6h4v1h-4zM63 7h4v1h-4zM60 8h10v1h-10zM60 9h10v1h-10zM71 0h10v1h-10zM71 1h10v1h-10zM74 2h4v1h-4zM74 3h4v1h-4zM74 4h4v1h-4zM74 5h4v1h-4zM74 6h4v1h-4zM74 7h4v1h-4zM74 8h4v1h-4zM74 9h4v1h-4z"/></svg></a><button id=find><span>Search</span><kbd>Ctrl K</kbd></button><a id=lang href="../ro/pages/lesson-drive.html" lang=ro hreflang=ro aria-label="Română">RO</a><button id=theme aria-label="Change between light and dark"><svg viewBox="0 0 24 24" aria-hidden=true><circle cx=12 cy=12 r=8 /><path d="M12 4a8 8 0 0 1 0 16z"/></svg></button></header><div class=frame><nav id=side aria-label="All pages"><div class=group><b>Start here</b><a href="../index.html">Overview</a><a href="../pages/setup.html">Set up your computer</a><a href="../pages/first-opmode.html">Your first OpMode</a><a href="../pages/ideas.html">How Pursuit works</a></div><div class=group><b>Lessons</b><a href="../pages/lesson-drive.html" aria-current=page>1. Make the robot drive</a><a href="../pages/lesson-position.html">2. Know where the robot is</a><a href="../pages/lesson-path.html">3. Follow a path in Auto</a><a href="../pages/lesson-tune.html">4. Tune the path following</a><a href="../pages/lesson-test.html">5. Test without a robot</a><a href="../pages/lesson-inside.html">6. How the code works inside</a><a href="../pages/lesson-lift.html">7. Lifts, arms and PID</a><a href="../pages/lesson-auto.html">8. Bigger Autos and states</a><a href="../pages/lesson-bugs.html">9. Find bugs</a></div><div class=group><b>Guides</b><a href="../pages/units.html">Units and directions</a><a href="../pages/commands.html">Commands</a><a href="../pages/buttons.html">Buttons</a><a href="../pages/paths.html">Build paths</a><a href="../pages/following.html">How path following works</a><a href="../pages/position.html">Robot position</a><a href="../pages/shooting.html">Shoot while moving</a><a href="../pages/spin.html">Backspin and topspin</a><a href="../pages/drives.html">Mecanum, X and H drive</a><a href="../pages/tank.html">Tank drive</a><a href="../pages/swerve.html">Swerve drive</a><a href="../pages/hardware.html">Motors, servos and battery</a><a href="../pages/logging.html">Record a run</a><a href="../pages/calibration.html">Calibration</a><a href="../pages/maths.html">Maths tools</a></div><div class=group><b>Tools</b><a href="../pages/auto-builder.html">Auto builder</a><a href="../pages/tools.html">Simulator</a></div><div class=group><b>Help</b><a href="../pages/problems.html">When something goes wrong</a><a href="../pages/words.html">Word list</a><a href="../pages/contribute.html">Change the library</a><a href="../pages/about.html">About and licence</a></div><div class=group><b>Reference</b><a href="../pages/classes.html">Every class</a></div></nav><main id=main><h1>Make the robot drive</h1>
-<p class=lead>Four mecanum wheels and one gamepad. At the end the robot drives forward, sideways and turns at the same time.</p>
+<p class=lead>Four <a class=term href="../pages/words.html#w-mecanum">mecanum</a> wheels and one gamepad. At the end the robot drives forward, sideways and turns at the same time.</p>
 <h2 id="try-it-first">Try it first<a class=anchor href="#try-it-first" aria-label="Link to this part">#</a></h2>
-<p>Drag the white dot to choose the direction and use the slider to turn. The numbers are the powers that the code below calculates.</p>
+<p>Drag the white dot to choose the direction and use the slider to turn. The numbers are the <a class=term href="../pages/words.html#w-power">powers</a> that the code below calculates.</p>
 <div class=demo data-demo=drive></div>
 <h2 id="the-drive-subsystem">The drive subsystem<a class=anchor href="#the-drive-subsystem" aria-label="Link to this part">#</a></h2>
-<p>All four rollers push the robot at an angle, so the direction depends on the mix of the four wheels. <a class=cls data-c="math.ChassisSpeeds" href="../api/math.ChassisSpeeds.html"><code>ChassisSpeeds</code></a> holds the wish: <code>vx</code> forward, <code>vy</code> left, both in m/s, and <code>omega</code> turning left in rad/s.</p>
-<figure class=code><figcaption><span>MecanumDrive.java</span><button class=copyfile data-file="package org.firstinspires.ftc.teamcode;
+<p>All four rollers push the robot at an angle, so the direction depends on the mix of the four wheels. <a class=cls href="../api/math.ChassisSpeeds.html"><code>ChassisSpeeds</code></a> holds the wish: <code>vx</code> forward, <code>vy</code> left, both in m/s, and <code>omega</code> turning left in rad/s.</p>
+<figure class=code><span class=mark id="code-MecanumDrive"></span><figcaption><span>MecanumDrive.java</span><button class=copyfile data-file="package org.firstinspires.ftc.teamcode;
 
 import org.kodikas.ftclib.command.Subsystem;
 import org.kodikas.ftclib.hardware.CachedMotor;
@@ -72,69 +72,69 @@ public final class MecanumDrive implements Subsystem {
         MotorShutdown.stopAll(frontLeft, frontRight, backLeft, backRight);
     }
 }
-">Copy whole file</button><button class=copy>Copy</button></figcaption><pre><code data-example="drive"><i class=k>public</i> <i class=k>final</i> <i class=k>class</i> <i class=t>MecanumDrive</i> <i class=k>implements</i> <i class=t>Subsystem</i> {
-    <i class=k>static</i> <i class=k>final</i> <i class=k>int</i> ID = <i class=n>1</i>;
-    <i class=k>static</i> <i class=k>final</i> <i class=k>double</i> MAX_SPEED = <i class=n>1.7</i>;    <i class=c>// m/s at full power: measure yours</i>
-    <i class=k>static</i> <i class=k>final</i> <i class=k>double</i> TURN_RADIUS = <i class=n>0.35</i>; <i class=c>// meters: half the width + half the length</i>
+">Copy whole file</button><button class=copy>Copy</button></figcaption><pre><code data-example="drive"><i class=k data-h="pages/words.html#w-public">public</i> <i class=k data-h="pages/words.html#w-final">final</i> <i class=k data-h="pages/words.html#w-class">class</i> <a tabindex=-1 class=t href="../pages/lesson-drive.html#code-MecanumDrive">MecanumDrive</a> <i class=k data-h="pages/words.html#w-implements">implements</i> <a tabindex=-1 class=t href="../api/command.Subsystem.html">Subsystem</a> {
+    <i class=k data-h="pages/words.html#w-static">static</i> <i class=k data-h="pages/words.html#w-final">final</i> <i class=k data-h="pages/words.html#w-int">int</i> ID = <i class=n>1</i>;
+    <i class=k data-h="pages/words.html#w-static">static</i> <i class=k data-h="pages/words.html#w-final">final</i> <i class=k data-h="pages/words.html#w-double">double</i> MAX_SPEED = <i class=n>1.7</i>;    <i class=c>// m/s at full power: measure yours</i>
+    <i class=k data-h="pages/words.html#w-static">static</i> <i class=k data-h="pages/words.html#w-final">final</i> <i class=k data-h="pages/words.html#w-double">double</i> TURN_RADIUS = <i class=n>0.35</i>; <i class=c>// meters: half the width + half the length</i>
 
-    <i class=k>private</i> <i class=k>final</i> <i class=t>CachedMotor</i> frontLeft;
-    <i class=k>private</i> <i class=k>final</i> <i class=t>CachedMotor</i> frontRight;
-    <i class=k>private</i> <i class=k>final</i> <i class=t>CachedMotor</i> backLeft;
-    <i class=k>private</i> <i class=k>final</i> <i class=t>CachedMotor</i> backRight;
-    <i class=k>private</i> <i class=k>final</i> <i class=t>ChassisSpeeds</i> wanted = <i class=k>new</i> <i class=t>ChassisSpeeds</i>();
-    <i class=k>private</i> <i class=k>double</i> dt;
+    <i class=k data-h="pages/words.html#w-private">private</i> <i class=k data-h="pages/words.html#w-final">final</i> <a tabindex=-1 class=t href="../api/hardware.CachedMotor.html">CachedMotor</a> frontLeft;
+    <i class=k data-h="pages/words.html#w-private">private</i> <i class=k data-h="pages/words.html#w-final">final</i> <a tabindex=-1 class=t href="../api/hardware.CachedMotor.html">CachedMotor</a> frontRight;
+    <i class=k data-h="pages/words.html#w-private">private</i> <i class=k data-h="pages/words.html#w-final">final</i> <a tabindex=-1 class=t href="../api/hardware.CachedMotor.html">CachedMotor</a> backLeft;
+    <i class=k data-h="pages/words.html#w-private">private</i> <i class=k data-h="pages/words.html#w-final">final</i> <a tabindex=-1 class=t href="../api/hardware.CachedMotor.html">CachedMotor</a> backRight;
+    <i class=k data-h="pages/words.html#w-private">private</i> <i class=k data-h="pages/words.html#w-final">final</i> <a tabindex=-1 class=t href="../api/math.ChassisSpeeds.html">ChassisSpeeds</a> wanted = <i class=k data-h="pages/words.html#w-new">new</i> <a tabindex=-1 class=t href="../api/math.ChassisSpeeds.html#new">ChassisSpeeds</a>();
+    <i class=k data-h="pages/words.html#w-private">private</i> <i class=k data-h="pages/words.html#w-double">double</i> dt;
 
-    <i class=t>MecanumDrive</i>(<i class=t>CachedMotor</i> frontLeft, <i class=t>CachedMotor</i> frontRight,
-            <i class=t>CachedMotor</i> backLeft, <i class=t>CachedMotor</i> backRight) {
-        <i class=k>this</i>.frontLeft = frontLeft;
-        <i class=k>this</i>.frontRight = frontRight;
-        <i class=k>this</i>.backLeft = backLeft;
-        <i class=k>this</i>.backRight = backRight;
+    <a tabindex=-1 class=t href="../pages/lesson-drive.html#code-MecanumDrive">MecanumDrive</a>(<a tabindex=-1 class=t href="../api/hardware.CachedMotor.html">CachedMotor</a> frontLeft, <a tabindex=-1 class=t href="../api/hardware.CachedMotor.html">CachedMotor</a> frontRight,
+            <a tabindex=-1 class=t href="../api/hardware.CachedMotor.html">CachedMotor</a> backLeft, <a tabindex=-1 class=t href="../api/hardware.CachedMotor.html">CachedMotor</a> backRight) {
+        <i class=k data-h="pages/words.html#w-this">this</i>.frontLeft = frontLeft;
+        <i class=k data-h="pages/words.html#w-this">this</i>.frontRight = frontRight;
+        <i class=k data-h="pages/words.html#w-this">this</i>.backLeft = backLeft;
+        <i class=k data-h="pages/words.html#w-this">this</i>.backRight = backRight;
     }
 
-    <i class=a>@Override</i>
-    <i class=k>public</i> <i class=k>int</i> <i class=f>subsystemId</i>() {
-        <i class=k>return</i> ID;
+    <i class=a data-h="pages/words.html#w-override">@Override</i>
+    <i class=k data-h="pages/words.html#w-public">public</i> <i class=k data-h="pages/words.html#w-int">int</i> <a tabindex=-1 class=f href="../api/command.Subsystem.html#subsystemId">subsystemId</a>() {
+        <i class=k data-h="pages/words.html#w-return">return</i> ID;
     }
 
-    <i class=k>void</i> <i class=f>setSpeeds</i>(<i class=t>ChassisSpeeds</i> robotSpeeds) {
-        wanted.<i class=f>copyFrom</i>(robotSpeeds);
+    <i class=k data-h="pages/words.html#w-void">void</i> <i class=f>setSpeeds</i>(<a tabindex=-1 class=t href="../api/math.ChassisSpeeds.html">ChassisSpeeds</a> robotSpeeds) {
+        wanted.<a tabindex=-1 class=f href="../api/math.ChassisSpeeds.html#copyFrom">copyFrom</a>(robotSpeeds);
     }
 
-    <i class=a>@Override</i>
-    <i class=k>public</i> <i class=k>void</i> <i class=f>compute</i>(<i class=k>double</i> dtSeconds) {
+    <i class=a data-h="pages/words.html#w-override">@Override</i>
+    <i class=k data-h="pages/words.html#w-public">public</i> <i class=k data-h="pages/words.html#w-void">void</i> <a tabindex=-1 class=f href="../api/command.Subsystem.html#compute">compute</a>(<i class=k data-h="pages/words.html#w-double">double</i> dtSeconds) {
         dt = dtSeconds;
-        <i class=k>double</i> turn = wanted.omega * TURN_RADIUS;
-        <i class=k>double</i> fl = wanted.vx - wanted.vy - turn;
-        <i class=k>double</i> fr = wanted.vx + wanted.vy + turn;
-        <i class=k>double</i> bl = wanted.vx + wanted.vy - turn;
-        <i class=k>double</i> br = wanted.vx - wanted.vy + turn;
+        <i class=k data-h="pages/words.html#w-double">double</i> turn = wanted.omega * TURN_RADIUS;
+        <i class=k data-h="pages/words.html#w-double">double</i> fl = wanted.vx - wanted.vy - turn;
+        <i class=k data-h="pages/words.html#w-double">double</i> fr = wanted.vx + wanted.vy + turn;
+        <i class=k data-h="pages/words.html#w-double">double</i> bl = wanted.vx + wanted.vy - turn;
+        <i class=k data-h="pages/words.html#w-double">double</i> br = wanted.vx - wanted.vy + turn;
 
-        <i class=k>double</i> largest = <i class=t>Math</i>.<i class=f>max</i>(MAX_SPEED, <i class=t>Math</i>.<i class=f>max</i>(
-                <i class=t>Math</i>.<i class=f>max</i>(<i class=t>Math</i>.<i class=f>abs</i>(fl), <i class=t>Math</i>.<i class=f>abs</i>(fr)),
-                <i class=t>Math</i>.<i class=f>max</i>(<i class=t>Math</i>.<i class=f>abs</i>(bl), <i class=t>Math</i>.<i class=f>abs</i>(br))));
-        frontLeft.<i class=f>setTargetPower</i>(fl / largest);
-        frontRight.<i class=f>setTargetPower</i>(fr / largest);
-        backLeft.<i class=f>setTargetPower</i>(bl / largest);
-        backRight.<i class=f>setTargetPower</i>(br / largest);
+        <i class=k data-h="pages/words.html#w-double">double</i> largest = <a tabindex=-1 class=t href="../pages/words.html#w-math">Math</a>.<a tabindex=-1 class=f href="../pages/words.html#w-math-max">max</a>(MAX_SPEED, <a tabindex=-1 class=t href="../pages/words.html#w-math">Math</a>.<a tabindex=-1 class=f href="../pages/words.html#w-math-max">max</a>(
+                <a tabindex=-1 class=t href="../pages/words.html#w-math">Math</a>.<a tabindex=-1 class=f href="../pages/words.html#w-math-max">max</a>(<a tabindex=-1 class=t href="../pages/words.html#w-math">Math</a>.<a tabindex=-1 class=f href="../pages/words.html#w-math-abs">abs</a>(fl), <a tabindex=-1 class=t href="../pages/words.html#w-math">Math</a>.<a tabindex=-1 class=f href="../pages/words.html#w-math-abs">abs</a>(fr)),
+                <a tabindex=-1 class=t href="../pages/words.html#w-math">Math</a>.<a tabindex=-1 class=f href="../pages/words.html#w-math-max">max</a>(<a tabindex=-1 class=t href="../pages/words.html#w-math">Math</a>.<a tabindex=-1 class=f href="../pages/words.html#w-math-abs">abs</a>(bl), <a tabindex=-1 class=t href="../pages/words.html#w-math">Math</a>.<a tabindex=-1 class=f href="../pages/words.html#w-math-abs">abs</a>(br))));
+        frontLeft.<a tabindex=-1 class=f href="../api/hardware.CachedMotor.html#setTargetPower">setTargetPower</a>(fl / largest);
+        frontRight.<a tabindex=-1 class=f href="../api/hardware.CachedMotor.html#setTargetPower">setTargetPower</a>(fr / largest);
+        backLeft.<a tabindex=-1 class=f href="../api/hardware.CachedMotor.html#setTargetPower">setTargetPower</a>(bl / largest);
+        backRight.<a tabindex=-1 class=f href="../api/hardware.CachedMotor.html#setTargetPower">setTargetPower</a>(br / largest);
     }
 
-    <i class=a>@Override</i>
-    <i class=k>public</i> <i class=k>void</i> <i class=f>writeActuators</i>() {
-        frontLeft.<i class=f>flush</i>(dt);
-        frontRight.<i class=f>flush</i>(dt);
-        backLeft.<i class=f>flush</i>(dt);
-        backRight.<i class=f>flush</i>(dt);
+    <i class=a data-h="pages/words.html#w-override">@Override</i>
+    <i class=k data-h="pages/words.html#w-public">public</i> <i class=k data-h="pages/words.html#w-void">void</i> <a tabindex=-1 class=f href="../api/command.Subsystem.html#writeActuators">writeActuators</a>() {
+        frontLeft.<a tabindex=-1 class=f href="../api/hardware.CachedMotor.html#flush">flush</a>(dt);
+        frontRight.<a tabindex=-1 class=f href="../api/hardware.CachedMotor.html#flush">flush</a>(dt);
+        backLeft.<a tabindex=-1 class=f href="../api/hardware.CachedMotor.html#flush">flush</a>(dt);
+        backRight.<a tabindex=-1 class=f href="../api/hardware.CachedMotor.html#flush">flush</a>(dt);
     }
 
-    <i class=k>void</i> <i class=f>stop</i>() {
-        <i class=t>MotorShutdown</i>.<i class=f>stopAll</i>(frontLeft, frontRight, backLeft, backRight);
+    <i class=k data-h="pages/words.html#w-void">void</i> <i class=f>stop</i>() {
+        <a tabindex=-1 class=t href="../api/hardware.MotorShutdown.html">MotorShutdown</a>.<a tabindex=-1 class=f href="../api/hardware.MotorShutdown.html#stopAll">stopAll</a>(frontLeft, frontRight, backLeft, backRight);
     }
 }</code></pre></figure>
-<p>When one wheel would need more than full power, all four are scaled down together. The robot is then slower, but it still goes in the right direction.</p>
+<p>When one wheel would need more than full <a class=term href="../pages/words.html#w-power">power</a>, all four are scaled down together. The robot is then slower, but it still goes in the right direction.</p>
 <h2 id="put-the-robot-together">Put the robot together<a class=anchor href="#put-the-robot-together" aria-label="Link to this part">#</a></h2>
-<p>One class creates all hardware, so TeleOp and Auto use exactly the same robot. It already contains the odometry from the <a href="../pages/lesson-position.html">next lesson</a>. Add that file too.</p>
-<figure class=code><figcaption><span>Robot.java</span><button class=copyfile data-file="package org.firstinspires.ftc.teamcode;
+<p>One class creates all hardware, so TeleOp and Auto use exactly the same robot. It already contains the <a class=term href="../pages/words.html#w-odometry">odometry</a> from the <a href="../pages/lesson-position.html">next lesson</a>. Add that file too.</p>
+<figure class=code><span class=mark id="code-Robot"></span><figcaption><span>Robot.java</span><button class=copyfile data-file="package org.firstinspires.ftc.teamcode;
 
 import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
 import com.qualcomm.robotcore.hardware.DcMotor;
@@ -175,37 +175,37 @@ public final class Robot {
         return motor;
     }
 }
-">Copy whole file</button><button class=copy>Copy</button></figcaption><pre><code data-example="robot"><i class=k>public</i> <i class=k>final</i> <i class=k>class</i> <i class=t>Robot</i> {
-    <i class=k>final</i> <i class=t>MecanumDrive</i> drive;
-    <i class=k>final</i> <i class=t>Odometry</i> odometry;
-    <i class=k>final</i> <i class=t>PowerBudgeter</i> power = <i class=k>new</i> <i class=t>PowerBudgeter</i>(<i class=k>false</i>);
+">Copy whole file</button><button class=copy>Copy</button></figcaption><pre><code data-example="robot"><i class=k data-h="pages/words.html#w-public">public</i> <i class=k data-h="pages/words.html#w-final">final</i> <i class=k data-h="pages/words.html#w-class">class</i> <a tabindex=-1 class=t href="../pages/lesson-drive.html#code-Robot">Robot</a> {
+    <i class=k data-h="pages/words.html#w-final">final</i> <a tabindex=-1 class=t href="../pages/lesson-drive.html#code-MecanumDrive">MecanumDrive</a> drive;
+    <i class=k data-h="pages/words.html#w-final">final</i> <a tabindex=-1 class=t href="../pages/lesson-position.html#code-Odometry">Odometry</a> odometry;
+    <i class=k data-h="pages/words.html#w-final">final</i> <a tabindex=-1 class=t href="../api/hardware.PowerBudgeter.html">PowerBudgeter</a> power = <i class=k data-h="pages/words.html#w-new">new</i> <a tabindex=-1 class=t href="../api/hardware.PowerBudgeter.html#new">PowerBudgeter</a>(<i class=k data-h="pages/words.html#w-false">false</i>);
 
-    <i class=t>Robot</i>(<i class=t>HardwareMap</i> map, <i class=t>KodiScheduler</i> scheduler) {
-        <i class=t>LynxHubManager</i> hubs = <i class=k>new</i> <i class=t>LynxHubManager</i>(map, <i class=k>false</i>);
-        drive = <i class=k>new</i> <i class=t>MecanumDrive</i>(
-                <i class=f>motor</i>(map, <i class=s>"frontLeft"</i>, <i class=t>DcMotorSimple</i>.<i class=t>Direction</i>.REVERSE, power),
-                <i class=f>motor</i>(map, <i class=s>"frontRight"</i>, <i class=t>DcMotorSimple</i>.<i class=t>Direction</i>.FORWARD, power),
-                <i class=f>motor</i>(map, <i class=s>"backLeft"</i>, <i class=t>DcMotorSimple</i>.<i class=t>Direction</i>.REVERSE, power),
-                <i class=f>motor</i>(map, <i class=s>"backRight"</i>, <i class=t>DcMotorSimple</i>.<i class=t>Direction</i>.FORWARD, power));
-        odometry = <i class=k>new</i> <i class=t>Odometry</i>(map.<i class=f>get</i>(<i class=t>GoBildaPinpointDriver</i>.<i class=k>class</i>, <i class=s>"pinpoint"</i>));
+    <a tabindex=-1 class=t href="../pages/lesson-drive.html#code-Robot">Robot</a>(<a tabindex=-1 class=t href="../pages/words.html#w-hardwaremap">HardwareMap</a> map, <a tabindex=-1 class=t href="../api/command.KodiScheduler.html">KodiScheduler</a> scheduler) {
+        <a tabindex=-1 class=t href="../api/hardware.LynxHubManager.html">LynxHubManager</a> hubs = <i class=k data-h="pages/words.html#w-new">new</i> <a tabindex=-1 class=t href="../api/hardware.LynxHubManager.html#new">LynxHubManager</a>(map, <i class=k data-h="pages/words.html#w-false">false</i>);
+        drive = <i class=k data-h="pages/words.html#w-new">new</i> <a tabindex=-1 class=t href="../pages/lesson-drive.html#code-MecanumDrive">MecanumDrive</a>(
+                <i class=f>motor</i>(map, <i class=s>"frontLeft"</i>, <a tabindex=-1 class=t href="../pages/words.html#w-dcmotorsimple">DcMotorSimple</a>.<a tabindex=-1 class=t href="../pages/words.html#w-direction">Direction</a>.REVERSE, power),
+                <i class=f>motor</i>(map, <i class=s>"frontRight"</i>, <a tabindex=-1 class=t href="../pages/words.html#w-dcmotorsimple">DcMotorSimple</a>.<a tabindex=-1 class=t href="../pages/words.html#w-direction">Direction</a>.FORWARD, power),
+                <i class=f>motor</i>(map, <i class=s>"backLeft"</i>, <a tabindex=-1 class=t href="../pages/words.html#w-dcmotorsimple">DcMotorSimple</a>.<a tabindex=-1 class=t href="../pages/words.html#w-direction">Direction</a>.REVERSE, power),
+                <i class=f>motor</i>(map, <i class=s>"backRight"</i>, <a tabindex=-1 class=t href="../pages/words.html#w-dcmotorsimple">DcMotorSimple</a>.<a tabindex=-1 class=t href="../pages/words.html#w-direction">Direction</a>.FORWARD, power));
+        odometry = <i class=k data-h="pages/words.html#w-new">new</i> <a tabindex=-1 class=t href="../pages/lesson-position.html#code-Odometry">Odometry</a>(map.<a tabindex=-1 class=f href="../pages/words.html#w-hardwaremap-get">get</a>(<a tabindex=-1 class=t href="../pages/words.html#w-gobildapinpointdriver">GoBildaPinpointDriver</a>.<i class=k data-h="pages/words.html#w-class">class</i>, <i class=s>"pinpoint"</i>));
 
-        scheduler.<i class=f>setBulkCacheHook</i>(hubs::clearBulkCaches);
-        scheduler.<i class=f>setPowerBudgetHook</i>(dt -&gt; power.<i class=f>update</i>(hubs));
-        scheduler.<i class=f>registerSubsystems</i>(odometry, drive);
+        scheduler.<a tabindex=-1 class=f href="../api/command.KodiScheduler.html#setBulkCacheHook">setBulkCacheHook</a>(hubs::clearBulkCaches);
+        scheduler.<a tabindex=-1 class=f href="../api/command.KodiScheduler.html#setPowerBudgetHook">setPowerBudgetHook</a>(dt -&gt; power.<a tabindex=-1 class=f href="../api/hardware.PowerBudgeter.html#update">update</a>(hubs));
+        scheduler.<a tabindex=-1 class=f href="../api/command.KodiScheduler.html#registerSubsystems">registerSubsystems</a>(odometry, drive);
     }
 
-    <i class=k>private</i> <i class=k>static</i> <i class=t>CachedMotor</i> <i class=f>motor</i>(<i class=t>HardwareMap</i> map, <i class=t>String</i> name,
-            <i class=t>DcMotorSimple</i>.<i class=t>Direction</i> direction, <i class=t>PowerBudgeter</i> power) {
-        <i class=t>CachedMotor</i> motor = <i class=k>new</i> <i class=t>CachedMotor</i>(map.<i class=f>get</i>(<i class=t>DcMotorEx</i>.<i class=k>class</i>, name),
-                <i class=t>PowerBudgeter</i>.<i class=t>PriorityTier</i>.DRIVETRAIN, power,
-                <i class=t>PowerBudgeter</i>.DEFAULT_MAX_SLEW_PER_SEC);
-        motor.<i class=f>configure</i>(direction, <i class=t>DcMotor</i>.<i class=t>RunMode</i>.RUN_WITHOUT_ENCODER,
-                <i class=t>DcMotor</i>.<i class=t>ZeroPowerBehavior</i>.BRAKE);
-        <i class=k>return</i> motor;
+    <i class=k data-h="pages/words.html#w-private">private</i> <i class=k data-h="pages/words.html#w-static">static</i> <a tabindex=-1 class=t href="../api/hardware.CachedMotor.html">CachedMotor</a> <i class=f>motor</i>(<a tabindex=-1 class=t href="../pages/words.html#w-hardwaremap">HardwareMap</a> map, <a tabindex=-1 class=t href="../pages/words.html#w-string">String</a> name,
+            <a tabindex=-1 class=t href="../pages/words.html#w-dcmotorsimple">DcMotorSimple</a>.<a tabindex=-1 class=t href="../pages/words.html#w-direction">Direction</a> direction, <a tabindex=-1 class=t href="../api/hardware.PowerBudgeter.html">PowerBudgeter</a> power) {
+        <a tabindex=-1 class=t href="../api/hardware.CachedMotor.html">CachedMotor</a> motor = <i class=k data-h="pages/words.html#w-new">new</i> <a tabindex=-1 class=t href="../api/hardware.CachedMotor.html#new">CachedMotor</a>(map.<a tabindex=-1 class=f href="../pages/words.html#w-hardwaremap-get">get</a>(<a tabindex=-1 class=t href="../pages/words.html#w-dcmotorex">DcMotorEx</a>.<i class=k data-h="pages/words.html#w-class">class</i>, name),
+                <a tabindex=-1 class=t href="../api/hardware.PowerBudgeter.html">PowerBudgeter</a>.<a tabindex=-1 class=t href="../api/hardware.PowerBudgeter.html#PriorityTier">PriorityTier</a>.DRIVETRAIN, power,
+                <a tabindex=-1 class=t href="../api/hardware.PowerBudgeter.html">PowerBudgeter</a>.DEFAULT_MAX_SLEW_PER_SEC);
+        motor.<a tabindex=-1 class=f href="../api/hardware.CachedMotor.html#configure">configure</a>(direction, <a tabindex=-1 class=t href="../pages/words.html#w-dcmotor">DcMotor</a>.<a tabindex=-1 class=t href="../pages/words.html#w-runmode">RunMode</a>.RUN_WITHOUT_ENCODER,
+                <a tabindex=-1 class=t href="../pages/words.html#w-dcmotor">DcMotor</a>.<a tabindex=-1 class=t href="../pages/words.html#w-zeropowerbehavior">ZeroPowerBehavior</a>.BRAKE);
+        <i class=k data-h="pages/words.html#w-return">return</i> motor;
     }
 }</code></pre></figure>
 <h2 id="the-teleop">The TeleOp<a class=anchor href="#the-teleop" aria-label="Link to this part">#</a></h2>
-<figure class=code><figcaption><span>DriveTeleOp.java</span><button class=copyfile data-file="package org.firstinspires.ftc.teamcode;
+<figure class=code><span class=mark id="code-DriveTeleOp"></span><figcaption><span>DriveTeleOp.java</span><button class=copyfile data-file="package org.firstinspires.ftc.teamcode;
 
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import org.kodikas.ftclib.hardware.KodiOpMode;
@@ -242,33 +242,33 @@ public class DriveTeleOp extends KodiOpMode {
         }
     }
 }
-">Copy whole file</button><button class=copy>Copy</button></figcaption><pre><code data-example="teleop"><i class=a>@TeleOp</i>(name = <i class=s>"DriveTeleOp"</i>)
-<i class=k>public</i> <i class=k>class</i> <i class=t>DriveTeleOp</i> <i class=k>extends</i> <i class=t>KodiOpMode</i> {
-    <i class=k>private</i> <i class=k>final</i> <i class=t>ChassisSpeeds</i> sticks = <i class=k>new</i> <i class=t>ChassisSpeeds</i>();
-    <i class=k>private</i> <i class=t>Robot</i> robot;
+">Copy whole file</button><button class=copy>Copy</button></figcaption><pre><code data-example="teleop"><i class=a data-h="pages/words.html#w-teleop">@TeleOp</i>(name = <i class=s>"DriveTeleOp"</i>)
+<i class=k data-h="pages/words.html#w-public">public</i> <i class=k data-h="pages/words.html#w-class">class</i> <a tabindex=-1 class=t href="../pages/lesson-drive.html#code-DriveTeleOp">DriveTeleOp</a> <i class=k data-h="pages/words.html#w-extends">extends</i> <a tabindex=-1 class=t href="../api/hardware.KodiOpMode.html">KodiOpMode</a> {
+    <i class=k data-h="pages/words.html#w-private">private</i> <i class=k data-h="pages/words.html#w-final">final</i> <a tabindex=-1 class=t href="../api/math.ChassisSpeeds.html">ChassisSpeeds</a> sticks = <i class=k data-h="pages/words.html#w-new">new</i> <a tabindex=-1 class=t href="../api/math.ChassisSpeeds.html#new">ChassisSpeeds</a>();
+    <i class=k data-h="pages/words.html#w-private">private</i> <a tabindex=-1 class=t href="../pages/lesson-drive.html#code-Robot">Robot</a> robot;
 
-    <i class=a>@Override</i>
-    <i class=k>protected</i> <i class=k>void</i> <i class=f>onInit</i>() {
-        robot = <i class=k>new</i> <i class=t>Robot</i>(hardwareMap, <i class=f>getScheduler</i>());
+    <i class=a data-h="pages/words.html#w-override">@Override</i>
+    <i class=k data-h="pages/words.html#w-protected">protected</i> <i class=k data-h="pages/words.html#w-void">void</i> <a tabindex=-1 class=f href="../api/hardware.KodiOpMode.html#onInit">onInit</a>() {
+        robot = <i class=k data-h="pages/words.html#w-new">new</i> <a tabindex=-1 class=t href="../pages/lesson-drive.html#code-Robot">Robot</a>(hardwareMap, <a tabindex=-1 class=f href="../api/hardware.KodiOpMode.html#getScheduler">getScheduler</a>());
     }
 
-    <i class=a>@Override</i>
-    <i class=k>protected</i> <i class=k>void</i> <i class=f>onLoop</i>(<i class=k>double</i> dtSeconds) {
-        <i class=k>double</i> forward = <i class=t>MathUtil</i>.<i class=f>deadband</i>(-gamepad1.left_stick_y, <i class=n>0.05</i>);
-        <i class=k>double</i> left = <i class=t>MathUtil</i>.<i class=f>deadband</i>(-gamepad1.left_stick_x, <i class=n>0.05</i>);
-        <i class=k>double</i> turn = <i class=t>MathUtil</i>.<i class=f>deadband</i>(-gamepad1.right_stick_x, <i class=n>0.05</i>);
-        sticks.<i class=f>set</i>(<i class=n>1.5</i> * forward, <i class=n>1.5</i> * left, <i class=n>4.0</i> * turn);
-        robot.drive.<i class=f>setSpeeds</i>(sticks);
+    <i class=a data-h="pages/words.html#w-override">@Override</i>
+    <i class=k data-h="pages/words.html#w-protected">protected</i> <i class=k data-h="pages/words.html#w-void">void</i> <a tabindex=-1 class=f href="../api/hardware.KodiOpMode.html#onLoop">onLoop</a>(<i class=k data-h="pages/words.html#w-double">double</i> dtSeconds) {
+        <i class=k data-h="pages/words.html#w-double">double</i> forward = <a tabindex=-1 class=t href="../api/math.MathUtil.html">MathUtil</a>.<a tabindex=-1 class=f href="../api/math.MathUtil.html#deadband">deadband</a>(-gamepad1.left_stick_y, <i class=n>0.05</i>);
+        <i class=k data-h="pages/words.html#w-double">double</i> left = <a tabindex=-1 class=t href="../api/math.MathUtil.html">MathUtil</a>.<a tabindex=-1 class=f href="../api/math.MathUtil.html#deadband">deadband</a>(-gamepad1.left_stick_x, <i class=n>0.05</i>);
+        <i class=k data-h="pages/words.html#w-double">double</i> turn = <a tabindex=-1 class=t href="../api/math.MathUtil.html">MathUtil</a>.<a tabindex=-1 class=f href="../api/math.MathUtil.html#deadband">deadband</a>(-gamepad1.right_stick_x, <i class=n>0.05</i>);
+        sticks.<a tabindex=-1 class=f href="../api/math.ChassisSpeeds.html#set">set</a>(<i class=n>1.5</i> * forward, <i class=n>1.5</i> * left, <i class=n>4.0</i> * turn);
+        robot.drive.<a tabindex=-1 class=f href="../pages/lesson-drive.html#code-MecanumDrive">setSpeeds</a>(sticks);
 
-        telemetryCompact.<i class=f>beginTick</i>();
-        telemetryCompact.<i class=f>addPose2d</i>(<i class=s>"Position"</i>, robot.odometry.<i class=f>pose</i>());
-        telemetryCompact.<i class=f>commitTick</i>();
+        telemetryCompact.<a tabindex=-1 class=f href="../api/hardware.TelemetryCompact.html#beginTick">beginTick</a>();
+        telemetryCompact.<a tabindex=-1 class=f href="../api/hardware.TelemetryCompact.html#addPose2d">addPose2d</a>(<i class=s>"Position"</i>, robot.odometry.<a tabindex=-1 class=f href="../pages/lesson-position.html#code-Odometry">pose</a>());
+        telemetryCompact.<a tabindex=-1 class=f href="../api/hardware.TelemetryCompact.html#commitTick">commitTick</a>();
     }
 
-    <i class=a>@Override</i>
-    <i class=k>protected</i> <i class=k>void</i> <i class=f>onStop</i>() {
-        <i class=k>if</i> (robot != <i class=k>null</i>) {
-            robot.drive.<i class=f>stop</i>();
+    <i class=a data-h="pages/words.html#w-override">@Override</i>
+    <i class=k data-h="pages/words.html#w-protected">protected</i> <i class=k data-h="pages/words.html#w-void">void</i> <a tabindex=-1 class=f href="../api/hardware.KodiOpMode.html#onStop">onStop</a>() {
+        <i class=k data-h="pages/words.html#w-if">if</i> (robot != <i class=k data-h="pages/words.html#w-null">null</i>) {
+            robot.drive.<a tabindex=-1 class=f href="../pages/lesson-drive.html#code-MecanumDrive">stop</a>();
         }
     }
 }</code></pre></figure>
@@ -276,20 +276,20 @@ public class DriveTeleOp extends KodiOpMode {
 <h2 id="check-the-wheels">Check the wheels<a class=anchor href="#check-the-wheels" aria-label="Link to this part">#</a></h2>
 <p>Put the robot on blocks so that the wheels are in the air. Then push the left stick forward a little.</p>
 <div class="steps"><h3 id="all-four-wheels-turn-forward">All four wheels turn forward<a class=anchor href="#all-four-wheels-turn-forward" aria-label="Link to this part">#</a></h3>
-<p>If one turns backward, change its direction from <code>FORWARD</code> to <code>REVERSE</code>, or the other way around, in <code>Robot</code>.</p>
+<p>If one turns backward, change its direction from <code>FORWARD</code> to <code>REVERSE</code>, or the other way around, in <a class=cls href="../pages/lesson-drive.html#code-Robot"><code>Robot</code></a>.</p>
 <h3 id="the-right-wheel-turns">The right wheel turns<a class=anchor href="#the-right-wheel-turns" aria-label="Link to this part">#</a></h3>
 <p>If a different wheel moves than you expect, two motors have each other's name or port.</p>
 <h3 id="now-on-the-floor">Now on the floor<a class=anchor href="#now-on-the-floor" aria-label="Link to this part">#</a></h3>
 <p>Push the stick left. The robot must slide left without turning. If it turns or stays in place, two wheels are swapped, or the rollers do not form an X when you look from above.</p>
 </div>
 <h2 id="measure-your-top-speed">Measure your top speed<a class=anchor href="#measure-your-top-speed" aria-label="Link to this part">#</a></h2>
-<p><code>MAX_SPEED</code> must match your robot, or paths will be too slow or too fast. Drive straight at full power with a full battery, look at the speed from the odometry and use that number.</p>
-<p>This one number is enough to start with. Later, <a class=cls data-c="drive.HolonomicDrive" href="../api/drive.HolonomicDrive.html"><code>HolonomicDrive</code></a> can also use a separate speed for sideways, and it knows <a href="../pages/drives.html">X-drive and H-drive</a> too.</p>
+<p><code>MAX_SPEED</code> must match your robot, or <a class=term href="../pages/words.html#w-path-chain">paths</a> will be too slow or too fast. Drive straight at full <a class=term href="../pages/words.html#w-power">power</a> with a full battery, look at the speed from the <a class=term href="../pages/words.html#w-odometry">odometry</a> and use that number.</p>
+<p>This one number is enough to start with. Later, <a class=cls href="../api/drive.HolonomicDrive.html"><code>HolonomicDrive</code></a> can also use a separate speed for sideways, and it knows <a href="../pages/drives.html">X-drive and H-drive</a> too.</p>
 <h2 id="drive-as-seen-from-the-field">Drive as seen from the field<a class=anchor href="#drive-as-seen-from-the-field" aria-label="Link to this part">#</a></h2>
-<p>With this change, forward on the stick is always away from you, however the robot is turned. <code>heading</code> is the robot's heading on the field, <code>robotSpeeds</code> is a second <a class=cls data-c="math.ChassisSpeeds" href="../api/math.ChassisSpeeds.html"><code>ChassisSpeeds</code></a> and <code>drive</code> is <code>robot.drive</code>:</p>
-<figure class=code><figcaption><span>Inside onLoop</span><button class=copy>Copy</button></figcaption><pre><code data-example="fieldcentric"><i class=k>double</i> awayFromDriver = <i class=t>Math</i>.<i class=f>toRadians</i>(<i class=n>90.0</i>); <i class=c>// you look toward +y</i>
-sticks.<i class=f>fieldToRobotInto</i>(heading - awayFromDriver, robotSpeeds);
+<p>With this change, forward on the stick is always away from you, however the robot is turned. <a class=cls href="../pages/words.html#w-heading"><code>heading</code></a> is the robot's <a class=term href="../pages/words.html#w-heading">heading</a> on the field, <code>robotSpeeds</code> is a second <a class=cls href="../api/math.ChassisSpeeds.html"><code>ChassisSpeeds</code></a> and <code>drive</code> is <code>robot.drive</code>:</p>
+<figure class=code><figcaption><span>Inside onLoop</span><button class=copy>Copy</button></figcaption><pre><code data-example="fieldcentric"><i class=k data-h="pages/words.html#w-double">double</i> awayFromDriver = <a tabindex=-1 class=t href="../pages/words.html#w-math">Math</a>.<a tabindex=-1 class=f href="../pages/words.html#w-math-toradians">toRadians</a>(<i class=n>90.0</i>); <i class=c>// you look toward +y</i>
+sticks.<a tabindex=-1 class=f href="../api/math.ChassisSpeeds.html#fieldToRobotInto">fieldToRobotInto</a>(heading - awayFromDriver, robotSpeeds);
 drive.<i class=f>setSpeeds</i>(robotSpeeds);</code></pre></figure>
 <p><code>awayFromDriver</code> is the direction you look in when you face the field. Use 0° if that is +x, and 180° if it is −x.</p>
-<p>This needs the right start heading. Call <code>robot.odometry.startAt(…)</code> in <code>onStart()</code> with the robot's real position, and drive only once <code>isReady()</code> is true.</p>
+<p>This needs the right start heading. Call <code>robot.odometry.startAt(…)</code> in <a class=cls href="../api/hardware.KodiOpMode.html#onStart"><code>onStart()</code></a> with the robot's real position, and drive only once <code>isReady()</code> is true.</p>
 <div class=next><a href="../pages/ideas.html"><small>Back</small>How Pursuit works</a><a class=fwd href="../pages/lesson-position.html"><small>Next</small>2. Know where the robot is</a></div><p class=made>Kodikas Pursuit Reimagined, <a href="https://kodikas.site/">Kodikas Robotics #24032</a>. <a href="../pages/about.html">MIT licence</a> · <a href="https://github.com/UrsacheMihai/kodikas-kodipursuit">GitHub</a></p></main><aside aria-label="On this page"><b>On this page</b><a class=l2 href="#try-it-first">Try it first</a><a class=l2 href="#the-drive-subsystem">The drive subsystem</a><a class=l2 href="#put-the-robot-together">Put the robot together</a><a class=l2 href="#the-teleop">The TeleOp</a><a class=l2 href="#check-the-wheels">Check the wheels</a><a class=l3 href="#all-four-wheels-turn-forward">All four wheels turn forward</a><a class=l3 href="#the-right-wheel-turns">The right wheel turns</a><a class=l3 href="#now-on-the-floor">Now on the floor</a><a class=l2 href="#measure-your-top-speed">Measure your top speed</a><a class=l2 href="#drive-as-seen-from-the-field">Drive as seen from the field</a></aside></div><script src="../pages/data.js"></script><script src="../pages/site.js"></script></body></html>

@@ -10,24 +10,6 @@ function all(q, at) { return Array.prototype.slice.call((at || document).querySe
 function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
 function esc(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
 
-/* A class page is in English. For a Romanian reader its menu leads back to the Romanian guides. */
-if (document.body.classList.contains('api') && window.NAV) {
-  all('#side a').forEach(function (a, i) { a.href = root + window.NAV[i][0]; a.textContent = window.NAV[i][1]; });
-  all('#side .group').forEach(function (g) { $('b', g).textContent = window.NAV[all('#side a').indexOf($('a', g))][2]; });
-  all('main a').forEach(function (a) {
-    var url = a.getAttribute('href').replace('../pages/', 'ro/pages/'), page = window.NAV.filter(function (n) { return n[0] === url; })[0];
-    if (url.indexOf('ro/') === 0) a.href = root + url;
-    if (page && a.closest('.used')) { a.textContent = page[1]; a.lang = 'ro'; }
-  });
-  [['.skip', 'Skip to the text'], ['#find span', 'Search'], ['aside b', 'On this page'], ['.made a[href*=about]', 'MIT licence'], ['.copy', 'Copy'], ['.copyfile', 'Copy whole file']].forEach(function (p) { all(p[0]).forEach(function (e, i) { if (!i || p[0].indexOf('.copy') === 0) { e.textContent = T(p[1]); e.lang = 'ro'; } }); });
-  [['#menu', 'Open the list of pages'], ['.logo', 'Pursuit, first page'], ['#theme', 'Change between light and dark'], ['#side', 'All pages'], ['aside', 'On this page']].forEach(function (p) { $(p[0]).setAttribute('aria-label', T(p[1])); $(p[0]).lang = 'ro'; });
-  $('.logo').href = root + 'ro/index.html';
-  var lang = $('#lang');
-  /* With storage the same class page opens again with the English menu, without it the English list of classes. */
-  lang.onclick = function () { try { localStorage.setItem('pursuit-lang', 'en'); } catch (e) { return true; } location.reload(); return false; };
-  lang.textContent = 'EN'; lang.href = root + 'pages/classes.html'; lang.lang = lang.hreflang = 'en'; lang.setAttribute('aria-label', 'English');
-}
-
 /* ---------- theme, menu, copy ---------- */
 $('#theme').onclick = function () {
   var now = document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
@@ -67,24 +49,49 @@ function spy() {
 }
 if (toc.length) { addEventListener('scroll', spy, {passive: true}); spy(); }
 
-/* ---------- cards for class names ---------- */
-var card = document.createElement('div');
+/* ---------- cards ---------- */
+/* Every link to a page, a part of a page, a class, a method or a word shows the line that the search has for it. */
+var card = document.createElement('div'), entries = {}, base = new URL(root || './', location.href).href, wait = 0, shown = null;
 card.id = 'card'; card.hidden = true; card.setAttribute('role', 'tooltip'); document.body.appendChild(card);
-function showCard(e) {
-  var a = e.target.closest && e.target.closest('a.cls');
-  if (!a || !a.dataset.c) return;
-  card.innerHTML = '<b>' + esc(a.dataset.c) + '</b>' + esc((window.CARDS[a.dataset.c] || '').replace(/`/g, ''));
-  card.hidden = false;
-  var r = a.getBoundingClientRect(), h = card.offsetHeight, w = card.offsetWidth;
-  card.style.left = clamp(r.left, 12, document.documentElement.clientWidth - w - 12) + scrollX + 'px';
-  card.style.top = (r.top > h + 80 ? r.top - h - 8 : r.bottom + 8) + scrollY + 'px';
+window.INDEX.forEach(function (e) { if (!entries[e[2]]) entries[e[2]] = e; });
+function entryOf(a) {
+  if (a.dataset.h) return entries[a.dataset.h];
+  var url = a.href.split('?')[0];
+  return url.indexOf(base) === 0 ? entries[decodeURIComponent(url.slice(base.length)).replace(/^$|\/$/, function (s) { return s + 'index.html'; })] : null;
+}
+function brief(text) {
+  if (text.length <= 230) return text;
+  var cut = text.slice(0, 230), end = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('? '));
+  return end > 90 ? cut.slice(0, end + 1) : cut.slice(0, cut.lastIndexOf(' ')) + '…';
+}
+function showCard(a) {
+  var e = entryOf(a);
+  if (!e || !e[3]) return;
+  card.innerHTML = '<b>' + esc(e[0]) + '</b><small>' + esc(e[1]) + '</small>' + (e[4] ? '<code>' + esc(e[4]) + '</code>' : '') + '<p>' + esc(brief(e[3])) + '</p>';
+  card.hidden = false; shown = a;
+  var r = a.getClientRects()[0] || a.getBoundingClientRect(), h = card.offsetHeight, w = card.offsetWidth, wide = document.documentElement.clientWidth;
+  var beside = a.closest('#side') && r.right + w + 24 < wide;
+  card.style.left = (beside ? r.right + 12 : clamp(r.left, 12, wide - w - 12)) + scrollX + 'px';
+  card.style.top = (beside ? clamp(r.top, 70, Math.max(70, innerHeight - h - 12)) : r.top > h + 80 ? r.top - h - 8 : r.bottom + 8) + scrollY + 'px';
   a.setAttribute('aria-describedby', 'card');
 }
-function hideCard() { card.hidden = true; }
-document.addEventListener('mouseover', showCard);
-document.addEventListener('focusin', showCard);
-document.addEventListener('mouseout', hideCard);
+function hideCard() { clearTimeout(wait); card.hidden = true; if (shown) shown.removeAttribute('aria-describedby'); shown = null; }
+/* A finger has no hover: a tap on a word of an example shows its card, a tap on a link opens the link. */
+var finger = false;
+function overCard(e) {
+  var a = e.target.closest && e.target.closest(finger ? '[data-h]' : 'a[href]:not(.anchor):not(.skip):not(.logo):not([role=option]),[data-h]');
+  if (a === shown && a) return;
+  hideCard();
+  if (a) wait = setTimeout(function () { showCard(a); }, e.type === 'focusin' ? 0 : 140);
+}
+document.addEventListener('mouseover', overCard);
+document.addEventListener('focusin', overCard);
 document.addEventListener('focusout', hideCard);
+document.addEventListener('mouseleave', hideCard);
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape') hideCard(); });
+document.addEventListener('pointerdown', function (e) { finger = e.pointerType === 'touch'; hideCard(); }, true);
+document.addEventListener('pointermove', function (e) { finger = e.pointerType === 'touch'; }, {passive: true, capture: true});
+addEventListener('scroll', hideCard, {passive: true, capture: true});
 
 /* ---------- search ---------- */
 var box = document.createElement('dialog');

@@ -127,7 +127,15 @@ td:first-child{min-width:8.5em}
 #hits .none{padding:20px 14px;white-space:normal}
 #search footer{border-top:1px solid var(--line);padding:9px 20px;font-size:14px;color:var(--soft)}
 #card{position:absolute;z-index:30;width:min(330px,calc(100vw - 24px));background:var(--ink);color:var(--paper);padding:12px 16px;border-radius:6px;font-size:15px;line-height:1.45;pointer-events:none}
-#card b{display:block;font-family:var(--mono)}
+#card b{font-family:var(--mono);overflow-wrap:anywhere}
+#card small{margin-left:.7em;opacity:.75}
+#card code{display:block;margin-top:4px;font:13px/1.45 var(--mono);opacity:.85;overflow-wrap:anywhere;background:none;padding:0;color:inherit}
+#card p{margin:4px 0 0}
+a.term{color:inherit;text-decoration:underline dotted var(--soft);text-underline-offset:.22em}
+a.term:hover{text-decoration-color:var(--hot);text-decoration-style:solid}
+pre a,td code a{text-decoration:none}
+pre a:hover,pre [data-h]:hover,td code a:hover{text-decoration:underline dotted}
+.mark{position:relative;top:-90px}
 
 .demo{margin:0 0 2em;background:var(--deep);color:#fff;border-radius:18px;padding:20px;--line:#ffffff50;font-size:16px;line-height:1.45}
 .demo svg{display:block;width:100%;height:auto;touch-action:none;user-select:none}
