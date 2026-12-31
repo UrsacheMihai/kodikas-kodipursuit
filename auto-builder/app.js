@@ -30,6 +30,7 @@ var KINDS = {
   accel: {of: function () { return unit === 'cm' ? 1 : INCH; }, digits: 2, step: .1, name: function () { return unit === 'cm' ? 'm/s²' : 'in/s²'; }},
   angle: {of: function () { return 1; }, digits: 1, step: 1, name: function () { return '°'; }},
   turning: {of: function () { return 1; }, digits: 0, step: 10, name: function () { return '°/s'; }},
+  share: {of: function () { return .01; }, digits: 0, step: 5, name: function () { return '%'; }},
   seconds: {of: function () { return 1; }, digits: 2, step: .1, name: function () { return 's'; }}
 };
 function show(v, kind) { return v === null ? '' : String(+(v / kind.of()).toFixed(kind.digits)); }
@@ -89,7 +90,7 @@ function describe(q, b) {
   if (q.type === 'wait') return q.sec + ' s';
   if (q.type === 'action') return (q.name || T('no name yet')) + (q.sec ? ', ' + q.sec + ' s' : '');
   var s = T('to') + ' (' + len(q.x) + ', ' + len(q.y) + ') ' + KINDS.length.name() + ', ' + T(q.curve ? 'curve' : 'straight');
-  s += ', ' + (q.look === 'tangent' ? T('along the path') : q.look === 'point' ? T('at a point') : T('looks to {0}°', [deg(b.end)]));
+  s += ', ' + (q.look === 'tangent' ? T('along the path') : q.look === 'back' ? T('backwards along the path') : q.look === 'point' ? T('at a point') : T('looks to {0}°', [deg(b.end)]));
   return s + (A.passes(auto, auto.steps.indexOf(q)) ? ', ' + T('without a stop') : '');
 }
 function edit(i, key, make, led) { return function (v) { change(function (a) { make(a.steps[i], v, a); }, key, led); }; }
@@ -103,12 +104,12 @@ function stepForm(i, at) {
     out.push(el('div', {class: 'row'}, [num(T('x, to the right'), 'length', 'x'), num(T('y, up'), 'length', 'y')]));
     out.push(seg(T('Path'), [[false, T('Straight')], [true, T('Curve')]], q.curve, edit(i, '', function (s, v) { if (v && !s.curve) { s.a0 = b.dir; s.a1 = b.dir; s.k0 = s.k1 = 1; } s.curve = v; }), id + 'curve'));
     if (q.curve) out.push(el('div', {class: 'row'}, [num(T('Leaves toward'), 'angle', 'a0', false, i), num(T('Arrives toward'), 'angle', 'a1', false, i)]), hint(T('Drag the two squares on the field to bend the curve. A longer arm makes a wider bend.')));
-    out.push(el('label', {}, [T('The robot looks'), el('select', {'data-f': id + 'look', onchange: function () { var v = this.value; edit(i, '', function (s) { if (v === 'linear' && s.look !== 'linear') s.h = A.angle(b.end); s.look = v; })(); }}, [['tangent', 'along the path'], ['constant', 'the same way as before'], ['linear', 'and turns evenly to'], ['point', 'at a point']].map(function (o) { return el('option', {value: o[0], selected: q.look === o[0], text: T(o[1])}); }))]));
+    out.push(el('label', {}, [T('The robot looks'), el('select', {'data-f': id + 'look', onchange: function () { var v = this.value; edit(i, '', function (s) { if (v === 'linear' && s.look !== 'linear') s.h = A.angle(b.end); s.look = v; })(); }}, [['tangent', 'along the path'], ['back', 'backwards along the path'], ['constant', 'the same way as before'], ['linear', 'and turns evenly to'], ['point', 'at a point']].slice(0, auto.robot.drive === 'tank' ? 2 : 5).map(function (o) { return el('option', {value: o[0], selected: q.look === o[0], text: T(o[1])}); }))]));
     if (q.look === 'linear') out.push(el('div', {class: 'row'}, [num(T('Heading at the end'), 'angle', 'h')]));
     if (q.look === 'point') out.push(el('div', {class: 'row'}, [num(T('Point x'), 'length', 'px'), num(T('Point y'), 'length', 'py')]));
     var can = A.canPass(auto, i);
     out.push(seg(T('At the end'), [[false, T('Stop')], [true, T('Drive through'), !can]], can && q.through, edit(i, '', function (s, v) { s.through = v; }), id + 'through'));
-    if (!can) out.push(hint(T('The robot can only drive through when another drive follows and one of the two is a curve.')));
+    if (!can) out.push(hint(T(auto.robot.drive === 'tank' ? 'The robot can only drive through when another drive follows, one of the two is a curve and both go forward or both backwards.' : 'The robot can only drive through when another drive follows and one of the two is a curve.')));
     out.push(num(T('Slower here (empty: normal speed)'), 'speed', 'speed', true));
     if (q.events.length) out.push(el('div', {class: 'lab', text: T('On the way')}));
     q.events.forEach(function (e, n) {
@@ -155,17 +156,31 @@ function drawSteps() {
     (q.type === 'action' ? [q] : q.events || []).forEach(function (e) { if (e.name && !seen['_' + e.name]) { seen['_' + e.name] = true; used.appendChild(el('option', {value: e.name})); } });
   });
   put(clear($('add')), {}, [hint(auto.steps.length ? T('Add after step {0}:', [place() || T('Start')]) : T('Add:'))].concat(['drive', 'turn', 'wait', 'action'].map(function (t) { return el('button', {type: 'button', 'data-f': 'add' + t, text: T(KIND[t]), onclick: function () { add(t); }}); }),
-    [hint(T('Double-click the field to drive there. Drag the round points to move them.')), hint(T('POLLEN first for now. More NECTAR support is coming soon.')), auto.steps.length ? null : plain(T('Show the example'), function () { sel = null; change(function () { auto = A.example(); }); }, 'example')]));
+    [hint(T('Double-click the field to drive there. Drag the round points to move them.')), hint(T('POLLEN first for now. More NECTAR support is coming soon.')), auto.steps.length ? null : plain(T('Show the example'), function () { sel = null; change(function () { auto = A.example(auto.robot.drive); }); }, 'example')]));
   if (reveal) { reveal = false; var s = list.querySelector('.sel'); if (s && innerWidth > 860) s.scrollIntoView({block: 'nearest'}); }
 }
 
 /* ---------- robot and field ---------- */
+var DRIVES = [['mecanum', 'Mecanum'], ['x', 'X-drive'], ['h', 'H-drive'], ['tank', 'Tank']];
+/* Takes values into the robot of the Auto. A tank drive changes drives that would need to move sideways. */
+function setRobot(values) {
+  /* the untouched example becomes the one that fits the drive */
+  function steps(a) { return JSON.stringify([a.start, a.steps]); }
+  var fits = values.drive === 'tank' ? 'tank' : 'mecanum';
+  if ((fits === 'tank') !== (auto.robot.drive === 'tank') && steps(auto) === steps(A.tidy(A.example(auto.robot.drive)))) { sel = null; change(function (a) { var e = A.example(fits); a.start = e.start; a.steps = e.steps; Object.keys(values).forEach(function (k) { a.robot[k] = values[k]; }); }); return 0; }
+  var many = values.drive === 'tank' ? auto.steps.filter(function (q) { return !A.alongOnly(q); }).length : 0;
+  change(function (a) { Object.keys(values).forEach(function (k) { a.robot[k] = values[k]; }); });
+  if (many) toast(T('A tank drive only looks along its path. Changed drives: {0}. Undo brings them back.', [many]));
+  return many;
+}
 function drawRobotTab() {
   var r = auto.robot, box = clear($('p-robot'));
   function f(label, kind, name) { return field(label, kind, r[name], function (v) { change(function (a) { a.robot[name] = v; }); }, 'robot' + name); }
   put(box, {}, [el('h2', {text: T('Robot')}), hint(T('These are example numbers. Measure your own robot, or the times will be wrong.')),
+    el('label', {}, [T('Drive of the robot'), el('select', {'data-f': 'robotdrive', onchange: function () { setRobot({drive: this.value}); }}, DRIVES.map(function (o) { return el('option', {value: o[0], selected: r.drive === o[0], text: T(o[1])}); }))]),
+    r.drive === 'tank' ? hint(T('It cannot move sideways. Every drive goes along its path, forward or backwards.')) : null,
     el('div', {class: 'row'}, [f(T('Length'), 'length', 'length'), f(T('Width'), 'length', 'width')]), el('div', {class: 'row'}, [f(T('Top speed in Auto'), 'speed', 'speed'), f(T('Turning speed'), 'turning', 'turn')]),
-    el('div', {class: 'row'}, [f(T('Acceleration'), 'accel', 'accel'), f(T('Braking'), 'accel', 'brake')]), f(T('Give up on a drive after'), 'seconds', 'limit'),
+    el('div', {class: 'row'}, [f(T('Acceleration'), 'accel', 'accel'), f(T('Braking'), 'accel', 'brake')]), r.drive === 'mecanum' || r.drive === 'h' ? field(T('Speed sideways, compared with forward (empty: the same)'), 'share', r.side, function (v) { change(function (a) { a.robot.side = v; }); }, 'robotside', true) : null, f(T('Give up on a drive after'), 'seconds', 'limit'),
     seg(T('After that, the Auto'), [['stop', T('Ends')], ['go', T('Goes on')]], auto.stuck, function (v) { change(function (a) { a.stuck = v; }); }, 'stuck'),
     hint(T('If the Auto goes on, the next step runs from the wrong place, for example a shot.')),
     el('h2', {text: T('Field')}), seg(T('Drawing'), [['season', 'BIOBUZZ 2026–2027'], ['empty', T('Empty field')]], auto.field, function (v) { change(function (a) { a.field = v; }); drawField(); }, 'drawing'),
@@ -180,23 +195,32 @@ var JAVA = /(\/\*[\s\S]*?\*\/|\/\/[^\n]*)|("(?:\\.|[^"\\\n])*")|(@\w+)|\b(\d[\d.
 function paint(code) { var pre = el('pre', {tabindex: 0}), from = 0; code.replace(JAVA, function (all) { var at = arguments[arguments.length - 2], kind; for (kind = 1; kind < 8 && arguments[kind] === undefined; kind++); if (at > from) pre.appendChild(document.createTextNode(code.slice(from, at))); pre.appendChild(el('i', {class: ' csanktf'.charAt(kind), text: all})); from = at + all.length; return all; }); pre.appendChild(document.createTextNode(code.slice(from))); return pre; }
 function download(name, content, type) { var u = URL.createObjectURL(new Blob([content], {type: type})), a = el('a', {href: u, download: name}); document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 5000); }
 function drawCode() {
-  var code = C[library](auto), name = C.className(auto.name) + '.java', tips = [], drives = auto.steps.filter(function (q) { return q.type === 'drive'; }), box = clear($('p-code'));
+  var kind = auto.robot.drive, no = C.unfit(library, kind), code = no ? '' : C[library](auto), name = C.className(auto.name) + '.java', tips = [], drives = auto.steps.filter(function (q) { return q.type === 'drive'; }), box = clear($('p-code'));
   function tip(s, more) { tips.push(el('p', {text: s})); if (more) tips.push(more); }
-  if (library === 'kodi') tip(T('Needs Pursuit 2.3.1 and the classes Robot, FollowPath and WaitSeconds from the lessons.'), el('p', {}, [el('a', {href: docs('pages/lesson-path.html'), text: T('Open the lesson')})]));
+  function link(page, s) { return el('p', {}, [el('a', {href: docs('pages/' + page + '.html'), text: T(s)})]); }
+  var choose = seg(T('Library'), [['kodi', 'Pursuit'], ['pedro', 'Pedro Pathing'], ['road', 'Road Runner']], library, function (v) { library = v; write('library', v); later(); }, 'library');
+  if (no) { put(box, {}, [choose, el('div', {class: 'box'}, [el('p', {text: T(no)})])]); return; }
+  if (library === 'kodi' && kind === 'tank') tip(T('Needs Pursuit 2.3.1, the classes Robot and WaitSeconds from the lessons, and FollowTankPath and TurnTank from the page about the tank drive. In Robot, write Drive instead of MecanumDrive and create a TankDrive.'), link('tank', 'Open the page about the tank drive'));
+  else if (library === 'kodi') {
+    tip(T('Needs Pursuit 2.3.1 and the classes Robot, FollowPath and WaitSeconds from the lessons.'), link('lesson-path', 'Open the lesson'));
+    if (kind !== 'mecanum') tip(T('In Robot and FollowPath, write Drive instead of MecanumDrive, and create your drive with HolonomicDrive.'), link('drives', 'Open the page about drives'));
+  }
+  if (library === 'pedro' && kind === 'h') tip(T('Pedro Pathing has no class for an H-drive. You need your own class that implements Drivetrain.'));
+  if (library !== 'kodi' && kind === 'x') tip(T('An X-drive uses the mecanum class of this library, because its wheels are mixed the same way. Tune it for your robot.'));
   if (library === 'pedro') { tip(T('Needs Pedro Pathing 3.0.2 and your own tuned Constants class from its Quickstart. Pedro Pathing takes its speeds from there, not from this page.')); if (drives.some(function (q) { return q.speed !== null; })) tip(T('This code leaves out your slower speeds. Set speeds in your Constants class.')); }
   if (library === 'road') {
     if (drives.length) tip(T('Road Runner does not give up on a drive. A blocked robot keeps pushing until the Auto ends.'));
-    tip(T('Needs Road Runner 1.0 and the tuned MecanumDrive class from its Quickstart.'));
+    tip(T(kind === 'tank' ? 'Needs Road Runner 1.0 and the tuned TankDrive class from its Quickstart.' : 'Needs Road Runner 1.0 and the tuned MecanumDrive class from its Quickstart.'));
     var at = A.walk(auto), far = Math.max.apply(null, [0].concat(auto.steps.map(function (q, i) { return q.type === 'drive' ? A.strayed(q, at[i]) : 0; })));
     if (far > .01) tip(T('Road Runner chooses the length of the arms itself. Its path differs from your drawing by up to {0}.', [len(far) + ' ' + KINDS.length.name()]), plain(T('Fit the drawing to Road Runner'), function () { change(function (a) { a.steps.forEach(function (q) { if (q.type === 'drive') q.k0 = q.k1 = 1; }); }); }, 'fit'));
     if (drives.some(function (q) { return q.look === 'point'; })) tip(T('Road Runner cannot look at a point. It turns evenly to the last direction instead.'));
     if (auto.steps.some(function (q, i) { return A.passes(auto, i); })) tip(T('Road Runner turns smoothly between drives without a stop, so the robot may look a little different on the way.'));
-    if (auto.steps.some(function (q, i) { return q.type === 'drive' && q.look === 'tangent' && !(i > 0 && A.passes(auto, i - 1)) && Math.abs(P.wrap((at[i].out - at[i].h) * RAD)) > .5 * RAD; })) tip(T('Road Runner turns on the spot before a drive that looks along the path.'));
+    if (auto.steps.some(function (q, i) { return q.type === 'drive' && A.alongOnly(q) && !(i > 0 && A.passes(auto, i - 1)) && Math.abs(P.wrap((at[i].out + (q.look === 'back' ? 180 : 0) - at[i].h) * RAD)) > .5 * RAD; })) tip(T('Road Runner turns on the spot before a drive that looks along the path.'));
   }
   var same = Object.create(null); auto.steps.forEach(function (q) { (q.type === 'action' ? [q] : q.events || []).forEach(function (e) { var m = C.methodName(e.name); same[m] = same[m] || []; if (same[m].indexOf(e.name) < 0) same[m].push(e.name); }); });
   Object.keys(same).forEach(function (m) { if (same[m].length > 1) tip(T('Two actions become the same method {0}(): {1}', [m, same[m].join(', ')])); });
   var pre = paint(code);
-  put(box, {}, [seg(T('Library'), [['kodi', 'Pursuit'], ['pedro', 'Pedro Pathing'], ['road', 'Road Runner']], library, function (v) { library = v; write('library', v); later(); }, 'library'), el('div', {class: 'box'}, tips),
+  put(box, {}, [choose, el('div', {class: 'box'}, tips),
     el('figure', {class: 'code'}, [el('figcaption', {}, [el('span', {text: 'TeamCode / ' + name}), plain(T('Copy'), function () { copy(code, pre); }, 'copy'), plain(T('Download'), function () { download(name, code, 'text/x-java-source'); }, 'download')]), pre]),
     hint(T('Try it slowly first, with free space around the robot and a finger on STOP. The screen shows a simulation, not your robot.'))]);
 }
@@ -276,6 +300,7 @@ function shape(x, y, h) { return 'M' + A.corners(x, y, h, auto.robot.length, aut
 function frame() { return sim.frames[Math.max(0, Math.min(sim.frames.length - 1, Math.round(time / P.DT)))]; }
 function moveRobot() {
   var f = frame(), L = auto.robot.length, c = Math.cos(f[3]), s = Math.sin(f[3]), W2 = auto.robot.width * .4, hits = [[L / 2, W2], [L / 2, -W2], [L / 2 - .035, -W2], [L / 2 - .035, W2]].map(function (p) { return X(f[1] + p[0] * c - p[1] * s) + ' ' + Y(f[2] + p[0] * s + p[1] * c); });
+  robot.childNodes[1].setAttribute('d', D.wheels(auto.robot.drive, L, auto.robot.width).map(function (w) { return 'M' + w.map(function (p) { return X(f[1] + p[0] * c - p[1] * s) + ' ' + Y(f[2] + p[0] * s + p[1] * c); }).join('L') + 'Z'; }).join(''));
   robot.firstChild.setAttribute('d', shape(f[1], f[2], f[3])); robot.firstChild.setAttribute('fill', auto.start.x < F / 2 ? '#8c1d18' : '#1f3a99'); robot.lastChild.setAttribute('d', 'M' + hits.join('L') + 'Z');
   $('clock').textContent = T('{0} of {1} s', [time.toFixed(1), sim.total.toFixed(1)]);
   $('scrub').value = time; $('scrub').setAttribute('aria-valuetext', time.toFixed(1) + ' s');
@@ -333,7 +358,7 @@ function keys(e, id) {
 }
 function build() {
   svg = sv('svg', {viewBox: -SIDE + ' ' + -EDGE + ' ' + (F + 2 * SIDE) + ' ' + VIEW, role: 'group'}); ground = sv('g', {'pointer-events': 'none'}); paths = sv('g'); grips = sv('g');
-  robot = sv('g', {'pointer-events': 'none'}, [sv('path', {'fill-opacity': .85, stroke: '#fff', 'stroke-width': .012}), sv('path', {fill: '#7ddc8a'})]);
+  robot = sv('g', {'pointer-events': 'none'}, [sv('path', {'fill-opacity': .85, stroke: '#fff', 'stroke-width': .012}), sv('path', {fill: '#12171a', 'fill-opacity': .75}), sv('path', {fill: '#7ddc8a'})]);
   put(svg, {}, [ground, robot, paths, grips]); $('field').appendChild(svg);
   svg.addEventListener('pointerdown', function (e) {
     var g = e.target.closest && e.target.closest('.grab'); if (!g || e.button) return; var id = g.getAttribute('data-g'), p = point(e), c = g.querySelector('.hit');
@@ -362,7 +387,7 @@ function speak() {
 }
 function openFile(file) {
   if (!file) return; if (file.size > 5e6) { toast(T('This is not an Auto file from this page.')); return; }
-  file.text().then(function (s) { var a = null, raw = null; try { raw = JSON.parse(s); a = A.inspect(raw); } catch (e) { a = null; } if (raw && raw.kind === 'kodi-pursuit-robot' && raw.version === 1) { change(function (q) { ['length', 'width', 'speed', 'accel', 'brake', 'turn', 'limit'].forEach(function (k) { q.robot[k] = raw[k]; }); }); setTab('robot'); toast(T('Robot opened')); return; } if (!a || !a.auto) { toast(T('This is not an Auto file from this page.')); return; }
+  file.text().then(function (s) { var a = null, raw = null; try { raw = JSON.parse(s); a = A.inspect(raw); } catch (e) { a = null; } if (raw && raw.kind === 'kodi-pursuit-robot' && raw.version === 1) { var own = {}; ['drive', 'side', 'length', 'width', 'speed', 'accel', 'brake', 'turn', 'limit'].forEach(function (k) { own[k] = raw[k]; }); var many = setRobot(own); setTab('robot'); if (!many) toast(T('Robot opened')); return; } if (!a || !a.auto) { toast(T('This is not an Auto file from this page.')); return; }
     take(a, function (a) { play(false); sel = null; time = 0; change(function () { auto = a; }); drawField(); toast(T('Opened {0}', [a.name])); }); }, function () { toast(T('This is not an Auto file from this page.')); });
 }
 function save() { download((C.className(auto.name) || 'Auto') + '.json', JSON.stringify(auto, null, 1) + '\n', 'application/json'); }

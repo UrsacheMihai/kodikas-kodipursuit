@@ -2,7 +2,7 @@
 (function (root) {
 'use strict';
 var P = root.KodiPath, wrap = P.wrap, clamp = P.clamp, RAD = Math.PI / 180;
-var FIELD = 3.5857, AUTO_SECONDS = 30, MOST_STEPS = 60, MOST_EVENTS = 8, MOST_SEGMENTS = 16;
+var DRIVES = ['mecanum', 'x', 'h', 'tank'], FIELD = 3.5857, AUTO_SECONDS = 30, MOST_STEPS = 60, MOST_EVENTS = 8, MOST_SEGMENTS = 16;
 
 /* The 2026-2027 field, seen from above with the audience at the bottom. Meters from the bottom left corner. */
 var SEASON = {
@@ -33,8 +33,8 @@ function clean(raw) {
   if (!raw || typeof raw !== 'object' || raw.kind !== 'kodi-pursuit-auto' || raw.version !== 1 || !Array.isArray(raw.steps)) return null;
   var r = raw.robot || {}, s = raw.start || {};
   replaced(raw.robot !== undefined && (!raw.robot || typeof raw.robot !== 'object'));
-  return {kind: 'kodi-pursuit-auto', version: 1, name: words(raw.name, 'My Auto') || 'My Auto', field: one(raw.field, ['season', 'empty']), stuck: one(raw.stuck, ['stop', 'go']),
-    robot: {length: num(r.length, .15, .7, .43), width: num(r.width, .15, .7, .43), speed: num(r.speed, .1, 4, 1.3), accel: num(r.accel, .2, 10, 2), brake: num(r.brake, .2, 10, 2), turn: num(r.turn, 20, 700, 220), limit: num(r.limit, 1, 30, 5)},
+  return fit({kind: 'kodi-pursuit-auto', version: 1, name: words(raw.name, 'My Auto') || 'My Auto', field: one(raw.field, ['season', 'empty']), stuck: one(raw.stuck, ['stop', 'go']),
+    robot: {drive: one(r.drive, DRIVES), side: r.side === null || r.drive === 'x' || r.drive === 'tank' ? null : num(r.side, .2, 1, null), length: num(r.length, .15, .7, .43), width: num(r.width, .15, .7, .43), speed: num(r.speed, .1, 4, 1.3), accel: num(r.accel, .2, 10, 2), brake: num(r.brake, .2, 10, 2), turn: num(r.turn, 20, 700, 220), limit: num(r.limit, 1, 30, 5)},
     start: {x: num(need(s.x), 0, FIELD, .9), y: num(need(s.y), 0, FIELD, .3), h: angle(need(s.h), 90)},
     steps: some(raw.steps, function (q) { return q && ['drive', 'turn', 'wait', 'action'].indexOf(q.type) >= 0; }, MOST_STEPS, 'kinds').map(function (q) {
       if (q.type === 'turn') return {type: 'turn', h: angle(need(q.h), 0)};
@@ -42,9 +42,18 @@ function clean(raw) {
       if (q.type === 'action') return {type: 'action', name: words(need(q.name), 'action'), sec: num(need(q.sec), 0, 30, 1)};
       replaced(q.events !== undefined && !Array.isArray(q.events));
       return {type: 'drive', x: num(need(q.x), 0, FIELD, 1), y: num(need(q.y), 0, FIELD, 1), curve: yes(q.curve), a0: angle(q.a0, 0), k0: num(q.k0, .1, 5, 1), a1: angle(q.a1, 0), k1: num(q.k1, .1, 5, 1),
-        look: one(q.look, ['tangent', 'constant', 'linear', 'point']), h: angle(q.h, 0), px: num(q.px, 0, FIELD, FIELD / 2), py: num(q.py, 0, FIELD, FIELD / 2), through: yes(q.through), speed: q.speed === null ? null : num(q.speed, .1, 4, null),
+        look: one(q.look, ['tangent', 'back', 'constant', 'linear', 'point']), h: angle(q.h, 0), px: num(q.px, 0, FIELD, FIELD / 2), py: num(q.py, 0, FIELD, FIELD / 2), through: yes(q.through), speed: q.speed === null ? null : num(q.speed, .1, 4, null),
         events: some(Array.isArray(q.events) ? q.events : [], function (e) { return e && typeof e === 'object'; }, MOST_EVENTS, 'events').map(function (e) { return {name: words(need(e.name), 'action'), before: num(need(e.before), 0, 6, .3)}; })};
-    })};
+    })});
+}
+/* A tank drive only looks along its path or backwards. Takes the one that is closer to what was drawn. */
+function alongOnly(q) { return q.type !== 'drive' || q.look === 'tangent' || q.look === 'back'; }
+function fit(auto) {
+  if (auto.robot.drive === 'tank') auto.steps.forEach(function (q, i) {
+    if (alongOnly(q)) return; var b = walk(auto)[i];
+    q.look = Math.abs(wrap((b.end - (q.look === 'constant' ? b.out : b.into)) * RAD)) > Math.PI / 2 ? 'back' : 'tangent'; replaced(true);
+  });
+  return auto;
 }
 /* Reads a file and tells what does not fit: {auto, lost: list of [words, values], empty when everything fits}. */
 function inspect(raw) {
@@ -55,8 +64,21 @@ function inspect(raw) {
     ['Actions on the way left out, because a drive has at most {1}: {0}', [l.events, MOST_EVENTS]], ['Values that were missing or not allowed and are replaced: {0}', [l.values]]
   ].filter(function (p) { return p[1][0] > 0; })};
 }
-function example() {
-  return clean({kind: 'kodi-pursuit-auto', version: 1, name: 'Example', field: 'season', robot: {}, start: {x: .9, y: .218, h: 90}, steps: [
+function example(drive) {
+  if (drive === 'tank') return clean({kind: 'kodi-pursuit-auto', version: 1, name: 'Example', field: 'season', robot: {drive: 'tank'}, start: {x: .9, y: .218, h: 90}, steps: [
+    {type: 'drive', x: 1, y: .75, curve: true, a0: 90, a1: 70, look: 'tangent', events: [{name: 'speed up shooter', before: .3}]},
+    {type: 'action', name: 'shoot', sec: 2.5},
+    {type: 'turn', h: 125},
+    {type: 'drive', x: .75, y: 2.1, curve: true, a0: 125, a1: 80, look: 'tangent', through: true, events: [{name: 'intake on', before: .1}]},
+    {type: 'drive', x: 1.19, y: 3.2, curve: true, a0: 80, a1: 90, look: 'tangent', speed: .8},
+    {type: 'wait', sec: 1.5},
+    {type: 'drive', x: .85, y: 2.45, curve: true, a0: -90, a1: -130, look: 'back'},
+    {type: 'turn', h: -40},
+    {type: 'action', name: 'shoot', sec: 2.5},
+    {type: 'turn', h: -20},
+    {type: 'drive', x: .32, y: 2.65, look: 'back', curve: false}
+  ]});
+  return clean({kind: 'kodi-pursuit-auto', version: 1, name: 'Example', field: 'season', robot: {drive: drive}, start: {x: .9, y: .218, h: 90}, steps: [
     {type: 'drive', x: 1.05, y: .62, curve: true, a0: 90, a1: 60, look: 'linear', h: 60, events: [{name: 'speed up shooter', before: .3}]},
     {type: 'action', name: 'shoot', sec: 2.5},
     {type: 'drive', x: .8, y: 2.6, curve: true, a0: 150, a1: 60, k0: 1.2, look: 'linear', h: 60, through: true, events: [{name: 'intake on', before: .1}]},
@@ -81,6 +103,7 @@ function walk(auto) {
       b.out = q.curve ? q.a0 : b.dir; b.into = q.curve ? q.a1 : b.dir;
       x = q.x; y = q.y;
       if (q.look === 'tangent') h = b.into;
+      if (q.look === 'back') h = angle(angle(b.into) + 180);
       if (q.look === 'linear') h = q.h;
       if (q.look === 'point') h = Math.hypot(q.px - x, q.py - y) > .01 ? Math.atan2(q.py - y, q.px - x) / RAD : b.into;
       b.end = h;
@@ -90,7 +113,7 @@ function walk(auto) {
   return out;
 }
 /* Only two drives with at least one curve between them can be driven through without a corner. */
-function canPass(auto, i) { var a = auto.steps[i], b = auto.steps[i + 1]; return !!(a && b && a.type === 'drive' && b.type === 'drive' && (a.curve || b.curve)); }
+function canPass(auto, i) { var a = auto.steps[i], b = auto.steps[i + 1]; return !!(a && b && a.type === 'drive' && b.type === 'drive' && (a.curve || b.curve) && (auto.robot.drive !== 'tank' || a.look === b.look)); }
 function passes(auto, i) { return canPass(auto, i) && auto.steps[i].through; }
 /* Keeps the direction the same on both sides of a point that is driven through. "led" is the step whose handle was just moved. */
 function tidy(auto, led) {
@@ -124,7 +147,7 @@ function plan(auto) {
   return legs;
 }
 function run(auto) {
-  var legs = plan(auto), sim = P.simulate({x: auto.start.x, y: auto.start.y, h: wrap(auto.start.h * RAD)}, legs, 90, auto.stuck === 'stop');
+  var legs = plan(auto), sim = P.simulate({x: auto.start.x, y: auto.start.y, h: wrap(auto.start.h * RAD)}, legs, 90, auto.stuck === 'stop', auto.robot);
   sim.legs = legs;
   sim.times = legs.map(function (l, i) { return sim.times[i] || [sim.total, sim.total]; });
   /* time of every single step, also inside a leg that is driven through */
@@ -163,13 +186,18 @@ function check(auto, sim) {
     /* touching a Flower to collect from it is fine */
     if (auto.field === 'season' && !flower[i] && SEASON.flowers.some(function (o) { return inFlower(o, f[1], f[2], f[3], r.length, r.width) > .01; })) { flower[i] = true; say(i, 'The robot hits a Flower.'); }
   });
+  if (r.drive === 'tank') sim.legs.forEach(function (l, n) {
+    if (!l.segs || l.turn || sim.late.indexOf(n) >= 0) return; var f = null, end = l.segs[l.segs.length - 1].curve.at(1);
+    for (var k = sim.frames.length - 1; k >= 0 && !f; k--) if (sim.frames[k][5] === n) f = sim.frames[k];
+    var off = f ? Math.hypot(f[1] - end[0], f[2] - end[1]) : 0; if (off > .06) say(l.steps[l.steps.length - 1], 'The robot stops {0} cm beside the end point, because a tank drive cannot move sideways.', [Math.round(off * 100)]);
+  });
   sim.late.forEach(function (n) { say(sim.legs[n].steps[0], auto.stuck === 'stop' ? 'The robot does not arrive within {0} s. The Auto ends here.' : 'The robot does not arrive within {0} s and goes on with the next step.', [r.limit]); });
   auto.steps.forEach(function (q, i) {
     var b = at[i];
     if (q.type === 'turn' && Math.abs(Math.abs(wrap((q.h - b.h) * RAD)) - Math.PI) < .02 || q.type === 'drive' && q.look === 'linear' && Math.abs(Math.abs(wrap((q.h - b.h) * RAD)) - Math.PI) < .02) say(i, 'Half a turn can go left or right. Use 175° instead of 180° to choose the side.');
     if (q.type !== 'drive') return;
     if (b.chord < .02) say(i, 'This drive has no length. Move its end point.');
-    var first = i === 0 || !passes(auto, i - 1), away = q.look === 'tangent' ? b.out : q.look === 'point' ? Math.atan2(q.py - b.y, q.px - b.x) / RAD : b.h;
+    var first = i === 0 || !passes(auto, i - 1), away = q.look === 'tangent' ? b.out : q.look === 'back' ? b.out + 180 : q.look === 'point' ? Math.atan2(q.py - b.y, q.px - b.x) / RAD : b.h;
     if (first && b.chord >= .02 && Math.abs(wrap((away - b.h) * RAD)) > 25 * RAD) say(i, 'The robot starts this drive turned {0}° away. Add a Turn before it.', [Math.round(Math.abs(wrap((away - b.h) * RAD)) / RAD)]);
     q.events.forEach(function (e) { if (!e.name) say(i, 'An action on the way has no name.'); });
   });
@@ -193,5 +221,5 @@ function mirror(auto, how) {
   auto.steps.forEach(function (q) { if (q.type === 'turn') q.h = H(q.h); if (q.type === 'drive') { q.x = X(q.x); q.y = Y(q.y); q.a0 = H(q.a0); q.a1 = H(q.a1); q.h = H(q.h); q.px = X(q.px); q.py = Y(q.py); } });
   return auto;
 }
-root.KodiAuto = {inspect: inspect, FIELD: FIELD, SEASON: SEASON, AUTO_SECONDS: AUTO_SECONDS, MOST_STEPS: MOST_STEPS, MOST_EVENTS: MOST_EVENTS, RAD: RAD, clean: clean, example: example, empty: empty, angle: angle, walk: walk, canPass: canPass, passes: passes, tidy: tidy, curveOf: curveOf, plan: plan, run: run, check: check, strayed: strayed, mirror: mirror, corners: corners};
+root.KodiAuto = {DRIVES: DRIVES, alongOnly: alongOnly, inspect: inspect, FIELD: FIELD, SEASON: SEASON, AUTO_SECONDS: AUTO_SECONDS, MOST_STEPS: MOST_STEPS, MOST_EVENTS: MOST_EVENTS, RAD: RAD, clean: clean, example: example, empty: empty, angle: angle, walk: walk, canPass: canPass, passes: passes, tidy: tidy, curveOf: curveOf, plan: plan, run: run, check: check, strayed: strayed, mirror: mirror, corners: corners};
 })(window);

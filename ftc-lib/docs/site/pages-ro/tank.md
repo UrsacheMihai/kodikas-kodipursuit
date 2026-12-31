@@ -42,7 +42,7 @@ Când traseul trece de la mers înainte la mers cu spatele, sau are un colț mai
 
 @code tankturn
 
-Se rotește pe drumul mai scurt. Folosește comanda după un traseu, ca să țintești sau să privești spre un perete.
+Se rotește pe drumul mai scurt. Ultima valoare spune cât de repede se poate roti, la început `PathConstraints.DEFAULT`. Folosește comanda după un traseu, ca să țintești sau să privești spre un perete.
 
 ## La ce să te aștepți
 

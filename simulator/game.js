@@ -12,7 +12,7 @@ function one(v, list) { return list.indexOf(v) >= 0 ? v : list[0]; }
 /* Round example numbers, not a real robot. */
 function robot(raw) {
   var r = raw && typeof raw === 'object' ? raw : {};
-  return {kind: 'kodi-pursuit-robot', version: 1,
+  return {kind: 'kodi-pursuit-robot', version: 1, drive: one(r.drive, A.DRIVES),
     length: num(r.length, .15, .7, .43), width: num(r.width, .15, .7, .43), high: num(r.high, .05, .73, .4), speed: num(r.speed, .1, 4, 1.5), accel: num(r.accel, .2, 10, 3), brake: num(r.brake, .2, 10, 3), turn: num(r.turn, 20, 700, 270), side: num(r.side, .2, 1, .8), limit: num(r.limit, 1, 30, 5),
     aim: one(r.aim, ['turret', 'body', 'driver']), exit: num(r.exit, .05, .73, .35), near: num(r.near, 20, 85, 65), away: num(r.away, 20, 85, 50), shot: num(r.shot, 2, 20, 9), spin: num(r.spin, 0, 1, .3), turns: one(r.turns, ['back', 'top']), wide: num(r.wide, 0, 15, 1.5), uneven: num(r.uneven, 0, 20, 2), rate: num(r.rate, .2, 10, 2), lead: r.lead !== false,
     mouth: num(r.mouth, .05, .7, .3), take: num(r.take, .2, 15, 4), nectar: r.nectar !== false, flowers: r.flowers !== false, place: r.place !== false};
@@ -34,9 +34,11 @@ function dice(seed) {
 }
 
 /* ---------- start of a match ---------- */
+/* A tank robot cannot run an Auto that needs to move sideways or to look elsewhere. */
+function canRun(cfg, auto) { return cfg.drive !== 'tank' || auto.steps.every(A.alongOnly); }
 function Game(cfg, set, auto, seed) {
   this.cfg = robot(cfg); this.set = setup(set); this.rnd = dice(seed === undefined ? 1 : seed); this.table = B.table(this.cfg);
-  this.auto = this.set.mode === 'full' && this.set.auto === 'file' && auto ? A.clean(auto) : null;
+  this.auto = this.set.mode === 'full' && this.set.auto === 'file' && auto && canRun(this.cfg, auto) ? A.clean(auto) : null;
   this.tick = 0; this.time = 0; this.phase = this.set.mode === 'full' ? 'auto' : this.set.mode; this.over = false;
   this.faults = {}; this.hidden = null; this.marks = []; this.frames = []; this.states = []; this.last = {}; this.shots = []; this.news = [];
   this.input = {x: 0, y: 0, turn: 0, slow: false, shoot: false, eject: false}; this.intake = false; this.trim = 0;
@@ -104,22 +106,28 @@ Game.prototype = {
 
   /* ---------- driving ---------- */
   drive: function (q, on) {
-    var b = this.bot, c = this.cfg, weak = this.has('battery') ? .65 : 1, f, l, w, k = (c.length + c.width) / 2, top = c.speed * weak;
-    if (q.meters) { f = q.x; l = q.y; w = q.turn; var much = Math.hypot(f / top, l / (top * c.side)); if (much > 1) { f /= much; l /= much; } }
+    var b = this.bot, c = this.cfg, weak = this.has('battery') ? .65 : 1, f, l, w, k = (c.length + c.width) / 2, top = c.speed * weak, tank = c.drive === 'tank', side = c.drive === 'x' ? 1 : c.side, much;
+    if (q.meters) { f = q.x; l = q.y; w = q.turn; much = tank ? Math.abs(f) / top + Math.abs(w) / (c.turn * RAD * weak) : P.strain(c.drive, f / top, l / (top * side)); if (much > 1) { f /= much; l /= much; if (tank) w /= much; } }
     else {
       var X = q.x, Y = q.y, big = Math.hypot(X, Y); if (big > 1) { X /= big; Y /= big; }
-      if (this.set.centric === 'field') { var s = this.set.side === 'red' ? 1 : -1, gx = Y * s, gy = -X * s, ch = Math.cos(this.est.h), sh = Math.sin(this.est.h); f = gx * ch + gy * sh; l = -gx * sh + gy * ch; } else { f = Y; l = -X; }
-      w = q.turn; var sum = Math.abs(f) + Math.abs(l) + Math.abs(w), go = (q.slow ? .4 : 1) / Math.max(1, sum); f *= go * c.speed; l *= go * c.speed * c.side; w *= go * c.turn * RAD;
+      if (tank) { f = Y; l = 0; } /* both sticks to the side turn it */
+      else if (this.set.centric === 'field') { var s = this.set.side === 'red' ? 1 : -1, gx = Y * s, gy = -X * s, ch = Math.cos(this.est.h), sh = Math.sin(this.est.h); f = gx * ch + gy * sh; l = -gx * sh + gy * ch; } else { f = Y; l = -X; }
+      w = tank ? clamp(q.turn - X, -1, 1) : q.turn; var sum = c.drive === 'h' ? Math.max(Math.abs(f) + Math.abs(w), Math.abs(l)) : Math.abs(f) + Math.abs(l) + Math.abs(w), go = (q.slow ? .4 : 1) / Math.max(1, sum); f *= go * c.speed; l *= go * c.speed * side; w *= go * c.turn * RAD;
     }
     this.aimAt();
     if (on && q.shoot && c.aim === 'body' && this.load.length) w = clamp(7 * this.turnLeft, -c.turn * RAD, c.turn * RAD);
-    var speed = Math.hypot(f, l); if (speed > top) { f *= top / speed; l *= top / speed; } w = clamp(w, -c.turn * RAD * weak, c.turn * RAD * weak);
-    if (this.has('motor')) { /* the front left wheel turns freely, so the other three pull the robot away */
+    var speed = c.drive === 'h' ? P.strain('h', f, l / side) : Math.hypot(f, l); if (speed > top) { f *= top / speed; l *= top / speed; } w = clamp(w, -c.turn * RAD * weak, c.turn * RAD * weak);
+    if (this.has('motor') && (tank || c.drive === 'h')) { /* one motor has to pull the whole left side, assumed to reach 60 percent */
+      var half = c.speed / (c.turn * RAD), lost = .4 * (f - half * w); f -= lost / 2; w += lost / (2 * half);
+    } else if (this.has('motor')) { /* the front left wheel turns freely, so the other three pull the robot away */
       var fr = f + l + k * w, bl = f + l - k * w, br = f - l + k * w; f = (fr + bl + br) / 4; l = (fr + bl - br) / 4; w = (fr - bl + br) / (4 * k);
     }
     var ch2 = Math.cos(b.h), sh2 = Math.sin(b.h), gox = f * ch2 - l * sh2, goy = f * sh2 + l * ch2, keep = 1 - Math.exp(-TICK / .1), dx = (gox - b.vx) * keep, dy = (goy - b.vy) * keep, d = Math.hypot(dx, dy), most = (gox * b.vx + goy * b.vy >= b.vx * b.vx + b.vy * b.vy ? c.accel : c.brake) * weak * TICK;
     if (d > most) { dx *= most / d; dy *= most / d; }
-    b.vx += dx; b.vy += dy; b.w += (w - b.w) * keep;
+    if (tank) { /* it always moves the way it looks */
+      var v = b.vx * ch2 + b.vy * sh2, dv = (f - v) * keep; most = (f * v >= v * v ? c.accel : c.brake) * weak * TICK; v += clamp(dv, -most, most); b.w += (w - b.w) * keep;
+      var to = b.h + b.w * TICK; b.vx = v * Math.cos(to); b.vy = v * Math.sin(to);
+    } else { b.vx += dx; b.vy += dy; b.w += (w - b.w) * keep; }
     var x = b.x, y = b.y, h = b.h; b.x += b.vx * TICK; b.y += b.vy * TICK; b.h = wrap(b.h + b.w * TICK); this.keepIn(b);
     this.sense(b.x - x, b.y - y, wrap(b.h - h));
     /* the turret turns at 360 degrees per second */
@@ -342,7 +350,7 @@ function Runner(game) { this.g = game; this.legs = A.plan(game.auto); this.n = -
 Runner.prototype = {
   next: function () {
     var me = this, leg = this.legs[++this.n]; this.from = this.g.time; this.act = ''; this.follow = null; this.ejecting = this.ejecting || 0; if (!leg) return;
-    if (leg.segs) this.follow = new P.Follower(leg.segs, function (e) { me.does(meaning(e.name)); });
+    if (leg.segs) this.follow = P.follow(leg, this.g.cfg.drive, function (e) { me.does(meaning(e.name)); });
     else { var q = this.g.auto.steps[leg.steps[0]]; if (q.type === 'action') { this.act = meaning(q.name); this.does(this.act); } }
   },
   does: function (what) { var g = this.g; if (what === 'on') g.intake = true; if (what === 'off') g.intake = false; if (what === 'shoot') this.shooting = true; if (what === 'hold') this.shooting = false; if (what === 'place') this.placing = true; if (what === 'eject') this.ejecting = g.time + 1; if (what === 'keep') this.ejecting = 0; },
@@ -395,5 +403,5 @@ function phaseAt(mode, t) {
   if (mode === 'free') return ['free', t]; if (mode === 'teleop') return t < TELEOP ? ['teleop', TELEOP - t] : ['settle', 0];
   return t < AUTO ? ['auto', AUTO - t] : t < AUTO + PAUSE ? ['pause', AUTO + PAUSE - t] : t < AUTO + PAUSE + TELEOP ? ['teleop', AUTO + PAUSE + TELEOP - t] : ['settle', 0];
 }
-root.KodiGame = {Game: Game, Tape: Tape, TICK: TICK, MOST: MOST, FAULTS: FAULTS, robot: robot, openRobot: openRobot, setup: setup, openMatch: openMatch, phaseAt: phaseAt, meaning: meaning};
+root.KodiGame = {Game: Game, Tape: Tape, TICK: TICK, MOST: MOST, FAULTS: FAULTS, robot: robot, canRun: canRun, openRobot: openRobot, setup: setup, openMatch: openMatch, phaseAt: phaseAt, meaning: meaning};
 })(window);

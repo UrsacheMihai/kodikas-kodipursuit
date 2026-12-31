@@ -1,5 +1,5 @@
 # Simulator
-> Condu un robot pe terenul acestui sezon, trage, marchează și revezi meciul. Merge în browser, pentru orice robot FTC cu roți mecanum.
+> Condu un robot pe terenul acestui sezon, trage, marchează și revezi meciul. Merge în browser, pentru roboți cu șasiu mecanum, X, H sau tank.
 
 [Deschide simulatorul](https://kodikas-pursuit-reimagined.kodikas.site/simulator/)
 
@@ -11,7 +11,7 @@ Deocamdată totul este gândit întâi pentru POLLEN. NECTAR-ul merge într-un m
 
 ## 1. Descrie robotul tău
 
-Deschide **Robot** și scrie dimensiunile, vitezele, lansatorul și intake-ul robotului tău. Numerele pe care le găsești acolo sunt doar exemple. **Salvează robotul** îți dă un fișier pe care îl deschide și [constructorul de Auto](auto-builder). Lansatorul poate da mingii [backspin sau topspin](spin).
+Deschide **Robot**, alege șasiul și scrie dimensiunile, vitezele, lansatorul și intake-ul robotului tău. Numerele pe care le găsești acolo sunt doar exemple. **Salvează robotul** îți dă un fișier pe care îl deschide și [constructorul de Auto](auto-builder). Lansatorul poate da mingii [backspin sau topspin](spin).
 
 ## 2. Alege ce joci
 
@@ -21,7 +21,7 @@ Deschide **Robot** și scrie dimensiunile, vitezele, lansatorul și intake-ul ro
 | TeleOp | doar cele 2 minute |
 | Antrenament | fără cronometru |
 
-Într-un meci întreg, **Rulează un Auto** pornește Auto-ul desenat în [constructorul de Auto](auto-builder). Acțiunile lui merg aici dacă numele spune ce fac: `shoot`, `intake on`, `intake off`, `eject` sau `place`.
+Într-un meci întreg, **Rulează un Auto** pornește Auto-ul desenat în [constructorul de Auto](auto-builder). Un robot cu șasiu tank poate rula doar un Auto desenat pentru tank. Acțiunile lui merg aici dacă numele spune ce fac: `shoot`, `intake on`, `intake off`, `eject` sau `place`.
 
 ## 3. Condu
 
@@ -39,6 +39,7 @@ Deschide **Robot** și scrie dimensiunile, vitezele, lansatorul și intake-ul ro
 | Reglează ținta la stânga sau la dreapta | Z X | D-pad |
 | Pauză | P | Start / Options |
 
+- Un șasiu tank nu poate merge lateral. A și D îl rotesc, la fel ca Q și E.
 - Trage din partea în care este deschisă celula ridicată. După fiecare înclinare este partea cealaltă.
 - Ca să golești o floare, du partea din față a robotului la ea cu intake-ul pornit.
 - Aruncările pot rata. Mingile se rostogolesc, iar cele care ies din teren revin după 10 secunde.
@@ -62,6 +63,7 @@ Terenul, cronometrul și punctele vin din manualul BIOBUZZ, versiunea TU09. Rest
 - Greutatea mingilor, aerul, săriturile și rostogolirea sunt presupuse.
 - O minge care intră în deschidere rămâne înăuntru.
 - Ești singur pe teren. POLLEN-ul celor trei roboți lipsă se află în zonele de încărcare, cum spune manualul.
+- Cu un motor mort, celălalt motor de pe acea parte a unui șasiu H sau tank ajunge tot la 60% din viteză. Numărul acesta este presupus.
 - Greșelile de joc nu se punctează.
 
 :::warn

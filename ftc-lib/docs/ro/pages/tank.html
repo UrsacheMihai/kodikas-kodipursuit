@@ -124,7 +124,7 @@ public final class FollowTankPath implements Command {
 <i class=t>Command</i> routine = <i class=t>Commands</i>.<i class=f>sequence</i>(
         <i class=t>Commands</i>.<i class=f>waitUntil</i>(odometry::isReady),
         <i class=k>new</i> <i class=t>FollowTankPath</i>(drive, odometry, path, scheduler),
-        <i class=k>new</i> <i class=t>TurnTank</i>(drive, odometry, <i class=t>Math</i>.<i class=f>toRadians</i>(<i class=n>90</i>)));</code></pre></figure>
+        <i class=k>new</i> <i class=t>TurnTank</i>(drive, odometry, <i class=t>Math</i>.<i class=f>toRadians</i>(<i class=n>90</i>), <i class=t>PathConstraints</i>.DEFAULT));</code></pre></figure>
 <h2 id="incotro-priveste">Încotro privește<a class=anchor href="#incotro-priveste" aria-label="Link către această parte">#</a></h2>
 <p>Un șasiu tank are doar două variante pentru fiecare segment:</p>
 <div class=table><table><tr><th>Metodă</th><th>Robotul</th></tr><tr><td><code>withHeadingTangent()</code></td><td>merge înainte de-a lungul traseului. Aceasta este varianta implicită.</td></tr><tr><td><code>withBackwardsHeading()</code></td><td>merge cu spatele de-a lungul traseului</td></tr></table></div>
@@ -145,11 +145,14 @@ public final class TurnTank implements Command {
     private final Drive drive;
     private final Odometry odometry;
     private final double headingRad;
+    private final PathConstraints limits;
 
-    TurnTank(Drive drive, Odometry odometry, double headingRad) {
+    TurnTank(Drive drive, Odometry odometry, double headingRad,
+            PathConstraints limits) {
         this.drive = drive;
         this.odometry = odometry;
         this.headingRad = headingRad;
+        this.limits = limits;
     }
 
     @Override
@@ -159,7 +162,7 @@ public final class TurnTank implements Command {
 
     @Override
     public void init() {
-        follower.startTurn(headingRad, PathConstraints.DEFAULT);
+        follower.startTurn(headingRad, limits);
     }
 
     @Override
@@ -187,11 +190,14 @@ public final class TurnTank implements Command {
     <i class=k>private</i> <i class=k>final</i> <i class=t>Drive</i> drive;
     <i class=k>private</i> <i class=k>final</i> <i class=t>Odometry</i> odometry;
     <i class=k>private</i> <i class=k>final</i> <i class=k>double</i> headingRad;
+    <i class=k>private</i> <i class=k>final</i> <i class=t>PathConstraints</i> limits;
 
-    <i class=t>TurnTank</i>(<i class=t>Drive</i> drive, <i class=t>Odometry</i> odometry, <i class=k>double</i> headingRad) {
+    <i class=t>TurnTank</i>(<i class=t>Drive</i> drive, <i class=t>Odometry</i> odometry, <i class=k>double</i> headingRad,
+            <i class=t>PathConstraints</i> limits) {
         <i class=k>this</i>.drive = drive;
         <i class=k>this</i>.odometry = odometry;
         <i class=k>this</i>.headingRad = headingRad;
+        <i class=k>this</i>.limits = limits;
     }
 
     <i class=a>@Override</i>
@@ -201,7 +207,7 @@ public final class TurnTank implements Command {
 
     <i class=a>@Override</i>
     <i class=k>public</i> <i class=k>void</i> <i class=f>init</i>() {
-        follower.<i class=f>startTurn</i>(headingRad, <i class=t>PathConstraints</i>.DEFAULT);
+        follower.<i class=f>startTurn</i>(headingRad, limits);
     }
 
     <i class=a>@Override</i>
@@ -223,7 +229,7 @@ public final class TurnTank implements Command {
         drive.<i class=f>setSpeeds</i>(wanted);
     }
 }</code></pre></figure>
-<p>Se rotește pe drumul mai scurt. Folosește comanda după un traseu, ca să țintești sau să privești spre un perete.</p>
+<p>Se rotește pe drumul mai scurt. Ultima valoare spune cât de repede se poate roti, la început <a class=cls data-c="pursuit.PathConstraints" href="../../api/pursuit.PathConstraints.html#DEFAULT"><code>PathConstraints.DEFAULT</code></a>. Folosește comanda după un traseu, ca să țintești sau să privești spre un perete.</p>
 <h2 id="la-ce-sa-te-astepti">La ce să te aștepți<a class=anchor href="#la-ce-sa-te-astepti" aria-label="Link către această parte">#</a></h2>
 <ul><li><b>Privește greșit la început:</b> se rotește întâi pe loc. De la 60° în sus nu merge deloc.</li><li><b>Îl împinge cineva:</b> virează înapoi spre traseu, dacă a mai rămas destul traseu.</li><li><b>Se oprește lângă punct:</b> se oprește în dreptul punctului final și privește de-a lungul traseului. Distanța laterală rămâne. <code>getDistanceToEndM</code> îți spune cât de mare este.</li><li><b>Îl blochează ceva:</b> la finalul unui traseu sau într-o rotire renunță după 1,25 secunde. La mijlocul traseului încearcă în continuare, așa că dă-i comenzii o limită de timp cu <a class=cls data-c="command.Commands" href="../../api/command.Commands.html#race"><code>Commands.race</code></a>, ca în <a href="../../ro/pages/lesson-path.html">lecția despre trasee</a>.</li></ul>
 <div class="box note"><p>Fă ultimii 30 până la 50 cm ai traseului drepți. Astfel robotul are loc să revină pe traseu înainte să se oprească.</p>

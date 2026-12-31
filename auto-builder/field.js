@@ -50,5 +50,14 @@ function hive(red, blue) {
   });
   return out;
 }
-root.KodiField = {RED: RED, BLUE: BLUE, POLLEN: '#ffe100', EDGE: '#6b5d00', floor: floor, flowers: flowers, hive: hive};
+/* The wheels of a robot seen from above, as shapes around its middle, x to the front. */
+function wheels(drive, L, W) {
+  function wheel(x, y, long, wide, turn) { var c = Math.cos(turn), s = Math.sin(turn); return [[1, 1], [1, -1], [-1, -1], [-1, 1]].map(function (p) { var u = p[0] * long / 2, v = p[1] * wide / 2; return [x + u * c - v * s, y + u * s + v * c]; }); }
+  var x = L / 2 - .075, y = W / 2 - .03, out = [], q = Math.PI / 4;
+  if (drive === 'tank') return [wheel(0, y, L - .06, .04, 0), wheel(0, -y, L - .06, .04, 0)];
+  [[1, 1], [1, -1], [-1, 1], [-1, -1]].forEach(function (p) { out.push(drive === 'x' ? wheel(p[0] * (L / 2 - .055), p[1] * (W / 2 - .055), .08, .03, -p[0] * p[1] * q) : wheel(p[0] * x, p[1] * y, .1, .04, 0)); });
+  if (drive === 'h') out.push(wheel(0, 0, .03, .1, 0));
+  return out;
+}
+root.KodiField = {wheels: wheels, RED: RED, BLUE: BLUE, POLLEN: '#ffe100', EDGE: '#6b5d00', floor: floor, flowers: flowers, hive: hive};
 })(window);

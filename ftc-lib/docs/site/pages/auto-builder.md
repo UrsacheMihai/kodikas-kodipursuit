@@ -1,5 +1,5 @@
 # Auto builder
-> Draw an Auto on the field, try it on the screen and take the Java code with you. It runs in the browser, for any FTC robot with mecanum drive.
+> Draw an Auto on the field, try it on the screen and take the Java code with you. It runs in the browser, for robots with mecanum, X, H or tank drive.
 
 [Open the Auto builder](https://kodikas-pursuit-reimagined.kodikas.site/auto-builder/)
 
@@ -14,6 +14,16 @@ A file can have up to 60 steps, with 8 actions on each drive. If something in a 
 ## 1. Describe your robot
 
 Open **Robot and field** and enter the size, speeds and accelerations of your own robot. The numbers you find there are only examples. To measure yours, drive in a straight line at the speed you want in Auto and read it from the [position](position) of the robot. You can also open a robot file from the [Simulator](tools).
+
+**Drive of the robot** changes how the robot moves on the page and which code you get:
+
+| Drive | On the page |
+|---|---|
+| Mecanum, H-drive | moves in every direction. If you enter the speed sideways, the robot is slower there. |
+| X-drive | moves in every direction with the same speed |
+| Tank | only drives along its path, forward or backwards |
+
+When you change a finished Auto to tank, each drive that looked another way now looks along its path. The page then shows where you have to add a Turn. **Undo** brings the old Auto back.
 
 ## 2. Add the steps
 
@@ -36,13 +46,13 @@ Every point also works with the keyboard: reach it with Tab, then use the arrow 
 
 Each drive has a few choices of its own:
 
-- **The robot looks** along the path, the same way as before, evenly toward a new direction, or at a point.
+- **The robot looks** along the path, backwards along the path, the same way as before, evenly toward a new direction, or at a point. A tank drive has only the first two.
 - **Drive through** goes on to the next drive without a stop. One of the two must be a curve.
 - **Add an action on the way** starts something before the robot arrives, for example the intake 30 cm before the end.
 
 ## 3. Read the warnings
 
-The page plays the Auto with the same follower as Pursuit. It tells you when the robot would hit a wall or a foot of the Hive, when a drive takes too long and when the Auto needs more than 30 seconds.
+The page plays the Auto with the same follower as Pursuit. It tells you when the robot would hit a wall or a foot of the Hive, when a drive takes too long and when the Auto needs more than 30 seconds. With a tank drive it also tells you when the robot stops beside the end point.
 
 :::warn
 This is a simulation. A real robot slips, is less exact and usually takes longer. Leave a few seconds free at the end.
@@ -58,7 +68,16 @@ Open **Code**, choose your library and copy the file into `TeamCode`. It is a co
 |---|---|---|
 | Pursuit 2.3.1 | `Robot`, `FollowPath` and `WaitSeconds` from the [lessons](lesson-path) | Drives with the speeds from the page. |
 | Pedro Pathing 3.0.2 | your tuned `Constants` class from the [Quickstart](https://github.com/Pedro-Pathing/Quickstart) | Takes its speeds from `Constants`, not from the page. |
-| Road Runner 1.0 | your tuned `MecanumDrive` class from the [Quickstart](https://github.com/acmerobotics/road-runner-quickstart) | Chooses the length of the arms itself. The page says how far that is from your drawing and can fit the drawing to it. |
+| Road Runner 1.0 | your tuned `MecanumDrive` or `TankDrive` class from the [Quickstart](https://github.com/acmerobotics/road-runner-quickstart) | Chooses the length of the arms itself. The page says how far that is from your drawing and can fit the drawing to it. |
+
+What else you need depends on the drive:
+
+| Drive | Pursuit | Pedro Pathing | Road Runner |
+|---|---|---|---|
+| Mecanum | nothing more | nothing more | nothing more |
+| X-drive | [`HolonomicDrive`](drives) in `Robot` | its mecanum class, tuned for your robot | `MecanumDrive`, tuned for your robot |
+| H-drive | [`HolonomicDrive`](drives) in `Robot` | your own class that implements `Drivetrain` | not possible |
+| Tank | [`TankDrive`, `FollowTankPath` and `TurnTank`](tank) | not possible | `TankDrive` |
 
 The code for Pursuit and Pedro Pathing gives up on a drive after the time you choose, so a blocked robot does not push forever. What happens then is your choice under **Robot and field**:
 

@@ -42,7 +42,7 @@ When a path changes between forward and backwards, or has a corner of more than 
 
 @code tankturn
 
-It turns the short way round. Use it after a path to aim or to look at a wall.
+It turns the short way round. The last value sets how fast it may turn, `PathConstraints.DEFAULT` for a start. Use it after a path to aim or to look at a wall.
 
 ## What to expect
 

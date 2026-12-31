@@ -29,7 +29,7 @@ Other changes you can notice:
 
 **Changed in the tools with 2.3.0.** When a drive takes too long, an Auto from the [Auto builder](auto-builder#4-take-the-code) now ends instead of going on from the wrong place. You can change that. Files you exported earlier still go on, so export them again. The tools also tell you when a file does not fit or the browser cannot keep your work.
 
-**New in the Simulator.** The launcher can give the ball [topspin](spin) too.
+**New in the tools.** The [Auto builder](auto-builder) and the [Simulator](tools) know mecanum, X, H and tank drives. The launcher in the Simulator can give the ball [topspin](spin) too. `TurnTank` from the [tank page](tank#turn-on-the-spot) now takes its limits as the last value.
 
 **New in 2.2.0.** Ready-made drives for [mecanum, X-drive and H-drive](drives). Your code does not need changes.
 

@@ -61,7 +61,7 @@ function drawMatch() {
       teleop ? null : seg(T('During Auto'), [['none', T('Stand still')], ['file', T('Run an Auto')], ['hand', T('I drive')]], set.auto, function (v) { change('auto', v); }, 'auto'),
       teleop || set.auto !== 'hand' ? null : hint(T('Only for practice. In a real match nobody may drive in Auto.')),
       teleop || set.auto !== 'file' ? null : el('div', {class: 'box'}, autoBox()),
-      seg(T('Pushing the stick forward moves the robot'), [['field', T('away from you')], ['robot', T('where it looks')]], set.centric, function (v) { change('centric', v); }, 'centric'),
+      robot.drive === 'tank' ? hint(T('A tank drive moves forward and backward. Left and right turn it.')) : seg(T('Pushing the stick forward moves the robot'), [['field', T('away from you')], ['robot', T('where it looks')]], set.centric, function (v) { change('centric', v); }, 'centric'),
       seg(T('Look at the field from'), [['driver', T('your place')], ['audience', T('the audience')]], set.view, function (v) { change('view', v); }, 'view'),
       el('h2', {text: T('When the Hive tips')}), hint(T('The manual does not say how many balls are needed. These numbers are assumed. Test it on a real Hive.')),
       el('div', {class: 'row'}, [field(T('First TIP after'), 'balls', set.first, function (v) { change('first', v); }, 'first'), field(T('Next TIPS after'), 'balls', set.next, function (v) { change('next', v); }, 'next')])]);
@@ -77,7 +77,7 @@ function drawMatch() {
   fillTable();
 }
 function autoBox() {
-  var kids = []; if (!auto) return [el('p', {text: T('You have no Auto yet. The example runs instead. Draw your own in the Auto builder.')}), el('p', {}, [el('a', {href: '../auto-builder/index.html', text: T('Open the Auto builder')})])];
+  var kids = []; if (!G.canRun(robot, myAuto())) return [el('p', {text: T('“{0}” does not fit a tank drive, because the robot looks away from its path there. Choose the tank drive for it in the Auto builder. Until then the robot stands still in Auto.', [auto.name])}), el('p', {}, [el('a', {href: '../auto-builder/index.html', text: T('Open the Auto builder')})])]; if (!auto) return [el('p', {text: T('You have no Auto yet. The example runs instead. Draw your own in the Auto builder.')}), el('p', {}, [el('a', {href: '../auto-builder/index.html', text: T('Open the Auto builder')})])];
   kids.push(el('p', {text: T('Runs “{0}” from the Auto builder in this browser, or from a file you open here.', [auto.name])}));
   if (auto.start.x < F / 2 !== (set.side === 'red')) kids.push(el('p', {text: T('This Auto starts on the other side. Turn it by 180° for your alliance.')}), plain(T('Turn by 180°'), function () { auto = A.mirror(auto, 'rotate'); preview(); drawPanel(); }, 'half'));
   var lost = []; auto.steps.forEach(function (q) { (q.type === 'action' ? [q] : q.events || []).forEach(function (e) { if (!G.meaning(e.name) && lost.indexOf(e.name) < 0) lost.push(e.name); }); });
@@ -112,7 +112,9 @@ function drawRobot() {
   var from = A.clean(parse(read('auto')));
   put(box, {}, [hint(T('These are example numbers. Measure your own robot, or practice will feel wrong.')),
     el('h2', {text: T('Size and driving')}), el('div', {class: 'row'}, [f(T('Length'), 'length', 'length'), f(T('Width'), 'length', 'width'), f(T('Height'), 'length', 'high')]),
-    el('div', {class: 'row'}, [f(T('Top speed'), 'speed', 'speed'), f(T('Turning speed'), 'turning', 'turn')]), el('div', {class: 'row'}, [f(T('Acceleration'), 'accel', 'accel'), f(T('Braking'), 'accel', 'brake')]), f(T('Speed sideways, compared with forward'), 'share', 'side'),
+    el('label', {}, [T('Drive of the robot'), el('select', {'data-f': 'rdrive', onchange: function () { changeRobot('drive', this.value); }}, [['mecanum', 'Mecanum'], ['x', 'X-drive'], ['h', 'H-drive'], ['tank', 'Tank']].map(function (o) { return el('option', {value: o[0], selected: robot.drive === o[0], text: T(o[1])}); }))]),
+    robot.drive === 'tank' ? hint(T('A tank drive moves forward and backward. Left and right turn it.')) : null,
+    el('div', {class: 'row'}, [f(T('Top speed'), 'speed', 'speed'), f(T('Turning speed'), 'turning', 'turn')]), el('div', {class: 'row'}, [f(T('Acceleration'), 'accel', 'accel'), f(T('Braking'), 'accel', 'brake')]), robot.drive === 'mecanum' || robot.drive === 'h' ? f(T('Speed sideways, compared with forward'), 'share', 'side') : null,
     el('h2', {text: T('Launcher')}), seg(T('Who aims'), [['turret', T('A turret')], ['body', T('The robot turns')], ['driver', T('The driver')]], robot.aim, function (v) { changeRobot('aim', v); }, 'raim'),
     el('div', {class: 'row'}, [f(T('Angle at 1 m'), 'angle', 'near'), f(T('Angle at 3 m'), 'angle', 'away')]), hint(T('For a launcher with a fixed angle, enter the same number twice. The robot picks the launch speed for each distance.')),
     el('div', {class: 'row'}, [f(T('Highest launch speed'), 'speed', 'shot'), f(T('Launch height'), 'length', 'exit')]), f(T('Shots'), 'rate', 'rate'),
@@ -121,8 +123,8 @@ function drawRobot() {
     el('p', {}, [el('a', {href: docs('pages/spin.html'), text: T('More about spin')})]),
     el('div', {class: 'row'}, [f(T('Spread to the sides'), 'angle', 'wide'), f(T('Spread of the speed'), 'percent', 'uneven')]), hint(T('About 2 of 3 shots stay within the spread.')), c(T('Aims ahead while driving'), T('Without it, a moving robot misses.'), 'lead'),
     el('h2', {text: T('Intake')}), el('div', {class: 'row'}, [f(T('Width of the intake'), 'length', 'mouth'), f(T('Picks up'), 'rate', 'take')]), c(T('Takes its own NECTAR too'), '', 'nectar'), c(T('Takes POLLEN out of the Flowers'), T('Drive the front to a Flower with the intake on.'), 'flowers'), c(T('Can place into the top of a Flower'), '', 'place'),
-    el('h2', {text: T('Robot file')}), hint(T('The Auto builder opens this file too and takes size, speeds and accelerations from it.')),
-    el('div', {class: 'foot'}, [plain(T('Save robot'), function () { download('robot.json', JSON.stringify(robot, null, 1) + '\n'); }, 'rsave'), plain(T('Open robot'), function () { $('pick').click(); }, 'ropen'), from ? plain(T('Take the numbers from the Auto builder'), function () { ['length', 'width', 'speed', 'accel', 'brake', 'turn', 'limit'].forEach(function (k) { robot[k] = from.robot[k]; }); changeRobot('kind', robot.kind); toast(T('Done')); }, 'rauto') : null, plain(T('Example numbers'), function () { robot = G.robot({}); changeRobot('kind', robot.kind); }, 'rnew')]),
+    el('h2', {text: T('Robot file')}), hint(T('The Auto builder opens this file too and takes drive, size, speeds and accelerations from it.')),
+    el('div', {class: 'foot'}, [plain(T('Save robot'), function () { download('robot.json', JSON.stringify(robot, null, 1) + '\n'); }, 'rsave'), plain(T('Open robot'), function () { $('pick').click(); }, 'ropen'), from ? plain(T('Take the numbers from the Auto builder'), function () { ['drive', 'length', 'width', 'speed', 'accel', 'brake', 'turn', 'limit'].forEach(function (k) { robot[k] = from.robot[k]; }); if (from.robot.side) robot.side = from.robot.side; changeRobot('kind', robot.kind); toast(T('Done')); }, 'rauto') : null, plain(T('Example numbers'), function () { robot = G.robot({}); changeRobot('kind', robot.kind); }, 'rnew')]),
     seg(T('Units'), [['cm', T('Centimeters')], ['in', T('Inches')]], unit, function (v) { unit = v; write('unit', v); later(); }, 'units')]);
 }
 
@@ -132,7 +134,7 @@ var FAULTS = {
   wheel: ['A dead wheel was moved', 'The position drifts away a little with every turn.'],
   heading: ['The heading drifts', 'About 1.5° per second. Driving away from you slowly becomes driving to the side.'],
   battery: ['Weak battery', 'Slower driving and less launch speed.'],
-  motor: ['One drive motor is dead', 'The front left wheel turns freely and the robot pulls to one side.'],
+  motor: ['One drive motor is dead', 'It is the front left one. The robot pulls to one side.'],
   launcher: ['The launcher is too slow', 'Every shot leaves with 10% less speed.'],
   intake: ['The intake is blocked', 'It picks up nothing.']
 };
@@ -187,6 +189,7 @@ function drawBot(at, cfg, sideName, ghost, turret, intake) {
   var q = px(at.x, at.y), l = 1 / scale; pen.save(); pen.translate(q[0], q[1]); pen.rotate(way(at.h)); pen.scale(scale, -scale); pen.lineWidth = 2 * l; pen.beginPath(); pen.rect(-cfg.length / 2, -cfg.width / 2, cfg.length, cfg.width);
   if (ghost) { pen.setLineDash([6 * l, 4 * l]); pen.strokeStyle = '#4dd0e1'; pen.stroke(); pen.restore(); pen.setLineDash([]); return; }
   pen.globalAlpha = .85; pen.fillStyle = sideName === 'red' ? '#8c1d18' : '#1f3a99'; pen.fill(); pen.globalAlpha = 1; pen.strokeStyle = '#fff'; pen.stroke();
+  pen.fillStyle = 'rgba(18,23,26,.75)'; D.wheels(cfg.drive, cfg.length, cfg.width).forEach(function (w) { pen.beginPath(); w.forEach(function (p, i) { if (i) pen.lineTo(p[0], p[1]); else pen.moveTo(p[0], p[1]); }); pen.fill(); });
   pen.fillStyle = intake ? '#7ddc8a' : '#c3cbc7'; pen.fillRect(cfg.length / 2 - .03, -cfg.mouth / 2, .03, cfg.mouth);
   pen.rotate(turret); pen.beginPath(); pen.arc(0, 0, .07, 0, 2 * Math.PI); pen.fillStyle = '#20262a'; pen.fill(); pen.stroke(); pen.fillStyle = '#fff'; pen.fillRect(0, -.018, .13, .036); pen.restore();
 }
@@ -278,9 +281,9 @@ function drawPads() {
 function note(s, sec) { news = s; newsUntil = performance.now() + (sec || 3) * 1000; text('now', s); }
 function preview() { if (state !== 'setup') return; tape = null; game = new G.Game(robot, set, myAuto(), 1); far = 0; paint(); buttons(); text('now', ready()); }
 function ready() { return T('Press Start. W A S D or the left stick drives, Space or the right trigger shoots.'); }
-function myAuto() { return auto || A.example(); }
+function myAuto() { return auto || A.example(robot.drive); }
 function begin() {
-  game = new G.Game(robot, set, myAuto(), Date.now() % 1e9); G.FAULTS.forEach(function (f) { game.faults[f] = !!faults[f]; }); tape = null; state = 'live'; playing = true; last = null; far = 0; letGo(); buttons(); setTab(tab === 'keys' || tab === 'robot' ? 'match' : tab); $('field').focus({preventScroll: true}); note(T(set.mode === 'full' && set.auto !== 'hand' ? 'Auto runs. You drive after the pause.' : 'Go!')); run();
+  game = new G.Game(robot, set, myAuto(), Date.now() % 1e9); G.FAULTS.forEach(function (f) { game.faults[f] = !!faults[f]; }); tape = null; state = 'live'; playing = true; last = null; far = 0; letGo(); buttons(); setTab(tab === 'keys' || tab === 'robot' ? 'match' : tab); $('field').focus({preventScroll: true}); note(T(set.mode === 'full' && set.auto === 'file' && !game.auto ? 'This Auto does not fit a tank drive. The robot stands still.' : set.mode === 'full' && set.auto !== 'hand' ? 'Auto runs. You drive after the pause.' : 'Go!')); run();
 }
 function done() { letGo(); if (game.tick < 10) { fresh(); return; } game.finish(); var raw = game.match(), hidden = game.hidden; tape = new G.Tape(raw); tapeTime = tape.to * G.TICK; state = 'tape'; playing = false; game = null; buttons(); setTab('match'); paint(); note(T('Match over. Press Play to watch it again.') + (hidden ? ' ' + T('The surprise fault was: {0}', [T(FAULTS[hidden][0])]) : ''), 8); }
 function fresh() { letGo(); playing = false; state = 'setup'; tape = null; preview(); setTab('match'); }

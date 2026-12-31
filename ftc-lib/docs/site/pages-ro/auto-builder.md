@@ -1,5 +1,5 @@
 # Constructor de Auto
-> Desenează un Auto pe teren, încearcă-l pe ecran și ia codul Java cu tine. Merge în browser, pentru orice robot FTC cu roți mecanum.
+> Desenează un Auto pe teren, încearcă-l pe ecran și ia codul Java cu tine. Merge în browser, pentru roboți cu șasiu mecanum, X, H sau tank.
 
 [Deschide constructorul de Auto](https://kodikas-pursuit-reimagined.kodikas.site/auto-builder/)
 
@@ -14,6 +14,16 @@ Un fișier poate avea până la 60 de pași, cu 8 acțiuni pe fiecare drum. Dac�
 ## 1. Descrie robotul tău
 
 Deschide **Robot și teren** și scrie mărimea, vitezele și accelerațiile robotului tău. Numerele pe care le găsești acolo sunt doar exemple. Ca să le măsori pe ale tale, condu în linie dreaptă cu viteza dorită în Auto și citește-o din [poziția](position) robotului. Poți deschide și un fișier de robot din [simulator](tools).
+
+**Șasiul robotului** schimbă felul în care se mișcă robotul pe pagină și codul pe care îl primești:
+
+| Șasiu | Pe pagină |
+|---|---|
+| Mecanum, șasiu H | merge în orice direcție. Dacă scrii viteza laterală, robotul este mai lent acolo. |
+| Șasiu X | merge în orice direcție cu aceeași viteză |
+| Tank | merge doar de-a lungul traseului, cu fața sau cu spatele |
+
+Când treci la tank un Auto gata făcut, fiecare drum pe care robotul privea altfel devine un drum de-a lungul traseului. Pagina îți arată apoi unde trebuie să adaugi un pas Rotește. **Anulează** aduce înapoi vechiul Auto.
 
 ## 2. Adaugă pașii
 
@@ -36,13 +46,13 @@ Fiecare punct merge și de la tastatură: ajungi la el cu Tab, apoi folosești s
 
 Fiecare drum are și câteva alegeri ale lui:
 
-- **Robotul privește** de-a lungul traseului, la fel ca înainte, uniform spre o direcție nouă sau spre un punct.
+- **Robotul privește** de-a lungul traseului, cu spatele de-a lungul traseului, la fel ca înainte, uniform spre o direcție nouă sau spre un punct. Un șasiu tank le are doar pe primele două.
 - **Trece mai departe** continuă cu drumul următor fără oprire. Unul dintre cele două trebuie să fie curbă.
 - **Adaugă o acțiune pe drum** pornește ceva înainte ca robotul să ajungă, de exemplu intake-ul cu 30 cm înainte de sfârșit.
 
 ## 3. Citește avertismentele
 
-Pagina rulează Auto-ul cu același algoritm de urmărire ca Pursuit. Îți spune când robotul ar lovi un perete sau un picior al stupului (Hive), când un drum durează prea mult și când Auto-ul are nevoie de peste 30 de secunde.
+Pagina rulează Auto-ul cu același algoritm de urmărire ca Pursuit. Îți spune când robotul ar lovi un perete sau un picior al stupului (Hive), când un drum durează prea mult și când Auto-ul are nevoie de peste 30 de secunde. La un șasiu tank îți spune și când robotul se oprește lângă punctul final.
 
 :::warn
 Aceasta este o simulare. Un robot real alunecă, este mai puțin exact și de obicei durează mai mult. Lasă câteva secunde libere la sfârșit.
@@ -58,7 +68,16 @@ Deschide **Cod**, alege biblioteca și copiază fișierul în `TeamCode`. Este u
 |---|---|---|
 | Pursuit 2.3.1 | `Robot`, `FollowPath` și `WaitSeconds` din [lecții](lesson-path) | Conduce cu vitezele de pe pagină. |
 | Pedro Pathing 3.0.2 | clasa ta `Constants`, deja reglată, din [Quickstart](https://github.com/Pedro-Pathing/Quickstart) | Ia vitezele din `Constants`, nu de pe pagină. |
-| Road Runner 1.0 | clasa ta `MecanumDrive`, deja reglată, din [Quickstart](https://github.com/acmerobotics/road-runner-quickstart) | Alege singur lungimea brațelor. Pagina îți spune cât diferă de desenul tău și poate potrivi desenul cu el. |
+| Road Runner 1.0 | clasa ta `MecanumDrive` sau `TankDrive`, deja reglată, din [Quickstart](https://github.com/acmerobotics/road-runner-quickstart) | Alege singur lungimea brațelor. Pagina îți spune cât diferă de desenul tău și poate potrivi desenul cu el. |
+
+De ce mai ai nevoie depinde de șasiu:
+
+| Șasiu | Pursuit | Pedro Pathing | Road Runner |
+|---|---|---|---|
+| Mecanum | nimic în plus | nimic în plus | nimic în plus |
+| Șasiu X | [`HolonomicDrive`](drives) în `Robot` | clasa ei mecanum, reglată pentru robotul tău | `MecanumDrive`, reglată pentru robotul tău |
+| Șasiu H | [`HolonomicDrive`](drives) în `Robot` | propria ta clasă care implementează `Drivetrain` | nu se poate |
+| Tank | [`TankDrive`, `FollowTankPath` și `TurnTank`](tank) | nu se poate | `TankDrive` |
 
 Codul pentru Pursuit și Pedro Pathing renunță la un drum după timpul ales de tine, deci un robot blocat nu împinge la nesfârșit. Ce se întâmplă apoi alegi tu la **Robot și teren**:
 

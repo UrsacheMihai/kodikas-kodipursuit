@@ -418,11 +418,14 @@ public class DocLessonsTest {
         private final Drive drive;
         private final Odometry odometry;
         private final double headingRad;
+        private final PathConstraints limits;
 
-        TurnTank(Drive drive, Odometry odometry, double headingRad) {
+        TurnTank(Drive drive, Odometry odometry, double headingRad,
+                PathConstraints limits) {
             this.drive = drive;
             this.odometry = odometry;
             this.headingRad = headingRad;
+            this.limits = limits;
         }
 
         @Override
@@ -432,7 +435,7 @@ public class DocLessonsTest {
 
         @Override
         public void init() {
-            follower.startTurn(headingRad, PathConstraints.DEFAULT);
+            follower.startTurn(headingRad, limits);
         }
 
         @Override
@@ -482,7 +485,7 @@ public class DocLessonsTest {
         Command routine = Commands.sequence(
                 Commands.waitUntil(odometry::isReady),
                 new FollowTankPath(drive, odometry, path, scheduler),
-                new TurnTank(drive, odometry, Math.toRadians(90)));
+                new TurnTank(drive, odometry, Math.toRadians(90), PathConstraints.DEFAULT));
         // doc:end
         odometry.startAt(start);
         scheduler.schedule(routine);

@@ -1,5 +1,5 @@
 # Simulator
-> Drive a robot on this season's field, shoot, score and watch the match again. It runs in the browser, for any FTC robot with mecanum drive.
+> Drive a robot on this season's field, shoot, score and watch the match again. It runs in the browser, for robots with mecanum, X, H or tank drive.
 
 [Open the Simulator](https://kodikas-pursuit-reimagined.kodikas.site/simulator/)
 
@@ -11,7 +11,7 @@ POLLEN first for now. NECTAR works in a simple way, and more support is coming s
 
 ## 1. Enter your robot
 
-Open **Robot** and enter the size, speeds, launcher and intake of your own robot. The numbers you find there are only examples. **Save robot** gives you a file that the [Auto builder](auto-builder) opens too. The launcher can give the ball [backspin or topspin](spin).
+Open **Robot**, choose your drive and enter the size, speeds, launcher and intake of your own robot. The numbers you find there are only examples. **Save robot** gives you a file that the [Auto builder](auto-builder) opens too. The launcher can give the ball [backspin or topspin](spin).
 
 ## 2. Choose what to play
 
@@ -21,7 +21,7 @@ Open **Robot** and enter the size, speeds, launcher and intake of your own robot
 | TeleOp | only the 2 minutes |
 | Practice | no clock |
 
-In a whole match, **Run an Auto** plays the Auto you drew in the [Auto builder](auto-builder). Its actions work here when their names say what they do: `shoot`, `intake on`, `intake off`, `eject` or `place`.
+In a whole match, **Run an Auto** plays the Auto you drew in the [Auto builder](auto-builder). A robot with tank drive can only run an Auto drawn for a tank drive. Its actions work here when their names say what they do: `shoot`, `intake on`, `intake off`, `eject` or `place`.
 
 ## 3. Drive
 
@@ -39,6 +39,7 @@ In a whole match, **Run an Auto** plays the Auto you drew in the [Auto builder](
 | Trim the aim left or right | Z X | D-pad |
 | Pause | P | Start / Options |
 
+- A tank drive cannot move sideways. A and D turn it, just like Q and E.
 - Shoot from the side where the raised cell is open. After each TIP it is the other side.
 - To empty a Flower, drive the front of the robot to it with the intake on.
 - Shots can miss. Balls roll away, and those that leave the field come back after 10 seconds.
@@ -62,6 +63,7 @@ The field, the clock and the points come from the BIOBUZZ manual, version TU09. 
 - The weight of the balls, the air, the bounces and the rolling are assumed.
 - A ball that enters the opening stays inside.
 - You are alone on the field. The POLLEN of the three missing robots lies in the Loading Zones, as the manual says.
+- With a dead motor, the other motor on that side of an H-drive or tank drive still reaches 60% of the speed. This number is assumed.
 - Fouls are not counted.
 
 :::warn

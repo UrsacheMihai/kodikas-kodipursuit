@@ -29,7 +29,7 @@ Alte schimbări pe care le poți observa:
 
 **Schimbat în unelte odată cu 2.3.0.** Când un drum durează prea mult, un Auto din [constructorul de Auto](auto-builder#4-ia-codul) se termină, în loc să continue din locul greșit. Poți schimba asta. Fișierele exportate mai demult continuă ca înainte, așa că exportă-le din nou. Uneltele îți spun acum și când un fișier nu încape sau când browserul nu îți poate păstra munca.
 
-**Nou în simulator.** Lansatorul poate da mingii și [topspin](spin).
+**Nou în unelte.** [Constructorul de Auto](auto-builder) și [simulatorul](tools) cunosc șasiurile mecanum, X, H și tank. Lansatorul din simulator poate da mingii și [topspin](spin). `TurnTank` din [pagina tank](tank#roteste-pe-loc) primește acum limitele ca ultimă valoare.
 
 **Nou în 2.2.0.** Șasiuri gata făcute pentru [mecanum, X și H](drives). Nu trebuie să schimbi nimic în codul tău.
 

@@ -124,7 +124,7 @@ public final class FollowTankPath implements Command {
 <i class=t>Command</i> routine = <i class=t>Commands</i>.<i class=f>sequence</i>(
         <i class=t>Commands</i>.<i class=f>waitUntil</i>(odometry::isReady),
         <i class=k>new</i> <i class=t>FollowTankPath</i>(drive, odometry, path, scheduler),
-        <i class=k>new</i> <i class=t>TurnTank</i>(drive, odometry, <i class=t>Math</i>.<i class=f>toRadians</i>(<i class=n>90</i>)));</code></pre></figure>
+        <i class=k>new</i> <i class=t>TurnTank</i>(drive, odometry, <i class=t>Math</i>.<i class=f>toRadians</i>(<i class=n>90</i>), <i class=t>PathConstraints</i>.DEFAULT));</code></pre></figure>
 <h2 id="which-way-it-looks">Which way it looks<a class=anchor href="#which-way-it-looks" aria-label="Link to this part">#</a></h2>
 <p>A tank drive has only two choices for each segment:</p>
 <div class=table><table><tr><th>Method</th><th>The robot</th></tr><tr><td><code>withHeadingTangent()</code></td><td>drives forward along the path. This is the default.</td></tr><tr><td><code>withBackwardsHeading()</code></td><td>drives in reverse along the path</td></tr></table></div>
@@ -145,11 +145,14 @@ public final class TurnTank implements Command {
     private final Drive drive;
     private final Odometry odometry;
     private final double headingRad;
+    private final PathConstraints limits;
 
-    TurnTank(Drive drive, Odometry odometry, double headingRad) {
+    TurnTank(Drive drive, Odometry odometry, double headingRad,
+            PathConstraints limits) {
         this.drive = drive;
         this.odometry = odometry;
         this.headingRad = headingRad;
+        this.limits = limits;
     }
 
     @Override
@@ -159,7 +162,7 @@ public final class TurnTank implements Command {
 
     @Override
     public void init() {
-        follower.startTurn(headingRad, PathConstraints.DEFAULT);
+        follower.startTurn(headingRad, limits);
     }
 
     @Override
@@ -187,11 +190,14 @@ public final class TurnTank implements Command {
     <i class=k>private</i> <i class=k>final</i> <i class=t>Drive</i> drive;
     <i class=k>private</i> <i class=k>final</i> <i class=t>Odometry</i> odometry;
     <i class=k>private</i> <i class=k>final</i> <i class=k>double</i> headingRad;
+    <i class=k>private</i> <i class=k>final</i> <i class=t>PathConstraints</i> limits;
 
-    <i class=t>TurnTank</i>(<i class=t>Drive</i> drive, <i class=t>Odometry</i> odometry, <i class=k>double</i> headingRad) {
+    <i class=t>TurnTank</i>(<i class=t>Drive</i> drive, <i class=t>Odometry</i> odometry, <i class=k>double</i> headingRad,
+            <i class=t>PathConstraints</i> limits) {
         <i class=k>this</i>.drive = drive;
         <i class=k>this</i>.odometry = odometry;
         <i class=k>this</i>.headingRad = headingRad;
+        <i class=k>this</i>.limits = limits;
     }
 
     <i class=a>@Override</i>
@@ -201,7 +207,7 @@ public final class TurnTank implements Command {
 
     <i class=a>@Override</i>
     <i class=k>public</i> <i class=k>void</i> <i class=f>init</i>() {
-        follower.<i class=f>startTurn</i>(headingRad, <i class=t>PathConstraints</i>.DEFAULT);
+        follower.<i class=f>startTurn</i>(headingRad, limits);
     }
 
     <i class=a>@Override</i>
@@ -223,7 +229,7 @@ public final class TurnTank implements Command {
         drive.<i class=f>setSpeeds</i>(wanted);
     }
 }</code></pre></figure>
-<p>It turns the short way round. Use it after a path to aim or to look at a wall.</p>
+<p>It turns the short way round. The last value sets how fast it may turn, <a class=cls data-c="pursuit.PathConstraints" href="../api/pursuit.PathConstraints.html#DEFAULT"><code>PathConstraints.DEFAULT</code></a> for a start. Use it after a path to aim or to look at a wall.</p>
 <h2 id="what-to-expect">What to expect<a class=anchor href="#what-to-expect" aria-label="Link to this part">#</a></h2>
 <ul><li><b>It looks the wrong way at the start:</b> it turns on the spot first. From 60° on it does not drive at all.</li><li><b>Somebody pushes it:</b> it steers back to the path if there is enough path left.</li><li><b>It ends beside the point:</b> it stops level with the end point and looks along the path. The distance to the side stays. <code>getDistanceToEndM</code> tells you how far it is.</li><li><b>Something blocks it:</b> at the end of a path or in a turn it gives up after 1.25 seconds. In the middle of a path it keeps trying, so give the command a time limit with <a class=cls data-c="command.Commands" href="../api/command.Commands.html#race"><code>Commands.race</code></a>, like the <a href="../pages/lesson-path.html">path lesson</a> does.</li></ul>
 <div class="box note"><p>Make the last 30 to 50 cm of a path straight. Then the robot has room to get back onto the path before it stops.</p>

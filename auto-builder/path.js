@@ -110,8 +110,8 @@ function limits(more) {
   for (var k in more) c[k] = more[k];
   return c;
 }
-function targetSpeed(seg, t) {
-  var L = seg.limits, T = seg.table, decel = Math.max(L.decel, 1e-3), lat = Math.max(L.lateral, 1e-3), s = T.sAt(t), left = Math.max(0, T.length - s), end = Math.max(0, seg.endV);
+function targetSpeed(seg, t, endV) {
+  var L = seg.limits, T = seg.table, decel = Math.max(L.decel, 1e-3), lat = Math.max(L.lateral, 1e-3), s = T.sAt(t), left = Math.max(0, T.length - s), end = Math.max(0, endV === undefined ? seg.endV : endV);
   var v = Math.min(L.vMax, Math.min(Math.sqrt(end * end + 2 * decel * left), Math.sqrt(lat / Math.max(Math.abs(seg.curve.curvature(t)), 1e-5))));
   for (var i = Math.max(0, Math.floor(t * N)); i <= N; i++) {
     if (T.s[i] < s) continue;
@@ -119,7 +119,7 @@ function targetSpeed(seg, t) {
   }
   return Math.max(0, v);
 }
-/* A segment: {curve, look: 'tangent'|'constant'|'linear'|'point', from, to, point, endV, limits, events: [{before, id}]} */
+/* A segment: {curve, look: 'tangent'|'back'|'constant'|'linear'|'point', from, to, point, endV, limits, events: [{before, id}]} */
 function prepare(segs) {
   segs.forEach(function (s) { s.table = s.table || new Table(s.curve); });
   for (var i = segs.length - 2; i >= 0; i--) if (segs[i].endV > 0) segs[i].endV = Math.min(segs[i].endV, targetSpeed(segs[i + 1], 0));
@@ -177,6 +177,7 @@ Follower.prototype.update = function (pose, v, dt) {
   /* heading, as in HeadingController.java */
   var want, ff = 0;
   if (seg.look === 'tangent') { want = Math.atan2(tan[1], tan[0]); ff = this.cmd * kappa; }
+  else if (seg.look === 'back') { want = Math.atan2(-tan[1], -tan[0]); ff = this.cmd * kappa; }
   else if (seg.look === 'linear') { var turn = wrap(seg.to - seg.from); want = wrap(seg.from + clamp(share, 0, 1) * turn); if (T.length > 1e-3) ff = this.cmd / T.length * turn; }
   else if (seg.look === 'point') { var px = seg.point[0] - pose.x, py = seg.point[1] - pose.y, pd = px * px + py * py; if (pd > 1e-4) { want = Math.atan2(py, px); ff = (px * -ry - py * -rx) / pd; } else want = pose.h; }
   else want = seg.to;
@@ -193,6 +194,7 @@ Follower.prototype.update = function (pose, v, dt) {
   var beta = 1; if (!this.full) { var q = clamp((cap - dist) / Math.max(1e-6, cap - fullAt), 0, 1); beta = q * q * (3 - 2 * q); }
   var goal;
   if (seg.look === 'tangent') goal = Math.atan2(last[1], last[0]);
+  else if (seg.look === 'back') goal = Math.atan2(-last[1], -last[0]);
   else if (seg.look === 'point') { px = seg.point[0] - pose.x; py = seg.point[1] - pose.y; goal = px * px + py * py > 1e-4 ? Math.atan2(py, px) : pose.h; }
   else goal = seg.to;
   var xB = ex * ch + ey * sh, yB = -ex * sh + ey * ch, hB = wrap(goal - pose.h);
@@ -231,24 +233,112 @@ Follower.prototype.update = function (pose, v, dt) {
   return {x: ox, y: oy, w: ow};
 };
 
+/* ---------- TankFollower.java ---------- */
+var LEAD = .112, STILL = .15;
+/* With a goal it turns on the spot to that heading, otherwise it follows the segments. */
+function Tank(segs, fire, goal, limits) {
+  this.goal = goal; this.L = limits; this.segs = goal === undefined ? prepare(segs) : []; this.fire = fire || function () {}; this.fired = {};
+  this.i = 0; this.t = 0; this.cmd = 0; this.done = goal === undefined && !this.segs.length; this.forget();
+}
+Tank.prototype.events = Follower.prototype.events;
+Tank.prototype.forget = function () { this.ending = false; this.late = this.calm = 0; };
+/* 1 when the robot looks the right way, 0 from 60 degrees on. */
+function part(error) { return Math.max(0, (Math.cos(error) - .5) / .5); }
+function braking(meters, L) { var d = Math.max(L.decel, 1e-3), late = d * LEAD; return Math.max(0, Math.sqrt(late * late + 2 * d * Math.max(0, meters)) - late); }
+function steer(error, expected, w, L) {
+  var out = L.kPH * error + expected - L.kDH * (w - expected);
+  if (Math.abs(w) < L.breakaway && Math.abs(error) > L.tolH && Math.abs(expected) < .05 && out * error >= 0 && Math.abs(out) < L.minTurn) out = error < 0 ? -L.minTurn : L.minTurn;
+  return clamp(out, -L.omega, L.omega);
+}
+function signed(size, like) { return like < 0 ? -size : size; }
+function bendAt(T, s) {
+  if (s <= 0) return T.k[0]; if (s >= T.length || T.length <= EPS) return T.k[N];
+  var low = 0, high = N; while (low + 1 < high) { var mid = low + high >> 1; if (T.s[mid] <= s) low = mid; else high = mid; }
+  var d = T.s[high] - T.s[low]; return d <= EPS ? T.k[low] : T.k[low] + (s - T.s[low]) / d * (T.k[high] - T.k[low]);
+}
+Tank.prototype.locate = function (pose) {
+  var T = this.segs[this.i].table; this.t = T.project(pose.x, pose.y, this.t);
+  var left = Math.max(0, T.length - T.sAt(this.t)); this.events(left); return left;
+};
+/* The robot stops before it changes between forward and backwards, and at a corner of more than 30 degrees. */
+Tank.prototype.endV = function () {
+  var a = this.segs[this.i], b = this.segs[this.i + 1]; if (!b) return a.endV;
+  var u = a.curve.tangent(1), v = b.curve.tangent(0); return a.look !== b.look || u[0] * v[0] + u[1] * v[1] < Math.cos(PI / 6) ? 0 : a.endV;
+};
+Tank.prototype.next = function () {
+  this.events(0); if (this.i + 1 >= this.segs.length) { this.done = true; return false; }
+  this.i++; this.t = 0; if (this.ending) this.cmd = 0; this.forget(); return true;
+};
+Tank.prototype.reached = function (settled, correcting, w, L, dt) {
+  if (correcting || Math.abs(w) <= STILL) this.late += dt;
+  this.calm = settled ? this.calm + dt : 0; return this.calm >= Math.max(L.dwell, EPS) || this.late >= 1.25;
+};
+Tank.prototype.update = function (pose, v, dt) {
+  var stop = {x: 0, y: 0, w: 0}, L = this.L, e;
+  if (this.done) return stop;
+  if (!isFinite(pose.x + pose.y + pose.h)) { this.cmd = 0; return stop; }
+  dt = dt > 0 && isFinite(dt) ? dt : 0;
+  if (this.goal !== undefined) {
+    e = wrap(this.goal - pose.h);
+    if (this.reached(Math.abs(e) <= L.tolH && Math.abs(v.w) <= STILL, Math.abs(e) <= 10 * PI / 180, v.w, L, dt)) { this.done = true; return stop; }
+    return {x: 0, y: 0, w: steer(e, 0, v.w, L)};
+  }
+  var end = this.endV(), left = this.locate(pose);
+  if (end > EPS && (this.t >= .99 || left <= .085)) { if (!this.next()) return stop; end = this.endV(); left = this.locate(pose); }
+  var seg = this.segs[this.i], c = seg.curve, T = seg.table, through = end > EPS, side = seg.look === 'back' ? -1 : 1, travel = side > 0 ? pose.h : pose.h + PI; L = seg.limits;
+  var last = c.at(1), ex = last[0] - pose.x, ey = last[1] - pose.y, zone = Math.max(L.tol, L.capture), turn, go, along = 0, tan;
+  this.ending = !through && (this.ending || left <= zone);
+  if (this.ending) {
+    tan = c.tangent(1); along = ex * tan[0] + ey * tan[1];
+    var beside = ey * tan[0] - ex * tan[1], near = .5 * L.tol;
+    e = wrap(Math.atan2(tan[1], tan[0]) + Math.atan(L.kGvf * beside) * clamp((along - near) / Math.max(zone, EPS), 0, 1) - travel); turn = 0;
+    go = along > 0 ? Math.min(braking(along, L), L.pX * along, L.vMax) : Math.max(L.pX * along, -Math.min(.3, L.vMax));
+    if (Math.abs(along) <= L.tol) { if (Math.abs(along) <= near) go = 0; } else if (Math.abs(go) < L.minV) go = signed(Math.min(L.minV, L.vMax), along);
+    go *= part(e); go = signed(Math.min(Math.abs(go), (this.cmd * go > 0 ? Math.abs(this.cmd) : 0) + L.accel * dt), go); this.cmd = go;
+    if (this.reached(Math.abs(along) <= L.tol && Math.abs(e) <= L.tolH && Math.abs(v.x) <= L.settleV && Math.abs(v.w) <= STILL, part(e) > 0, v.w, L, dt)) { this.next(); return stop; }
+  } else {
+    var p = c.at(this.t); tan = c.tangent(this.t); var off = (pose.y - p[1]) * tan[0] - (pose.x - p[0]) * tan[1], pull = L.kGvf * off;
+    e = wrap(Math.atan2(tan[1] - pull * tan[0], tan[0] + pull * tan[1]) - travel);
+    var bend = c.curvature(this.t), most = targetSpeed(seg, this.t, end); if (!through) most = Math.min(most, braking(left, L));
+    most = Math.max(Math.min(most, L.omega / Math.max(Math.abs(bend), 1e-6)), Math.min(L.minV, L.vMax)) * part(e);
+    go = this.cmd = Math.min(most, Math.max(0, this.cmd) + L.accel * dt);
+    var slant = wrap(travel - Math.atan2(tan[1], tan[0])), forward = go * Math.cos(slant) / Math.max(.2, 1 - bend * off);
+    turn = bendAt(T, T.length - left + forward * LEAD) * forward - L.kGvf * go * Math.sin(slant) / (1 + pull * pull);
+  }
+  return {x: side * go, y: 0, w: steer(e, turn, v.w, L)};
+};
+/* The follower for one leg of an Auto on this drive. */
+function follow(leg, drive, fire) {
+  if (drive !== 'tank') return new Follower(leg.segs, fire);
+  return leg.turn ? new Tank(null, fire, leg.segs[0].to, leg.segs[0].limits) : new Tank(leg.segs, fire);
+}
+/* How much too fast the wheels would have to turn: more than 1 means all of them slow down together. */
+function strain(drive, f, l) { return drive === 'h' ? Math.max(Math.abs(f), Math.abs(l)) : Math.hypot(f, l); }
+
 /* ---------- a simple robot: it reaches the wanted speed with a delay and never slips ---------- */
 var DELAY = .1, DT = .01, KEEP = 1 - Math.exp(-DT / DELAY);
-function Robot(x, y, h) { this.x = x; this.y = y; this.h = h; this.vx = this.vy = this.w = 0; }
+/* "base" is {drive, speed, side}. side is the top speed sideways divided by the one forward, or null when nobody measured it. */
+function Robot(x, y, h, base) { this.x = x; this.y = y; this.h = h; this.vx = this.vy = this.w = 0; this.base = base || {drive: 'mecanum', side: null}; }
 Robot.prototype.seen = function () { var c = Math.cos(this.h), s = Math.sin(this.h); return {x: this.vx * c + this.vy * s, y: -this.vx * s + this.vy * c, w: this.w}; };
 Robot.prototype.step = function (o) {
-  var c = Math.cos(this.h), s = Math.sin(this.h);
+  var c = Math.cos(this.h), s = Math.sin(this.h), b = this.base;
+  if (b.drive === 'tank') { /* it always moves the way it looks */
+    var v = this.vx * c + this.vy * s; v += (o.x - v) * KEEP; this.w += (o.w - this.w) * KEEP; this.h = wrap(this.h + this.w * DT);
+    this.vx = v * Math.cos(this.h); this.vy = v * Math.sin(this.h); this.x += this.vx * DT; this.y += this.vy * DT; return;
+  }
+  if (b.side) { var much = strain(b.drive, o.x / b.speed, o.y / (b.speed * b.side)); if (much > 1) o = {x: o.x / much, y: o.y / much, w: o.w}; }
   this.vx += (o.x * c - o.y * s - this.vx) * KEEP; this.vy += (o.x * s + o.y * c - this.vy) * KEEP; this.w += (o.w - this.w) * KEEP;
   this.x += this.vx * DT; this.y += this.vy * DT; this.h = wrap(this.h + this.w * DT);
 };
 /* Runs the legs of an Auto: {segs, limit} drives, {wait} stands still. With "stop" the first drive that takes too long ends the Auto. */
-function simulate(start, legs, most, stop) {
-  var bot = new Robot(start.x, start.y, start.h), frames = [], marks = [], times = [], time = 0, late = [], REST = {x: 0, y: 0, w: 0};
+function simulate(start, legs, most, stop, base) {
+  var bot = new Robot(start.x, start.y, start.h, base), frames = [], marks = [], times = [], time = 0, late = [], REST = {x: 0, y: 0, w: 0};
   function note(leg, seg) { frames.push([time, bot.x, bot.y, bot.h, Math.sqrt(bot.vx * bot.vx + bot.vy * bot.vy), leg, seg]); }
   note(0, 0);
   for (var n = 0; n < legs.length && time < most; n++) {
     var leg = legs[n], from = time, f, k;
     if (leg.segs) {
-      f = new Follower(leg.segs, function (e) { marks.push({time: time, x: bot.x, y: bot.y, event: e}); });
+      f = follow(leg, bot.base.drive, function (e) { marks.push({time: time, x: bot.x, y: bot.y, event: e}); });
       while (!f.done && time < most) {
         if (time - from >= leg.limit - 1e-9) { late.push(n); break; }
         bot.step(f.update(bot, bot.seen(), DT)); time += DT; note(n, f.i);
@@ -259,5 +349,5 @@ function simulate(start, legs, most, stop) {
   }
   return {frames: frames, marks: marks, times: times, total: time, late: late, cut: time >= most};
 }
-root.KodiPath = {Curve: Curve, Table: Table, Follower: Follower, line: line, smooth: smooth, limits: limits, simulate: simulate, wrap: wrap, clamp: clamp, DT: DT};
+root.KodiPath = {Curve: Curve, Table: Table, Follower: Follower, Tank: Tank, follow: follow, strain: strain, line: line, smooth: smooth, limits: limits, simulate: simulate, wrap: wrap, clamp: clamp, DT: DT};
 })(window);
