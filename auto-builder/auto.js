@@ -66,16 +66,15 @@ function inspect(raw) {
 }
 function example(drive) {
   if (drive === 'tank') return clean({kind: 'kodi-pursuit-auto', version: 1, name: 'Example', field: 'season', robot: {drive: 'tank'}, start: {x: .9, y: .218, h: 90}, steps: [
-    {type: 'drive', x: 1, y: .75, curve: true, a0: 90, a1: 70, look: 'tangent', events: [{name: 'speed up shooter', before: .3}]},
+    {type: 'drive', x: 1, y: .62, curve: true, a0: 90, a1: 70, look: 'tangent', events: [{name: 'speed up shooter', before: .3}]},
     {type: 'action', name: 'shoot', sec: 2.5},
     {type: 'turn', h: 125},
     {type: 'drive', x: .75, y: 2.1, curve: true, a0: 125, a1: 80, look: 'tangent', through: true, events: [{name: 'intake on', before: .1}]},
     {type: 'drive', x: 1.19, y: 3.2, curve: true, a0: 80, a1: 90, look: 'tangent', speed: .8},
     {type: 'wait', sec: 1.5},
-    {type: 'drive', x: .85, y: 2.45, curve: true, a0: -90, a1: -130, look: 'back'},
-    {type: 'turn', h: -40},
+    {type: 'drive', x: 1.1, y: 3, curve: true, a0: -90, a1: -120, look: 'back'},
     {type: 'action', name: 'shoot', sec: 2.5},
-    {type: 'turn', h: -20},
+    {type: 'turn', h: 24},
     {type: 'drive', x: .32, y: 2.65, look: 'back', curve: false}
   ]});
   return clean({kind: 'kodi-pursuit-auto', version: 1, name: 'Example', field: 'season', robot: {drive: drive}, start: {x: .9, y: .218, h: 90}, steps: [
