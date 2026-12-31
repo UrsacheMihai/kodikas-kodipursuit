@@ -46,6 +46,8 @@ Dacă se mișcă altă roată decât te aștepți, două motoare au numele sau p
 
 `MAX_SPEED` trebuie să se potrivească robotului tău, altfel traseele vor fi prea lente sau prea rapide. Mergi drept la putere maximă cu bateria plină, uită-te la viteza dată de odometrie și folosește acel număr.
 
+Acest singur număr ajunge pentru început. Mai târziu, `HolonomicDrive` poate folosi și o viteză separată pentru lateral și cunoaște și [șasiul X și șasiul H](drives).
+
 ## Condu după teren
 
 Cu această schimbare, maneta înainte înseamnă mereu departe de tine, oricum ar fi rotit robotul. `heading` este orientarea robotului pe teren, `robotSpeeds` este un al doilea `ChassisSpeeds`, iar `drive` este `robot.drive`:

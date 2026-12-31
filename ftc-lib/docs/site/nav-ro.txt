@@ -17,6 +17,7 @@ Ghiduri
   following | Cum este urmat un traseu
   position | Poziția robotului
   shooting | Trage din mers
+  drives | Șasiu mecanum, X și H
   hardware | Motoare, servouri și baterie
   logging | Înregistrează o rulare
   calibration | Calibrare

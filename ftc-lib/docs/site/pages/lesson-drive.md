@@ -46,6 +46,8 @@ Push the stick left. The robot must slide left without turning. If it turns or s
 
 `MAX_SPEED` must match your robot, or paths will be too slow or too fast. Drive straight at full power with a full battery, look at the speed from the odometry and use that number.
 
+This one number is enough to start with. Later, `HolonomicDrive` can also use a separate speed for sideways, and it knows [X-drive and H-drive](drives) too.
+
 ## Drive as seen from the field
 
 With this change, forward on the stick is always away from you, however the robot is turned. `heading` is the robot's heading on the field, `robotSpeeds` is a second `ChassisSpeeds` and `drive` is `robot.drive`:

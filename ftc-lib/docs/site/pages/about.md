@@ -9,7 +9,9 @@ There is no warranty. Test everything on your own robot, with enough space aroun
 
 ## Which version
 
-This documentation belongs to version 2.1.1.
+This documentation belongs to version 2.2.0.
+
+**New in 2.2.0.** Ready-made drives for [mecanum, X-drive and H-drive](drives). Your code does not need changes.
 
 **Fixed in 2.1.1.** Your code does not need changes.
 

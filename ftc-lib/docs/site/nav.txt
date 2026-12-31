@@ -17,6 +17,7 @@ Guides
   following | How path following works
   position | Robot position
   shooting | Shoot while moving
+  drives | Mecanum, X and H drive
   hardware | Motors, servos and battery
   logging | Record a run
   calibration | Calibration

@@ -270,6 +270,30 @@ Watches one button or one condition and starts commands when it changes.
 
 It remembers what the button did in the last loop. That is how it can tell "just pressed" from "still held", and a tap from a long press. A tap counts when you let go, because only then is it clear that it was short.
 
+## drive.Drive
+
+The two things every drive can do: take a wanted speed with `setSpeeds` and stop with `stop`. Write your commands against `Drive`, and they work with every robot, whatever wheels it has.
+
+@code drivekinds
+
+It is also a `Subsystem`, so register it with the scheduler like every other mechanism.
+
+## drive.HolonomicDrive
+
+Turns one wanted robot speed into the power of every wheel, for drives that can move sideways.
+
+| Drive | Create it with |
+|---|---|
+| mecanum wheels | `mecanum` |
+| four omni wheels in the corners | `xDrive` |
+| omni wheels left and right and one across | `hDrive` |
+
+@code drivekinds
+
+It needs three top speeds that you measure: forward, sideways and turning. Then wheel sizes and gear ratios do not matter. When one wheel would need more than full power, all of them are slowed down together, so the direction stays right.
+
+The page [Mecanum, X and H drive](drives) shows how to measure the speeds and check the wheels.
+
 ## hardware.CachedMotor
 
 Sending a power to a motor takes time, even when it is the same power as before. This class sends it only when something changed.

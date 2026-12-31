@@ -19,7 +19,11 @@ import org.kodikas.ftclib.calibration.KinematicArcCameraSolver;
 import org.kodikas.ftclib.calibration.OdometryScaleAndSkewSolver;
 import org.kodikas.ftclib.calibration.OriginReconciliationSolver;
 import org.kodikas.ftclib.calibration.TurretAimCalibrator;
+import org.kodikas.ftclib.drive.Drive;
+import org.kodikas.ftclib.drive.HolonomicDrive;
+import org.kodikas.ftclib.hardware.CachedMotor;
 import org.kodikas.ftclib.hardware.KodiOpMode;
+import org.kodikas.ftclib.hardware.PowerBudgeter;
 import org.kodikas.ftclib.hardware.TelemetryCompact;
 import org.kodikas.ftclib.logging.DataLog;
 import org.kodikas.ftclib.pursuit.CubicBezier;
@@ -27,6 +31,7 @@ import org.kodikas.ftclib.pursuit.HeadingController;
 import org.kodikas.ftclib.pursuit.KodiPathChain;
 import org.kodikas.ftclib.pursuit.KodiPathSegment;
 import org.kodikas.ftclib.pursuit.PathConstraints;
+import org.kodikas.ftclib.math.ChassisSpeeds;
 import org.kodikas.ftclib.math.GaussLegendre;
 import org.kodikas.ftclib.math.MathUtil;
 import org.kodikas.ftclib.math.Pose2d;
@@ -416,6 +421,41 @@ public class DocReferenceTest {
         // doc:end
         assertTrue(turnSpeed > 0.0);
         assertEquals(Math.PI / 2, controller.getLastTargetHeadingRad(), 1.0e-9);
+    }
+
+    private static CachedMotor noMotor() {
+        return new CachedMotor(null, PowerBudgeter.PriorityTier.DRIVETRAIN, null, 0.0);
+    }
+
+    @Test
+    public void everyKindOfDriveIsOneLine() {
+        CachedMotor frontLeft = noMotor();
+        CachedMotor frontRight = noMotor();
+        CachedMotor backLeft = noMotor();
+        CachedMotor backRight = noMotor();
+        CachedMotor left = noMotor();
+        CachedMotor right = noMotor();
+        CachedMotor center = noMotor();
+        // doc:begin drivekinds
+        // Subsystem number, then the top speeds you measured: forward, sideways (m/s), turning (rad/s).
+        Drive mecanum = HolonomicDrive.mecanum(1, 1.7, 1.4, 4.8,
+                frontLeft, frontRight, backLeft, backRight);
+
+        Drive xDrive = HolonomicDrive.xDrive(1, 1.9, 1.9, 5.5,
+                frontLeft, frontRight, backLeft, backRight);
+
+        // The middle wheel sits 6 cm behind the point the robot turns around.
+        Drive hDrive = HolonomicDrive.hDrive(1, 1.7, 1.5, 6.0, -0.06,
+                left, right, center);
+        // doc:end
+        for (Drive drive : new Drive[] {mecanum, xDrive, hDrive}) {
+            drive.setSpeeds(ChassisSpeeds.of(0.85, 0.0, 0.0));
+            drive.compute(0.02);
+            drive.writeActuators();
+        }
+        assertEquals(0.85 / 1.9, frontLeft.getLastAppliedPower(), 1.0e-9);
+        assertEquals(0.5, right.getLastAppliedPower(), 1.0e-9);
+        assertEquals(0.0, center.getLastAppliedPower(), 0.0);
     }
 
     @Test

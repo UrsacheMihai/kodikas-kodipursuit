@@ -9,7 +9,9 @@ Nu există nicio garanție. Testează totul pe robotul tău, cu destul spațiu �
 
 ## Ce versiune
 
-Această documentație este pentru versiunea 2.1.1.
+Această documentație este pentru versiunea 2.2.0.
+
+**Nou în 2.2.0.** Șasiuri gata făcute pentru [mecanum, X și H](drives). Nu trebuie să schimbi nimic în codul tău.
 
 **Reparat în 2.1.1.** Nu trebuie să schimbi nimic în codul tău.
 
