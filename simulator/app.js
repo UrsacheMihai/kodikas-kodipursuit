@@ -112,8 +112,8 @@ function drawRobot() {
   var from = A.clean(parse(read('auto')));
   put(box, {}, [hint(T('These are example numbers. Measure your own robot, or practice will feel wrong.')),
     el('h2', {text: T('Size and driving')}), el('div', {class: 'row'}, [f(T('Length'), 'length', 'length'), f(T('Width'), 'length', 'width'), f(T('Height'), 'length', 'high')]),
-    el('label', {}, [T('Drive of the robot'), el('select', {'data-f': 'rdrive', onchange: function () { changeRobot('drive', this.value); }}, [['mecanum', 'Mecanum'], ['x', 'X-drive'], ['h', 'H-drive'], ['tank', 'Tank']].map(function (o) { return el('option', {value: o[0], selected: robot.drive === o[0], text: T(o[1])}); }))]),
-    robot.drive === 'tank' ? hint(T('A tank drive moves forward and backward. Left and right turn it.')) : null,
+    el('label', {}, [T('Drive of the robot'), el('select', {'data-f': 'rdrive', onchange: function () { changeRobot('drive', this.value); }}, [['mecanum', 'Mecanum'], ['x', 'X-drive'], ['h', 'H-drive'], ['tank', 'Tank'], ['swerve', 'Swerve']].map(function (o) { return el('option', {value: o[0], selected: robot.drive === o[0], text: T(o[1])}); }))]),
+    robot.drive === 'tank' ? hint(T('A tank drive moves forward and backward. Left and right turn it.')) : robot.drive === 'swerve' ? hint(T('Its wheels need a moment to turn. The page assumes one and a half turns each second.')) : null,
     el('div', {class: 'row'}, [f(T('Top speed'), 'speed', 'speed'), f(T('Turning speed'), 'turning', 'turn')]), el('div', {class: 'row'}, [f(T('Acceleration'), 'accel', 'accel'), f(T('Braking'), 'accel', 'brake')]), robot.drive === 'mecanum' || robot.drive === 'h' ? f(T('Speed sideways, compared with forward'), 'share', 'side') : null,
     el('h2', {text: T('Launcher')}), seg(T('Who aims'), [['turret', T('A turret')], ['body', T('The robot turns')], ['driver', T('The driver')]], robot.aim, function (v) { changeRobot('aim', v); }, 'raim'),
     el('div', {class: 'row'}, [f(T('Angle at 1 m'), 'angle', 'near'), f(T('Angle at 3 m'), 'angle', 'away')]), hint(T('For a launcher with a fixed angle, enter the same number twice. The robot picks the launch speed for each distance.')),
@@ -140,7 +140,7 @@ var FAULTS = {
 };
 function drawFaults() {
   put(clear($('p-faults')), {}, [hint(T('Switch faults on and off at any time, also during a match. Practise what you will do when it happens.')),
-    el('div', {id: 'faults'}, G.FAULTS.map(function (f) { return check(T(FAULTS[f][0]), T(FAULTS[f][1]), !!faults[f], function (v) { faults[f] = v; if (game) { game.faults[f] = v; game.mark('fault', game.bot.x, game.bot.y); } }, 'f' + f); })),
+    el('div', {id: 'faults'}, G.FAULTS.map(function (f) { return check(T(FAULTS[f][0]), T(f === 'motor' && robot.drive === 'swerve' ? 'It is the front left one. The robot speeds up and brakes more slowly.' : FAULTS[f][1]), !!faults[f], function (v) { faults[f] = v; if (game) { game.faults[f] = v; game.mark('fault', game.bot.x, game.bot.y); } }, 'f' + f); })),
     el('h2', {text: T('Surprise')}), check(T('One hidden fault in the next match'), T('It begins at some moment and the page tells you at the end what it was.'), set.surprise, function (v) { change('surprise', v); }, 'surprise'),
     el('h2', {text: T('Help')}), check(T('Show where the robot thinks it is'), T('A dashed outline, as soon as it is wrong.'), belief, function (v) { belief = v; paint(); }, 'belief'),
     hint(T('To correct the position, push the robot straight into a corner and use the corner button. Correct the aim by hand with the two trim buttons.'))]);

@@ -1,5 +1,5 @@
 # Simulator
-> Condu un robot pe terenul acestui sezon, trage, marchează și revezi meciul. Merge în browser, pentru roboți cu șasiu mecanum, X, H sau tank.
+> Condu un robot pe terenul acestui sezon, trage, marchează și revezi meciul. Merge în browser, pentru roboți cu șasiu mecanum, X, H, tank sau swerve.
 
 [Deschide simulatorul](https://kodikas-pursuit-reimagined.kodikas.site/simulator/)
 
@@ -40,6 +40,7 @@ Deschide **Robot**, alege șasiul și scrie dimensiunile, vitezele, lansatorul �
 | Pauză | P | Start / Options |
 
 - Un șasiu tank nu poate merge lateral. A și D îl rotesc, la fel ca Q și E.
+- Roțile unui șasiu swerve trebuie întâi să se orienteze, așa că robotul răspunde puțin mai târziu când schimbi direcția.
 - Trage din partea în care este deschisă celula ridicată. După fiecare înclinare este partea cealaltă.
 - Ca să golești o floare, du partea din față a robotului la ea cu intake-ul pornit.
 - Aruncările pot rata. Mingile se rostogolesc, iar cele care ies din teren revin după 10 secunde.
@@ -64,6 +65,7 @@ Terenul, cronometrul și punctele vin din manualul BIOBUZZ, versiunea TU09. Rest
 - O minge care intră în deschidere rămâne înăuntru.
 - Ești singur pe teren. POLLEN-ul celor trei roboți lipsă se află în zonele de încărcare, cum spune manualul.
 - Cu un motor mort, celălalt motor de pe acea parte a unui șasiu H sau tank ajunge tot la 60% din viteză. Numărul acesta este presupus.
+- Roțile unui șasiu swerve se orientează cu o rotație și jumătate pe secundă. Cu un motor mort, robotul doar accelerează și frânează mai încet. Ambele sunt presupuse.
 - Greșelile de joc nu se punctează.
 
 :::warn

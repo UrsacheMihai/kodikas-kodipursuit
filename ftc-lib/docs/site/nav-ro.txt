@@ -24,6 +24,7 @@ Ghiduri
   spin | Backspin și topspin
   drives | Șasiu mecanum, X și H
   tank | Șasiu tank
+  swerve | Șasiu swerve
   hardware | Motoare, servouri și baterie
   logging | Înregistrează o rulare
   calibration | Calibrare

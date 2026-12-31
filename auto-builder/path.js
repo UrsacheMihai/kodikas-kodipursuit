@@ -315,10 +315,27 @@ function follow(leg, drive, fire) {
 /* How much too fast the wheels would have to turn: more than 1 means all of them slow down together. */
 function strain(drive, f, l) { return drive === 'h' ? Math.max(Math.abs(f), Math.abs(l)) : Math.hypot(f, l); }
 
+/* The four wheels of a swerve robot. Each one needs time to turn, and pushes less while it points the wrong way.
+   Like SwerveDrive.java it rolls backwards instead of turning further than a quarter. The turning speed is assumed. */
+var WHEEL_TURNS = 3 * Math.PI, RESTS = .015;
+function Wheels(L, W) { this.at = [[1, 1], [1, -1], [-1, 1], [-1, -1]].map(function (p) { return {x: p[0] * Math.max(.05, L / 2 - .07), y: p[1] * Math.max(.05, W / 2 - .07), a: 0, back: false}; }); }
+/* Takes the wanted speed of the robot and answers with the one the wheels can give now. */
+Wheels.prototype.step = function (o, dt) {
+  var x = 0, y = 0, turn = 0, size = 0;
+  this.at.forEach(function (q) {
+    var u = o.x - o.w * q.y, v = o.y + o.w * q.x, go = Math.hypot(u, v); size += q.x * q.x + q.y * q.y; if (go < RESTS) return;
+    var off = wrap(Math.atan2(v, u) + (q.back ? Math.PI : 0) - q.a);
+    if (Math.abs(off) > 95 * Math.PI / 180) { q.back = !q.back; off = wrap(off + Math.PI); }
+    var by = clamp(off, -WHEEL_TURNS * dt, WHEEL_TURNS * dt); q.a = wrap(q.a + by); go *= Math.max(0, Math.cos(off - by)) * (q.back ? -1 : 1);
+    var gx = go * Math.cos(q.a), gy = go * Math.sin(q.a); x += gx / 4; y += gy / 4; turn += q.x * gy - q.y * gx;
+  });
+  return {x: x, y: y, w: turn / size};
+};
+
 /* ---------- a simple robot: it reaches the wanted speed with a delay and never slips ---------- */
 var DELAY = .1, DT = .01, KEEP = 1 - Math.exp(-DT / DELAY);
-/* "base" is {drive, speed, side}. side is the top speed sideways divided by the one forward, or null when nobody measured it. */
-function Robot(x, y, h, base) { this.x = x; this.y = y; this.h = h; this.vx = this.vy = this.w = 0; this.base = base || {drive: 'mecanum', side: null}; }
+/* "base" is {drive, speed, side, length, width}. side is the top speed sideways divided by the one forward, or null when nobody measured it. */
+function Robot(x, y, h, base) { this.x = x; this.y = y; this.h = h; this.vx = this.vy = this.w = 0; this.base = base || {drive: 'mecanum', side: null}; this.wheels = this.base.drive === 'swerve' ? new Wheels(base.length, base.width) : null; }
 Robot.prototype.seen = function () { var c = Math.cos(this.h), s = Math.sin(this.h); return {x: this.vx * c + this.vy * s, y: -this.vx * s + this.vy * c, w: this.w}; };
 Robot.prototype.step = function (o) {
   var c = Math.cos(this.h), s = Math.sin(this.h), b = this.base;
@@ -326,6 +343,7 @@ Robot.prototype.step = function (o) {
     var v = this.vx * c + this.vy * s; v += (o.x - v) * KEEP; this.w += (o.w - this.w) * KEEP; this.h = wrap(this.h + this.w * DT);
     this.vx = v * Math.cos(this.h); this.vy = v * Math.sin(this.h); this.x += this.vx * DT; this.y += this.vy * DT; return;
   }
+  if (this.wheels) o = this.wheels.step(o, DT);
   if (b.side) { var much = strain(b.drive, o.x / b.speed, o.y / (b.speed * b.side)); if (much > 1) o = {x: o.x / much, y: o.y / much, w: o.w}; }
   this.vx += (o.x * c - o.y * s - this.vx) * KEEP; this.vy += (o.x * s + o.y * c - this.vy) * KEEP; this.w += (o.w - this.w) * KEEP;
   this.x += this.vx * DT; this.y += this.vy * DT; this.h = wrap(this.h + this.w * DT);
@@ -349,5 +367,5 @@ function simulate(start, legs, most, stop, base) {
   }
   return {frames: frames, marks: marks, times: times, total: time, late: late, cut: time >= most};
 }
-root.KodiPath = {Curve: Curve, Table: Table, Follower: Follower, Tank: Tank, follow: follow, strain: strain, line: line, smooth: smooth, limits: limits, simulate: simulate, wrap: wrap, clamp: clamp, DT: DT};
+root.KodiPath = {Curve: Curve, Table: Table, Follower: Follower, Tank: Tank, Wheels: Wheels, follow: follow, strain: strain, line: line, smooth: smooth, limits: limits, simulate: simulate, wrap: wrap, clamp: clamp, DT: DT};
 })(window);

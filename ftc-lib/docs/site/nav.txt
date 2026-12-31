@@ -24,6 +24,7 @@ Guides
   spin | Backspin and topspin
   drives | Mecanum, X and H drive
   tank | Tank drive
+  swerve | Swerve drive
   hardware | Motors, servos and battery
   logging | Record a run
   calibration | Calibration

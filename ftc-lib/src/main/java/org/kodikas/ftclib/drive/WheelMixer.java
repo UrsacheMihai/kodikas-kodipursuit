@@ -18,6 +18,16 @@ final class WheelMixer {
     private double dt;
 
     WheelMixer(int id, CachedMotor[] motors, double[] perForward, double[] perLeft, double[] perTurn) {
+        check(id, motors);
+        this.id = id;
+        this.motors = motors;
+        this.perForward = perForward;
+        this.perLeft = perLeft;
+        this.perTurn = perTurn;
+        this.powers = new double[motors.length];
+    }
+
+    static void check(int id, CachedMotor[] motors) {
         if (id < 0 || id > LARGEST_SUBSYSTEM_ID) {
             throw new IllegalArgumentException("The subsystem number must be from 0 to 15, got " + id);
         }
@@ -31,12 +41,6 @@ final class WheelMixer {
                 }
             }
         }
-        this.id = id;
-        this.motors = motors;
-        this.perForward = perForward;
-        this.perLeft = perLeft;
-        this.perTurn = perTurn;
-        this.powers = new double[motors.length];
     }
 
     static boolean isUsable(double topSpeed) {
@@ -44,11 +48,16 @@ final class WheelMixer {
     }
 
     void want(double vx, double vy, double omega) {
+        copyUsable(vx, vy, omega, wanted);
+    }
+
+    /** Copies a speed, or clears the target if one of the values is not a number. */
+    static void copyUsable(double vx, double vy, double omega, ChassisSpeeds target) {
         double sum = vx + vy + omega;
         if (Double.isNaN(sum) || Double.isInfinite(sum)) {
-            wanted.clear();
+            target.clear();
         } else {
-            wanted.set(vx, vy, omega);
+            target.set(vx, vy, omega);
         }
     }
 
@@ -65,10 +74,14 @@ final class WheelMixer {
         }
     }
 
-    // The battery is measured after compute(), so the room for its correction is kept here.
     void write() {
+        write(motors, dt);
+    }
+
+    // The battery is measured after compute(), so the room for its correction is kept here.
+    static void write(CachedMotor[] motors, double dt) {
         double largest = 0.0;
-        for (int i = 0; i < powers.length; i++) {
+        for (int i = 0; i < motors.length; i++) {
             largest = Math.max(largest, Math.abs(motors[i].getTargetPower()));
         }
         double scale = 1.0;

@@ -2,7 +2,7 @@
 (function (root) {
 'use strict';
 var P = root.KodiPath, wrap = P.wrap, clamp = P.clamp, RAD = Math.PI / 180;
-var DRIVES = ['mecanum', 'x', 'h', 'tank'], FIELD = 3.5857, AUTO_SECONDS = 30, MOST_STEPS = 60, MOST_EVENTS = 8, MOST_SEGMENTS = 16;
+var DRIVES = ['mecanum', 'x', 'h', 'tank', 'swerve'], FIELD = 3.5857, AUTO_SECONDS = 30, MOST_STEPS = 60, MOST_EVENTS = 8, MOST_SEGMENTS = 16;
 
 /* The 2026-2027 field, seen from above with the audience at the bottom. Meters from the bottom left corner. */
 var SEASON = {
@@ -34,7 +34,7 @@ function clean(raw) {
   var r = raw.robot || {}, s = raw.start || {};
   replaced(raw.robot !== undefined && (!raw.robot || typeof raw.robot !== 'object'));
   return fit({kind: 'kodi-pursuit-auto', version: 1, name: words(raw.name, 'My Auto') || 'My Auto', field: one(raw.field, ['season', 'empty']), stuck: one(raw.stuck, ['stop', 'go']),
-    robot: {drive: one(r.drive, DRIVES), side: r.side === null || r.drive === 'x' || r.drive === 'tank' ? null : num(r.side, .2, 1, null), length: num(r.length, .15, .7, .43), width: num(r.width, .15, .7, .43), speed: num(r.speed, .1, 4, 1.3), accel: num(r.accel, .2, 10, 2), brake: num(r.brake, .2, 10, 2), turn: num(r.turn, 20, 700, 220), limit: num(r.limit, 1, 30, 5)},
+    robot: {drive: one(r.drive, DRIVES), side: r.side === null || r.drive === 'x' || r.drive === 'tank' || r.drive === 'swerve' ? null : num(r.side, .2, 1, null), length: num(r.length, .15, .7, .43), width: num(r.width, .15, .7, .43), speed: num(r.speed, .1, 4, 1.3), accel: num(r.accel, .2, 10, 2), brake: num(r.brake, .2, 10, 2), turn: num(r.turn, 20, 700, 220), limit: num(r.limit, 1, 30, 5)},
     start: {x: num(need(s.x), 0, FIELD, .9), y: num(need(s.y), 0, FIELD, .3), h: angle(need(s.h), 90)},
     steps: some(raw.steps, function (q) { return q && ['drive', 'turn', 'wait', 'action'].indexOf(q.type) >= 0; }, MOST_STEPS, 'kinds').map(function (q) {
       if (q.type === 'turn') return {type: 'turn', h: angle(need(q.h), 0)};

@@ -9,7 +9,9 @@ There is no warranty. Test everything on your own robot, with enough space aroun
 
 ## Which version
 
-This documentation belongs to version 2.3.1.
+This documentation belongs to version 2.4.0.
+
+**New in 2.4.0.** A drive for robots with [swerve](swerve), tested in simulation only. The [Auto builder](auto-builder) and the [Simulator](tools) know it too. Your code does not need changes.
 
 **Fixed in 2.3.1.** Many small faults after a long search for bugs. You may have to change your code in two places:
 

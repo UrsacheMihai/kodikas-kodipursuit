@@ -1,5 +1,5 @@
 # Auto builder
-> Draw an Auto on the field, try it on the screen and take the Java code with you. It runs in the browser, for robots with mecanum, X, H or tank drive.
+> Draw an Auto on the field, try it on the screen and take the Java code with you. It runs in the browser, for robots with mecanum, X, H, tank or swerve drive.
 
 [Open the Auto builder](https://kodikas-pursuit-reimagined.kodikas.site/auto-builder/)
 
@@ -22,6 +22,7 @@ Open **Robot and field** and enter the size, speeds and accelerations of your ow
 | Mecanum, H-drive | moves in every direction. If you enter the speed sideways, the robot is slower there. |
 | X-drive | moves in every direction with the same speed |
 | Tank | only drives along its path, forward or backwards |
+| Swerve | moves in every direction with the same speed, but its wheels need a moment to turn |
 
 When you change a finished Auto to tank, each drive that looked another way now looks along its path. The page then shows where you have to add a Turn. **Undo** brings the old Auto back.
 
@@ -66,7 +67,7 @@ Open **Code**, choose your library and copy the file into `TeamCode`. It is a co
 
 | Library | What you need first | Good to know |
 |---|---|---|
-| Pursuit 2.3.1 | `Robot`, `FollowPath` and `WaitSeconds` from the [lessons](lesson-path) | Drives with the speeds from the page. |
+| Pursuit 2.4.0 | `Robot`, `FollowPath` and `WaitSeconds` from the [lessons](lesson-path) | Drives with the speeds from the page. |
 | Pedro Pathing 3.0.2 | your tuned `Constants` class from the [Quickstart](https://github.com/Pedro-Pathing/Quickstart) | Takes its speeds from `Constants`, not from the page. |
 | Road Runner 1.0 | your tuned `MecanumDrive` or `TankDrive` class from the [Quickstart](https://github.com/acmerobotics/road-runner-quickstart) | Chooses the length of the arms itself. The page says how far that is from your drawing and can fit the drawing to it. |
 
@@ -78,6 +79,7 @@ What else you need depends on the drive:
 | X-drive | [`HolonomicDrive`](drives) in `Robot` | its mecanum class, tuned for your robot | `MecanumDrive`, tuned for your robot |
 | H-drive | [`HolonomicDrive`](drives) in `Robot` | your own class that implements `Drivetrain` | not possible |
 | Tank | [`TankDrive`, `FollowTankPath` and `TurnTank`](tank) | not possible | `TankDrive` |
+| Swerve | [`SwerveDrive`](swerve) in `Robot`, tested in simulation only | its `Swerve` class, tuned for your robot | not possible |
 
 The code for Pursuit and Pedro Pathing gives up on a drive after the time you choose, so a blocked robot does not push forever. What happens then is your choice under **Robot and field**:
 

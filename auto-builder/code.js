@@ -24,7 +24,7 @@ function imports(list) {
 function names(auto) { var all = []; auto.steps.forEach(function (q) { (q.type === 'action' ? [q] : q.events || []).forEach(function (e) { var n = methodName(e.name); if (all.indexOf(n) < 0) all.push(n); }); }); return all; }
 function methods(auto) { return names(auto).map(function (n) { return '\n    private void ' + n + '() {\n        // Your code goes here. It must return at once and never wait.\n    }\n'; }).join(''); }
 
-/* ---------- Pursuit 2.3.1: meters from the field corner ---------- */
+/* ---------- Pursuit 2.4.0: meters from the field corner ---------- */
 function kodi(auto) {
   var at = A.walk(auto), name = className(auto.name), body = '', order = [], n = 0, drives = false, waits = false, r = auto.robot, tank = r.drive === 'tank', paths = false;
   function v(x, y) { return 'Vec2d.of(' + fix(x, 3) + ', ' + fix(y, 3) + ')'; }
@@ -58,7 +58,7 @@ function kodi(auto) {
   if (drives) list.push('org.kodikas.ftclib.pursuit.PathConstraints');
   /* What drives: a path, or on a tank drive any move, because turning has a command of its own there. */
   var takes = tank ? 'private Command inTime(Command move)' : 'private Command follow(KodiPathChain path)', move = tank ? 'move' : 'new FollowPath(robot.drive, robot.odometry, path, getScheduler())', does = tank ? 'Runs one drive or turn.' : 'Drives one path.';
-  return 'package org.firstinspires.ftc.teamcode;\n\n' + imports(list) + '\n// Made with the Kodikas Pursuit Reimagined Auto builder for Pursuit 2.3.1.\n// Meters from the bottom left field corner, seen from the audience. 0 degrees points right.\n' +
+  return 'package org.firstinspires.ftc.teamcode;\n\n' + imports(list) + '\n// Made with the Kodikas Pursuit Reimagined Auto builder for Pursuit 2.4.0.\n// Meters from the bottom left field corner, seen from the audience. 0 degrees points right.\n' +
     '@Autonomous(name = ' + text(auto.name) + ')\npublic class ' + name + ' extends KodiOpMode {\n    private final Pose2d start = ' + pose(auto.start) + ';\n    private Robot robot;\n    private Command routine;\n' + (drives && auto.stuck === 'stop' ? '    private boolean stuck;\n' : '') + '\n' +
     '    @Override\n    protected void onInit() {\n        robot = new Robot(hardwareMap, getScheduler());\n' + body + '\n        routine = Commands.sequence(\n                ' + ['Commands.waitUntil(robot.odometry::isReady)'].concat(order).join(',\n                ') + ');\n    }\n' +
     '\n    @Override\n    protected void onStart() {\n        robot.odometry.startAt(start);\n        getScheduler().schedule(routine);\n    }\n\n    @Override\n    protected void onStop() {\n        if (robot != null) {\n            robot.drive.stop();\n        }\n    }\n' + methods(auto) +
@@ -149,6 +149,7 @@ function road(auto) {
 /* Why a library cannot drive this robot, or an empty text. */
 function unfit(library, drive) {
   if (library === 'pedro' && drive === 'tank') return 'Pedro Pathing 3.0.2 cannot follow a path with a tank drive. Choose Pursuit or Road Runner.';
+  if (library === 'road' && drive === 'swerve') return 'The Quickstart of Road Runner 1.0 has no class for a swerve drive. Choose Pursuit or Pedro Pathing.';
   if (library === 'road' && drive === 'h') return 'The Quickstart of Road Runner 1.0 has no class for an H-drive. Choose Pursuit.';
   return '';
 }

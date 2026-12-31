@@ -4,8 +4,14 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
+import com.qualcomm.robotcore.hardware.AnalogInput;
+import com.qualcomm.robotcore.hardware.CRServo;
+import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.Gamepad;
+import com.qualcomm.robotcore.hardware.HardwareMap;
 import java.io.File;
+import java.lang.reflect.Proxy;
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.junit.Rule;
 import org.junit.Test;
@@ -21,9 +27,13 @@ import org.kodikas.ftclib.calibration.OriginReconciliationSolver;
 import org.kodikas.ftclib.calibration.TurretAimCalibrator;
 import org.kodikas.ftclib.drive.Drive;
 import org.kodikas.ftclib.drive.HolonomicDrive;
+import org.kodikas.ftclib.drive.SwerveDrive;
+import org.kodikas.ftclib.drive.SwerveModule;
+import org.kodikas.ftclib.drive.SwerveSteering;
 import org.kodikas.ftclib.hardware.CachedMotor;
 import org.kodikas.ftclib.hardware.KodiOpMode;
 import org.kodikas.ftclib.hardware.PowerBudgeter;
+import org.kodikas.ftclib.hardware.ServoSteering;
 import org.kodikas.ftclib.hardware.TelemetryCompact;
 import org.kodikas.ftclib.logging.DataLog;
 import org.kodikas.ftclib.pursuit.CubicBezier;
@@ -456,6 +466,82 @@ public class DocReferenceTest {
         assertEquals(0.85 / 1.9, frontLeft.getLastAppliedPower(), 1.0e-9);
         assertEquals(0.5, right.getLastAppliedPower(), 1.0e-9);
         assertEquals(0.0, center.getLastAppliedPower(), 0.0);
+    }
+
+    // doc:begin swerve
+    static SwerveDrive createSwerve(HardwareMap map, PowerBudgeter battery) {
+        // 14 cm in front of the middle and 14 cm to the left, then the forward angle you measured.
+        return new SwerveDrive(1, 1.6,
+                wheel(map, battery, "frontLeft", 0.14, 0.14, 1.93),
+                wheel(map, battery, "frontRight", 0.14, -0.14, -0.41),
+                wheel(map, battery, "backLeft", -0.14, 0.14, 2.75),
+                wheel(map, battery, "backRight", -0.14, -0.14, 0.08));
+    }
+
+    static SwerveModule wheel(HardwareMap map, PowerBudgeter battery, String name,
+            double forwardMeters, double leftMeters, double forwardAngleRad) {
+        DcMotorEx motor = map.get(DcMotorEx.class, name);
+        motor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        ServoSteering steering = new ServoSteering(
+                map.get(CRServo.class, name + "Servo"),
+                map.get(AnalogInput.class, name + "Sensor"),
+                false, forwardAngleRad);
+        return new SwerveModule(forwardMeters, leftMeters,
+                new CachedMotor(motor, PowerBudgeter.PriorityTier.DRIVETRAIN, battery),
+                steering, 0.5, 0.0);
+    }
+    // doc:end
+
+    // doc:begin steeringmotor
+    static final class MotorSteering implements SwerveSteering {
+        private final DcMotorEx motor;
+        private final double ticksPerTurn;   // for one whole turn of the wheel
+
+        MotorSteering(DcMotorEx motor, double ticksPerTurn) {
+            this.motor = motor;
+            this.ticksPerTurn = ticksPerTurn;
+            motor.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);   // now it points forward
+            motor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        }
+
+        @Override
+        public double readAngleRad() {
+            return 2.0 * Math.PI * motor.getCurrentPosition() / ticksPerTurn;
+        }
+
+        @Override
+        public void setPower(double power) {
+            motor.setPower(power);
+        }
+    }
+    // doc:end
+
+    @Test
+    public void aSwerveDriveIsCreatedAndDrives() {
+        double[] powers = new double[1];
+        DcMotorEx motor = (DcMotorEx) Proxy.newProxyInstance(DcMotorEx.class.getClassLoader(),
+                new Class<?>[] {DcMotorEx.class}, (proxy, method, args) -> {
+                    if (method.getName().equals("setPower")) {
+                        powers[0] = (Double) args[0];
+                    }
+                    return method.getName().equals("getCurrentPosition") ? (Object) 250 : null;
+                });
+        MotorSteering steering = new MotorSteering(motor, 1000.0);
+        assertEquals(Math.PI / 2, steering.readAngleRad(), 1.0e-12);
+
+        CachedMotor front = noMotor();
+        CachedMotor back = noMotor();
+        SwerveDrive drive = new SwerveDrive(1, 1.6,
+                new SwerveModule(0.14, 0.0, front, steering, 0.5, 0.0),
+                new SwerveModule(-0.14, 0.0, back, new MotorSteering(motor, 1000.0), 0.5, 0.0));
+        drive.setSpeeds(ChassisSpeeds.of(0.0, 0.8, 0.0));
+        drive.readSensors(0.02);
+        drive.compute(0.02);
+        drive.writeActuators();
+        assertEquals(0.5, front.getLastAppliedPower(), 1.0e-9);
+        assertEquals(0.0, powers[0], 0.0);
+        drive.stop();
+        assertEquals(0.0, back.getLastAppliedPower(), 0.0);
     }
 
     @Test

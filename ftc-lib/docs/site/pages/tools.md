@@ -1,5 +1,5 @@
 # Simulator
-> Drive a robot on this season's field, shoot, score and watch the match again. It runs in the browser, for robots with mecanum, X, H or tank drive.
+> Drive a robot on this season's field, shoot, score and watch the match again. It runs in the browser, for robots with mecanum, X, H, tank or swerve drive.
 
 [Open the Simulator](https://kodikas-pursuit-reimagined.kodikas.site/simulator/)
 
@@ -40,6 +40,7 @@ In a whole match, **Run an Auto** plays the Auto you drew in the [Auto builder](
 | Pause | P | Start / Options |
 
 - A tank drive cannot move sideways. A and D turn it, just like Q and E.
+- The wheels of a swerve drive have to turn first, so the robot answers a little later when you change direction.
 - Shoot from the side where the raised cell is open. After each TIP it is the other side.
 - To empty a Flower, drive the front of the robot to it with the intake on.
 - Shots can miss. Balls roll away, and those that leave the field come back after 10 seconds.
@@ -64,6 +65,7 @@ The field, the clock and the points come from the BIOBUZZ manual, version TU09. 
 - A ball that enters the opening stays inside.
 - You are alone on the field. The POLLEN of the three missing robots lies in the Loading Zones, as the manual says.
 - With a dead motor, the other motor on that side of an H-drive or tank drive still reaches 60% of the speed. This number is assumed.
+- The wheels of a swerve drive turn at one and a half turns each second. With a dead motor the robot only speeds up and brakes more slowly. Both are assumed.
 - Fouls are not counted.
 
 :::warn

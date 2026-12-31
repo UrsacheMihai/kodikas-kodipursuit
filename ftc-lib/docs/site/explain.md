@@ -299,6 +299,34 @@ It needs three top speeds that you measure: forward, sideways and turning. Then 
 
 The page [Mecanum, X and H drive](drives) shows how to measure the speeds and check the wheels.
 
+## drive.SwerveDrive
+
+Works out for every wheel where it has to point and how fast it has to roll, from one wanted robot speed.
+
+@code swerve
+
+It needs the place of every wheel and one measured speed. Two wheels are enough, four are usual. A wheel never turns much further than a quarter turn, because it can also roll backwards. When one wheel would need more than full power, all of them are slowed down together.
+
+It was tested in simulation only. The page [Swerve drive](swerve) shows how to set up the wheels one by one before the first drive.
+
+## drive.SwerveModule
+
+Describes one wheel of a `SwerveDrive`. You create it once and hand it to the drive, which does the rest.
+
+@code swerve
+
+The place is measured from the point the robot turns around: meters to the front, then meters to the left. The last two numbers tune the steering: power for each radian that is missing, and a little extra power against friction.
+
+`getAngleRad` tells you where the wheel pointed in the last loop. Show it on the Driver Station while you [set up the wheels](swerve#set-up-the-wheels).
+
+## drive.SwerveSteering
+
+The two things a steering must do for `SwerveDrive`: tell where the wheel points and turn it. For a continuous servo with an analog sensor, `ServoSteering` is ready to use. For a motor, write a small class:
+
+@code steeringmotor
+
+Left is always positive, for the angle and for the power. If the two disagree, the wheel spins without end.
+
 ## drive.TankDrive
 
 Drives a robot with wheels or tracks on the left and on the right. All motors of one side always do the same.
@@ -409,6 +437,16 @@ Writing text to the Driver Station is surprisingly slow and creates a lot of gar
 You may call it in every loop. If it is not time to send yet, it skips the work. It has room for 32 number lines. More lines work too, but each one creates garbage.
 
 Use `addDouble`, `addInt`, `addBoolean` and `addPose2d`. `addNumber` takes a format such as `%.2f`. `addData` takes anything, but turning numbers into objects creates garbage.
+
+## hardware.ServoSteering
+
+Steering for one wheel of a swerve drive: a continuous servo turns it, and an analog sensor knows where it points.
+
+@code swerve
+
+The sensor must turn exactly once when the wheel turns once. You tell the class two things that you find on your robot: whether the sensor counts the wrong way round, and what it shows when the wheel points forward.
+
+Small changes of the power are not sent, but a stop always is. The page [Swerve drive](swerve#set-up-the-wheels) goes through the setup step by step.
 
 ## logging.DataLog
 

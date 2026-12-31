@@ -161,7 +161,7 @@ function drawSteps() {
 }
 
 /* ---------- robot and field ---------- */
-var DRIVES = [['mecanum', 'Mecanum'], ['x', 'X-drive'], ['h', 'H-drive'], ['tank', 'Tank']];
+var DRIVES = [['mecanum', 'Mecanum'], ['x', 'X-drive'], ['h', 'H-drive'], ['tank', 'Tank'], ['swerve', 'Swerve']];
 /* Takes values into the robot of the Auto. A tank drive changes drives that would need to move sideways. */
 function setRobot(values) {
   /* the untouched example becomes the one that fits the drive */
@@ -178,7 +178,7 @@ function drawRobotTab() {
   function f(label, kind, name) { return field(label, kind, r[name], function (v) { change(function (a) { a.robot[name] = v; }); }, 'robot' + name); }
   put(box, {}, [el('h2', {text: T('Robot')}), hint(T('These are example numbers. Measure your own robot, or the times will be wrong.')),
     el('label', {}, [T('Drive of the robot'), el('select', {'data-f': 'robotdrive', onchange: function () { setRobot({drive: this.value}); }}, DRIVES.map(function (o) { return el('option', {value: o[0], selected: r.drive === o[0], text: T(o[1])}); }))]),
-    r.drive === 'tank' ? hint(T('It cannot move sideways. Every drive goes along its path, forward or backwards.')) : null,
+    r.drive === 'tank' ? hint(T('It cannot move sideways. Every drive goes along its path, forward or backwards.')) : r.drive === 'swerve' ? hint(T('Its wheels need a moment to turn. The page assumes one and a half turns each second.')) : null,
     el('div', {class: 'row'}, [f(T('Length'), 'length', 'length'), f(T('Width'), 'length', 'width')]), el('div', {class: 'row'}, [f(T('Top speed in Auto'), 'speed', 'speed'), f(T('Turning speed'), 'turning', 'turn')]),
     el('div', {class: 'row'}, [f(T('Acceleration'), 'accel', 'accel'), f(T('Braking'), 'accel', 'brake')]), r.drive === 'mecanum' || r.drive === 'h' ? field(T('Speed sideways, compared with forward (empty: the same)'), 'share', r.side, function (v) { change(function (a) { a.robot.side = v; }); }, 'robotside', true) : null, f(T('Give up on a drive after'), 'seconds', 'limit'),
     seg(T('After that, the Auto'), [['stop', T('Ends')], ['go', T('Goes on')]], auto.stuck, function (v) { change(function (a) { a.stuck = v; }); }, 'stuck'),
@@ -200,12 +200,14 @@ function drawCode() {
   function link(page, s) { return el('p', {}, [el('a', {href: docs('pages/' + page + '.html'), text: T(s)})]); }
   var choose = seg(T('Library'), [['kodi', 'Pursuit'], ['pedro', 'Pedro Pathing'], ['road', 'Road Runner']], library, function (v) { library = v; write('library', v); later(); }, 'library');
   if (no) { put(box, {}, [choose, el('div', {class: 'box'}, [el('p', {text: T(no)})])]); return; }
-  if (library === 'kodi' && kind === 'tank') tip(T('Needs Pursuit 2.3.1, the classes Robot and WaitSeconds from the lessons, and FollowTankPath and TurnTank from the page about the tank drive. In Robot, write Drive instead of MecanumDrive and create a TankDrive.'), link('tank', 'Open the page about the tank drive'));
+  if (library === 'kodi' && kind === 'tank') tip(T('Needs Pursuit 2.4.0, the classes Robot and WaitSeconds from the lessons, and FollowTankPath and TurnTank from the page about the tank drive. In Robot, write Drive instead of MecanumDrive and create a TankDrive.'), link('tank', 'Open the page about the tank drive'));
   else if (library === 'kodi') {
-    tip(T('Needs Pursuit 2.3.1 and the classes Robot, FollowPath and WaitSeconds from the lessons.'), link('lesson-path', 'Open the lesson'));
-    if (kind !== 'mecanum') tip(T('In Robot and FollowPath, write Drive instead of MecanumDrive, and create your drive with HolonomicDrive.'), link('drives', 'Open the page about drives'));
+    tip(T('Needs Pursuit 2.4.0 and the classes Robot, FollowPath and WaitSeconds from the lessons.'), link('lesson-path', 'Open the lesson'));
+    if (kind === 'swerve') tip(T('In Robot and FollowPath, write Drive instead of MecanumDrive, and create your drive with SwerveDrive. It was tested in simulation only.'), link('swerve', 'Open the page about swerve'));
+    else if (kind !== 'mecanum') tip(T('In Robot and FollowPath, write Drive instead of MecanumDrive, and create your drive with HolonomicDrive.'), link('drives', 'Open the page about drives'));
   }
   if (library === 'pedro' && kind === 'h') tip(T('Pedro Pathing has no class for an H-drive. You need your own class that implements Drivetrain.'));
+  if (library === 'pedro' && kind === 'swerve') tip(T('Your Constants class must use the Swerve class of Pedro Pathing, tuned for your robot.'));
   if (library !== 'kodi' && kind === 'x') tip(T('An X-drive uses the mecanum class of this library, because its wheels are mixed the same way. Tune it for your robot.'));
   if (library === 'pedro') { tip(T('Needs Pedro Pathing 3.0.2 and your own tuned Constants class from its Quickstart. Pedro Pathing takes its speeds from there, not from this page.')); if (drives.some(function (q) { return q.speed !== null; })) tip(T('This code leaves out your slower speeds. Set speeds in your Constants class.')); }
   if (library === 'road') {

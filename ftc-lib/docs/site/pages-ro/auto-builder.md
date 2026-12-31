@@ -1,5 +1,5 @@
 # Constructor de Auto
-> Desenează un Auto pe teren, încearcă-l pe ecran și ia codul Java cu tine. Merge în browser, pentru roboți cu șasiu mecanum, X, H sau tank.
+> Desenează un Auto pe teren, încearcă-l pe ecran și ia codul Java cu tine. Merge în browser, pentru roboți cu șasiu mecanum, X, H, tank sau swerve.
 
 [Deschide constructorul de Auto](https://kodikas-pursuit-reimagined.kodikas.site/auto-builder/)
 
@@ -22,6 +22,7 @@ Deschide **Robot și teren** și scrie mărimea, vitezele și accelerațiile rob
 | Mecanum, șasiu H | merge în orice direcție. Dacă scrii viteza laterală, robotul este mai lent acolo. |
 | Șasiu X | merge în orice direcție cu aceeași viteză |
 | Tank | merge doar de-a lungul traseului, cu fața sau cu spatele |
+| Swerve | merge în orice direcție cu aceeași viteză, dar roțile lui au nevoie de un moment ca să se orienteze |
 
 Când treci la tank un Auto gata făcut, fiecare drum pe care robotul privea altfel devine un drum de-a lungul traseului. Pagina îți arată apoi unde trebuie să adaugi un pas Rotește. **Anulează** aduce înapoi vechiul Auto.
 
@@ -66,7 +67,7 @@ Deschide **Cod**, alege biblioteca și copiază fișierul în `TeamCode`. Este u
 
 | Biblioteca | De ce ai nevoie înainte | Bine de știut |
 |---|---|---|
-| Pursuit 2.3.1 | `Robot`, `FollowPath` și `WaitSeconds` din [lecții](lesson-path) | Conduce cu vitezele de pe pagină. |
+| Pursuit 2.4.0 | `Robot`, `FollowPath` și `WaitSeconds` din [lecții](lesson-path) | Conduce cu vitezele de pe pagină. |
 | Pedro Pathing 3.0.2 | clasa ta `Constants`, deja reglată, din [Quickstart](https://github.com/Pedro-Pathing/Quickstart) | Ia vitezele din `Constants`, nu de pe pagină. |
 | Road Runner 1.0 | clasa ta `MecanumDrive` sau `TankDrive`, deja reglată, din [Quickstart](https://github.com/acmerobotics/road-runner-quickstart) | Alege singur lungimea brațelor. Pagina îți spune cât diferă de desenul tău și poate potrivi desenul cu el. |
 
@@ -78,6 +79,7 @@ De ce mai ai nevoie depinde de șasiu:
 | Șasiu X | [`HolonomicDrive`](drives) în `Robot` | clasa ei mecanum, reglată pentru robotul tău | `MecanumDrive`, reglată pentru robotul tău |
 | Șasiu H | [`HolonomicDrive`](drives) în `Robot` | propria ta clasă care implementează `Drivetrain` | nu se poate |
 | Tank | [`TankDrive`, `FollowTankPath` și `TurnTank`](tank) | nu se poate | `TankDrive` |
+| Swerve | [`SwerveDrive`](swerve) în `Robot`, testat doar în simulare | clasa ei `Swerve`, reglată pentru robotul tău | nu se poate |
 
 Codul pentru Pursuit și Pedro Pathing renunță la un drum după timpul ales de tine, deci un robot blocat nu împinge la nesfârșit. Ce se întâmplă apoi alegi tu la **Robot și teren**:
 

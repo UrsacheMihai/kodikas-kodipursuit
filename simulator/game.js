@@ -46,7 +46,7 @@ function Game(cfg, set, auto, seed) {
   this.hand = {r: 5, b: 5}; this.back = {r: 0, b: 0}; this.entered = {r: 0, b: 0}; this.load = []; this.balls = []; this.asleep = {};
   this.points = {red: this.none(), blue: this.none()};
   var i, k, me = this.set.side, z, at = this.start(), c = this.cfg;
-  this.bot = {x: at.x, y: at.y, h: at.h, vx: 0, vy: 0, w: 0, turret: 0, length: c.length, width: c.width, high: c.high}; this.keepIn(this.bot);
+  this.bot = {x: at.x, y: at.y, h: at.h, vx: 0, vy: 0, w: 0, turret: 0, length: c.length, width: c.width, high: c.high}; this.keepIn(this.bot); this.wheels = c.drive === 'swerve' ? new P.Wheels(c.length, c.width) : null;
   this.est = {x: this.bot.x, y: this.bot.y, h: this.bot.h}; this.nextShot = this.nextTake = this.nextEject = this.nextPlace = 0;
   for (i = 0; i < 4; i++) for (k = 0; k < 4; k++) this.flowers[i].push(this.add('p', 'flower', S.flowers[i][0], S.flowers[i][1]).id);
   for (i = 0; i < 4; i++) { this.add('p', 'free', .0356 + i * .0715, .0356); this.add('p', 'free', F - .0356 - i * .0715, F - .0356); }
@@ -106,23 +106,25 @@ Game.prototype = {
 
   /* ---------- driving ---------- */
   drive: function (q, on) {
-    var b = this.bot, c = this.cfg, weak = this.has('battery') ? .65 : 1, f, l, w, k = (c.length + c.width) / 2, top = c.speed * weak, tank = c.drive === 'tank', side = c.drive === 'x' ? 1 : c.side, much;
+    var b = this.bot, c = this.cfg, weak = this.has('battery') ? .65 : 1, f, l, w, k = (c.length + c.width) / 2, top = c.speed * weak, tank = c.drive === 'tank', side = c.drive === 'x' || c.drive === 'swerve' ? 1 : c.side, much;
     if (q.meters) { f = q.x; l = q.y; w = q.turn; much = tank ? Math.abs(f) / top + Math.abs(w) / (c.turn * RAD * weak) : P.strain(c.drive, f / top, l / (top * side)); if (much > 1) { f /= much; l /= much; if (tank) w /= much; } }
     else {
       var X = q.x, Y = q.y, big = Math.hypot(X, Y); if (big > 1) { X /= big; Y /= big; }
       if (tank) { f = Y; l = 0; } /* both sticks to the side turn it */
       else if (this.set.centric === 'field') { var s = this.set.side === 'red' ? 1 : -1, gx = Y * s, gy = -X * s, ch = Math.cos(this.est.h), sh = Math.sin(this.est.h); f = gx * ch + gy * sh; l = -gx * sh + gy * ch; } else { f = Y; l = -X; }
-      w = tank ? clamp(q.turn - X, -1, 1) : q.turn; var sum = c.drive === 'h' ? Math.max(Math.abs(f) + Math.abs(w), Math.abs(l)) : Math.abs(f) + Math.abs(l) + Math.abs(w), go = (q.slow ? .4 : 1) / Math.max(1, sum); f *= go * c.speed; l *= go * c.speed * side; w *= go * c.turn * RAD;
+      w = tank ? clamp(q.turn - X, -1, 1) : q.turn; var sum = c.drive === 'h' ? Math.max(Math.abs(f) + Math.abs(w), Math.abs(l)) : c.drive === 'swerve' ? Math.hypot(f, l) + Math.abs(w) : Math.abs(f) + Math.abs(l) + Math.abs(w), go = (q.slow ? .4 : 1) / Math.max(1, sum); f *= go * c.speed; l *= go * c.speed * side; w *= go * c.turn * RAD;
     }
     this.aimAt();
     if (on && q.shoot && c.aim === 'body' && this.load.length) w = clamp(7 * this.turnLeft, -c.turn * RAD, c.turn * RAD);
     var speed = c.drive === 'h' ? P.strain('h', f, l / side) : Math.hypot(f, l); if (speed > top) { f *= top / speed; l *= top / speed; } w = clamp(w, -c.turn * RAD * weak, c.turn * RAD * weak);
-    if (this.has('motor') && (tank || c.drive === 'h')) { /* one motor has to pull the whole left side, assumed to reach 60 percent */
+    var pull = 1;
+    if (this.wheels) { var can = this.wheels.step({x: f, y: l, w: w}, TICK); f = can.x; l = can.y; w = can.w; if (this.has('motor')) pull = .75; /* the wheel still turns the right way and rolls along, the other three pull */ }
+    else if (this.has('motor') && (tank || c.drive === 'h')) { /* one motor has to pull the whole left side, assumed to reach 60 percent */
       var half = c.speed / (c.turn * RAD), lost = .4 * (f - half * w); f -= lost / 2; w += lost / (2 * half);
     } else if (this.has('motor')) { /* the front left wheel turns freely, so the other three pull the robot away */
       var fr = f + l + k * w, bl = f + l - k * w, br = f - l + k * w; f = (fr + bl + br) / 4; l = (fr + bl - br) / 4; w = (fr - bl + br) / (4 * k);
     }
-    var ch2 = Math.cos(b.h), sh2 = Math.sin(b.h), gox = f * ch2 - l * sh2, goy = f * sh2 + l * ch2, keep = 1 - Math.exp(-TICK / .1), dx = (gox - b.vx) * keep, dy = (goy - b.vy) * keep, d = Math.hypot(dx, dy), most = (gox * b.vx + goy * b.vy >= b.vx * b.vx + b.vy * b.vy ? c.accel : c.brake) * weak * TICK;
+    var ch2 = Math.cos(b.h), sh2 = Math.sin(b.h), gox = f * ch2 - l * sh2, goy = f * sh2 + l * ch2, keep = 1 - Math.exp(-TICK / .1), dx = (gox - b.vx) * keep, dy = (goy - b.vy) * keep, d = Math.hypot(dx, dy), most = (gox * b.vx + goy * b.vy >= b.vx * b.vx + b.vy * b.vy ? c.accel : c.brake) * weak * pull * TICK;
     if (d > most) { dx *= most / d; dy *= most / d; }
     if (tank) { /* it always moves the way it looks */
       var v = b.vx * ch2 + b.vy * sh2, dv = (f - v) * keep; most = (f * v >= v * v ? c.accel : c.brake) * weak * TICK; v += clamp(dv, -most, most); b.w += (w - b.w) * keep;

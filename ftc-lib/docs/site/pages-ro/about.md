@@ -9,7 +9,9 @@ Nu există nicio garanție. Testează totul pe robotul tău, cu destul spațiu �
 
 ## Ce versiune
 
-Această documentație este pentru versiunea 2.3.1.
+Această documentație este pentru versiunea 2.4.0.
+
+**Nou în 2.4.0.** Un șasiu pentru roboți cu [swerve](swerve), testat doar în simulare. Îl cunosc și [constructorul de Auto](auto-builder) și [simulatorul](tools). Nu trebuie să schimbi nimic în codul tău.
 
 **Reparat în 2.3.1.** Multe greșeli mici, după o căutare lungă de bug-uri. S-ar putea să trebuiască să schimbi codul tău în două locuri:
 

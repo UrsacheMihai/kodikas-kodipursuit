@@ -11,7 +11,7 @@ In the lesson [Make the robot drive](lesson-drive) you write the drive yourself,
 | X-drive | four omni wheels in the corners, each turned by 45° | the same speed forward and sideways |
 | H-drive | omni wheels left and right, one more across in the middle | sideways depends on one wheel alone |
 
-A [tank drive](tank) cannot move sideways. It has its own class and its own path follower.
+A [tank drive](tank) cannot move sideways. It has its own class and its own path follower. A [swerve drive](swerve) can, and it has its own class too.
 
 ## Create it
 

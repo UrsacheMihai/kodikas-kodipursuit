@@ -11,7 +11,7 @@
 | Șasiu X | patru roți omni în colțuri, fiecare rotită cu 45° | aceeași viteză înainte și lateral |
 | Șasiu H | roți omni în stânga și în dreapta, încă una de-a curmezișul la mijloc | lateral depinde de o singură roată |
 
-Un [șasiu tank](tank) nu poate merge lateral. Are propria clasă și propriul mod de a urma un traseu.
+Un [șasiu tank](tank) nu poate merge lateral. Are propria clasă și propriul mod de a urma un traseu. Un [șasiu swerve](swerve) poate și are și el propria clasă.
 
 ## Creează-l
 

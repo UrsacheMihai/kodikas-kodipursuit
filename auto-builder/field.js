@@ -55,6 +55,10 @@ function wheels(drive, L, W) {
   function wheel(x, y, long, wide, turn) { var c = Math.cos(turn), s = Math.sin(turn); return [[1, 1], [1, -1], [-1, -1], [-1, 1]].map(function (p) { var u = p[0] * long / 2, v = p[1] * wide / 2; return [x + u * c - v * s, y + u * s + v * c]; }); }
   var x = L / 2 - .075, y = W / 2 - .03, out = [], q = Math.PI / 4;
   if (drive === 'tank') return [wheel(0, y, L - .06, .04, 0), wheel(0, -y, L - .06, .04, 0)];
+  if (drive === 'swerve') { /* round modules with a wheel across them */
+    [[1, 1], [1, -1], [-1, 1], [-1, -1]].forEach(function (p) { var mx = p[0] * (L / 2 - .07), my = p[1] * (W / 2 - .07), ring = []; for (var i = 0; i < 16; i++) ring.push([mx + .05 * Math.cos(i * q / 2), my + .05 * Math.sin(i * q / 2)]); out.push(ring, wheel(mx, my, .07, .025, 0)); });
+    return out;
+  }
   [[1, 1], [1, -1], [-1, 1], [-1, -1]].forEach(function (p) { out.push(drive === 'x' ? wheel(p[0] * (L / 2 - .055), p[1] * (W / 2 - .055), .08, .03, -p[0] * p[1] * q) : wheel(p[0] * x, p[1] * y, .1, .04, 0)); });
   if (drive === 'h') out.push(wheel(0, 0, .03, .1, 0));
   return out;
