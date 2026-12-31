@@ -67,6 +67,7 @@ public final class PursuitFollower {
     private boolean terminalFullAuthorityLatched = false;
     private boolean active = false;
     private boolean finished = true;
+    private int run;
 
     /** Constructs a pre-allocated {@link PursuitFollower}. */
     public PursuitFollower() {
@@ -92,6 +93,7 @@ public final class PursuitFollower {
      * @param chain pre-built path chain to follow
      */
     public void start(KodiPathChain chain) {
+        this.run++;
         this.activeChain = chain;
         this.currentSegmentIndex = 0;
         this.currentT = 0.0;
@@ -114,6 +116,7 @@ public final class PursuitFollower {
      * Cancels the currently active path chain and marks the follower inactive.
      */
     public void cancel() {
+        this.run++;
         this.active = false;
         this.finished = true;
         this.commandedSpeedMPerS = 0.0;
@@ -127,7 +130,7 @@ public final class PursuitFollower {
      * @param flyByRadiusMeters hand-off distance threshold in meters
      */
     public void setFlyByRadiusMeters(double flyByRadiusMeters) {
-        if (!Double.isNaN(flyByRadiusMeters)) {
+        if (Double.isFinite(flyByRadiusMeters)) {
             this.flyByRadiusMeters = Math.max(0.01, flyByRadiusMeters);
         }
     }
@@ -170,7 +173,7 @@ public final class PursuitFollower {
      * larger error, in seconds. The smallest value is 0.10.
      */
     public void setTerminalSettleTimeoutSec(double terminalSettleTimeoutSec) {
-        if (!Double.isNaN(terminalSettleTimeoutSec)) {
+        if (terminalSettleTimeoutSec > Double.NEGATIVE_INFINITY) {
             this.terminalSettleTimeoutSec = Math.max(0.10, terminalSettleTimeoutSec);
         }
     }
@@ -222,6 +225,15 @@ public final class PursuitFollower {
             return;
         }
 
+        // Without a usable place this loop cannot steer. The next good reading goes on from here.
+        if (!Double.isFinite(currentPose.x) || !Double.isFinite(currentPose.y)
+                || !Double.isFinite(currentPose.heading)) {
+            outRobotSpeeds.clear();
+            return;
+        }
+
+        // An event of the path may cancel it or start another one. Then this loop has nothing more to say.
+        int thisRun = run;
         currentPose.positionInto(scratchRobotPos);
 
         KodiPathSegment seg = activeChain.getSegment(currentSegmentIndex);
@@ -235,10 +247,18 @@ public final class PursuitFollower {
         double sRem = Math.max(0.0, sTotal - sCurr);
 
         seg.evaluateTriggers(currentT, sRem, scheduler);
+        if (run != thisRun) {
+            outRobotSpeeds.clear();
+            return;
+        }
 
         boolean isFlyBy = seg.endVelocityMPerS > MathUtil.EPSILON;
         if (isFlyBy && (currentT >= 0.99 || sRem <= flyByRadiusMeters)) {
             seg.evaluateTriggers(1.0, 0.0, scheduler);
+            if (run != thisRun) {
+                outRobotSpeeds.clear();
+                return;
+            }
             if (currentSegmentIndex + 1 < activeChain.size()) {
                 currentSegmentIndex++;
                 resetTerminalState();
@@ -251,6 +271,10 @@ public final class PursuitFollower {
                 sTotal = table.totalLength();
                 sRem = Math.max(0.0, sTotal - sCurr);
                 seg.evaluateTriggers(currentT, sRem, scheduler);
+                if (run != thisRun) {
+                    outRobotSpeeds.clear();
+                    return;
+                }
                 isFlyBy = seg.endVelocityMPerS > MathUtil.EPSILON;
             } else {
                 active = false;
@@ -280,7 +304,7 @@ public final class PursuitFollower {
                 targetSpeed = leadLimit;
             }
         }
-        double dt = Math.max(0.0, dtSeconds);
+        double dt = dtSeconds > 0.0 && !Double.isInfinite(dtSeconds) ? dtSeconds : 0.0;
         if (dt > 0.0) {
             double maxStepUp = constraints.maxAccelMPerS2 * dt;
             double antiWindupPrev = Double.isFinite(measuredLinearSpeed)
@@ -303,9 +327,13 @@ public final class PursuitFollower {
         double kappa = curve.curvature(currentT);
 
         double rCap = Math.max(constraints.positionToleranceM, constraints.terminalCaptureRadiusM);
+        // Past the end, and on a path without length, the path no longer shows the way. The end point does.
+        curve.unitTangentInto(1.0, scratchEndTangent);
+        boolean onlyEndPointLeft = sTotal <= constraints.positionToleranceM
+                || (currentT >= 0.99 && dxEnd * scratchEndTangent.x + dyEnd * scratchEndTangent.y < 0.0);
         boolean entersTerminalCapture = !isFlyBy
-                && (currentT >= 0.94 || sRem <= rCap)
-                && distToEnd <= rCap;
+                && (onlyEndPointLeft
+                        || ((currentT >= 0.94 || sRem <= rCap) && distToEnd <= rCap));
         if (!isFlyBy) {
             if (entersTerminalCapture) {
                 terminalCaptureLatched = true;
@@ -436,12 +464,15 @@ public final class PursuitFollower {
             return;
         }
 
-        terminalHoldElapsedSec += dt;
+        // The way back from far past the end does not use up the time for correcting.
+        if (!onlyEndPointLeft || distToEnd <= rCap) {
+            terminalHoldElapsedSec += dt;
+        }
         scratchFieldSpeeds.set(rawVx, rawVy, omegaGvf);
         scratchFieldSpeeds.fieldToRobotInto(currentPose.heading, scratchGvfRobotSpeeds);
 
         double rFull = 0.94 * rCap;
-        if (distToEnd <= rFull || currentT >= 0.99) {
+        if (distToEnd <= rFull || currentT >= 0.99 || onlyEndPointLeft) {
             terminalFullAuthorityLatched = true;
         }
         double beta;
@@ -632,6 +663,10 @@ public final class PursuitFollower {
 
         if (settledNormally || settledByTimeout) {
             seg.evaluateTriggers(1.0, 0.0, scheduler);
+            if (run != thisRun) {
+                outRobotSpeeds.clear();
+                return;
+            }
             if (currentSegmentIndex + 1 < activeChain.size()) {
                 currentSegmentIndex++;
                 currentT = 0.0;
@@ -673,7 +708,8 @@ public final class PursuitFollower {
 
     /**
      * Completes the current segment where the robot stands, as if it had settled: fires the
-     * triggers at its end, then continues with the next segment or finishes the chain.
+     * triggers at its end, then continues with the next segment or finishes the chain. If a trigger
+     * starts another path, that path keeps its first segment.
      *
      * @param scheduler scheduler for the triggers, may be {@code null}
      * @return {@code true} if there is a next segment
@@ -682,7 +718,11 @@ public final class PursuitFollower {
         if (!isActive()) {
             return false;
         }
+        int thisRun = run;
         activeChain.getSegment(currentSegmentIndex).evaluateTriggers(1.0, 0.0, scheduler);
+        if (run != thisRun) {
+            return false;
+        }
         if (currentSegmentIndex + 1 >= activeChain.size()) {
             cancel();
             return false;

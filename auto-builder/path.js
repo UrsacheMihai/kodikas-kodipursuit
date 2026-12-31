@@ -137,7 +137,8 @@ function build(sum, err, window, dead, max, dt) {
 /* pose {x, y, h}, speed {x, y, w} seen from the robot. Returns the wanted speed seen from the robot. */
 Follower.prototype.update = function (pose, v, dt) {
   var stop = {x: 0, y: 0, w: 0};
-  if (this.done) return stop;
+  if (this.done || !isFinite(pose.x + pose.y + pose.h)) return stop;
+  dt = dt > 0 && isFinite(dt) ? dt : 0;
   var seg = this.segs[this.i], c = seg.curve, T = seg.table, L = seg.limits;
   this.t = T.project(pose.x, pose.y, this.t);
   var s = T.sAt(this.t), left = Math.max(0, T.length - s);
@@ -157,7 +158,9 @@ Follower.prototype.update = function (pose, v, dt) {
   if (!through) { var dec = Math.max(L.decel, 1e-3), tau = dec * .112; target = Math.min(target, Math.max(0, Math.sqrt(tau * tau + 2 * dec * left) - tau)); }
   if (dt > 0) { var seed = Math.max(Math.min(this.cmd, speed + .55), .2); this.cmd = target > seed + L.accel * dt ? seed + L.accel * dt : target; } else this.cmd = target;
   var end = c.at(1), ex = end[0] - pose.x, ey = end[1] - pose.y, dist = Math.sqrt(ex * ex + ey * ey), kappa = c.curvature(t), cap = Math.max(L.tol, L.capture);
-  if (!through) { if ((t >= .94 || left <= cap) && dist <= cap) this.captured = true; else if (this.captured && dist > 2.5 * cap) this.reset(); } else if (this.captured) this.reset();
+  /* past the end, and on a path without length, only the end point shows the way */
+  var last = c.tangent(1), only = T.length <= L.tol || t >= .99 && ex * last[0] + ey * last[1] < 0;
+  if (!through) { if (only || (t >= .94 || left <= cap) && dist <= cap) this.captured = true; else if (this.captured && dist > 2.5 * cap) this.reset(); } else if (this.captured) this.reset();
   var inside = !through && this.captured, braking = false, over = 0, weight = 0, before = target;
   if (!through && !this.full && left < .85 && speed > target + .02) { over = speed - (target + .02); weight = clamp((.85 - left) / .45, .25, 1); this.cmd = Math.max(0, target - 2.25 * weight * over); braking = true; }
   var floor = Math.min(Math.max(0, L.minV), L.vMax);
@@ -185,10 +188,10 @@ Follower.prototype.update = function (pose, v, dt) {
   var bx = rx * ch + ry * sh, by = -rx * sh + ry * ch;
   if (!inside) { this.reset(); return {x: bx, y: by, w: w}; }
   /* the last centimeters */
-  this.hold += dt;
-  var fullAt = .94 * cap; if (dist <= fullAt || t >= .99) this.full = true;
+  if (!only || dist <= cap) this.hold += dt;
+  var fullAt = .94 * cap; if (dist <= fullAt || t >= .99 || only) this.full = true;
   var beta = 1; if (!this.full) { var q = clamp((cap - dist) / Math.max(1e-6, cap - fullAt), 0, 1); beta = q * q * (3 - 2 * q); }
-  var last = c.tangent(1), goal;
+  var goal;
   if (seg.look === 'tangent') goal = Math.atan2(last[1], last[0]);
   else if (seg.look === 'point') { px = seg.point[0] - pose.x; py = seg.point[1] - pose.y; goal = px * px + py * py > 1e-4 ? Math.atan2(py, px) : pose.h; }
   else goal = seg.to;

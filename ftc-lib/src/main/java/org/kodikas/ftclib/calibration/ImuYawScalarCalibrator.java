@@ -121,7 +121,10 @@ public final class ImuYawScalarCalibrator {
     private static final double MAX_ADJACENT_FRAME_HEADING_STEP_RAD = Math.toRadians(60.0);
 
     /** Minimum heading separation (radians) between consecutive optical zero-crossings. */
-    private static final double MIN_INTER_CROSSING_HEADING_RAD = Math.PI;
+    private static final double MIN_INTER_CROSSING_HEADING_RAD = 1.5 * Math.PI;
+
+    /** Above this heading separation (radians) the camera missed the tag in at least one turn. */
+    private static final double MAX_INTER_CROSSING_HEADING_RAD = 3.0 * Math.PI;
 
     private final double[] staticTimeSec = new double[MAX_STATIC_SAMPLES];
     private final double[] staticHeadingRad = new double[MAX_STATIC_SAMPLES];
@@ -140,6 +143,7 @@ public final class ImuYawScalarCalibrator {
     private final double[] crossingTimeSec = new double[MAX_OPTICAL_CROSSINGS];
     private final double[] crossingHeadingRad = new double[MAX_OPTICAL_CROSSINGS];
     private int crossingCount = 0;
+    private boolean crossingMissed = false;
     private boolean pendingFirstCrossingBackfill = false;
     private boolean hasPrevOptical = false;
     private double prevCaptureTimeSec = 0.0;
@@ -329,6 +333,7 @@ public final class ImuYawScalarCalibrator {
         histHead = 0;
         histCount = 0;
         crossingCount = 0;
+        crossingMissed = false;
         pendingFirstCrossingBackfill = false;
         hasPrevOptical = false;
         prevCaptureTimeSec = 0.0;
@@ -443,13 +448,14 @@ public final class ImuYawScalarCalibrator {
     }
 
     /**
-     * Latches the currently accumulated optical zero-crossing block as the CCW (+Z) spin run.
+     * Latches the currently accumulated optical zero-crossing block as the CCW (+Z) spin run. A run
+     * in which the camera missed the tag in one turn is refused, because its turn count is wrong.
      *
      * @return {@code true} if at least {@link #MIN_REVOLUTIONS} positive CCW revolutions were latched
      */
     public boolean latchOpticalAsCcw() {
         int revs = crossingCount - 1;
-        if (revs < MIN_REVOLUTIONS) {
+        if (revs < MIN_REVOLUTIONS || crossingMissed) {
             return false;
         }
         double dTheta = crossingHeadingRad[crossingCount - 1] - crossingHeadingRad[0];
@@ -465,13 +471,14 @@ public final class ImuYawScalarCalibrator {
     }
 
     /**
-     * Latches the currently accumulated optical zero-crossing block as the CW (-Z) spin run.
+     * Latches the currently accumulated optical zero-crossing block as the CW (-Z) spin run. A run
+     * in which the camera missed the tag in one turn is refused, because its turn count is wrong.
      *
      * @return {@code true} if at least {@link #MIN_REVOLUTIONS} negative CW revolutions were latched
      */
     public boolean latchOpticalAsCw() {
         int revs = crossingCount - 1;
-        if (revs < MIN_REVOLUTIONS) {
+        if (revs < MIN_REVOLUTIONS || crossingMissed) {
             return false;
         }
         double dTheta = crossingHeadingRad[crossingCount - 1] - crossingHeadingRad[0];
@@ -682,9 +689,11 @@ public final class ImuYawScalarCalibrator {
         }
         if (crossingCount > 0) {
             double lastHeading = crossingHeadingRad[crossingCount - 1];
-            if (Math.abs(crossHeadingRad - lastHeading) < MIN_INTER_CROSSING_HEADING_RAD) {
+            double turnedRad = Math.abs(crossHeadingRad - lastHeading);
+            if (turnedRad < MIN_INTER_CROSSING_HEADING_RAD) {
                 return false;
             }
+            crossingMissed = crossingMissed || turnedRad > MAX_INTER_CROSSING_HEADING_RAD;
         }
         crossingTimeSec[crossingCount] = crossTimeSec;
         crossingHeadingRad[crossingCount] = crossHeadingRad;

@@ -70,7 +70,7 @@ public class Site implements Doclet {
             // Two classes are called KodiOpMode. People mean the one for the robot.
             if (!bySimple.containsKey(t.getSimpleName().toString()) || key.startsWith("hardware.")) bySimple.put(t.getSimpleName().toString(), key);
         }
-        for (String file : List.of("DocExamplesTest.java", "DocLessonsTest.java", "DocReferenceTest.java")) readExamples(tests.resolve(file));
+        for (String file : List.of("DocExamplesTest.java", "DocLessonsTest.java", "DocReferenceTest.java", "DocWorkshopTest.java")) readExamples(tests.resolve(file));
         pairs("classes.txt", briefs);
         pairs("classes-ro.txt", briefsRo);
         pairs("words-ro.txt", words);
@@ -430,7 +430,7 @@ public class Site implements Doclet {
         }
     }
 
-    static final Set<String> demos = Set.of("hero", "path", "drive", "loop", "button", "battery", "mirror", "field");
+    static final Set<String> demos = Set.of("hero", "path", "drive", "loop", "button", "battery", "mirror", "field", "lift");
 
     Set<String> members(TypeElement type) {
         Set<String> names = new HashSet<>();

@@ -42,7 +42,9 @@ public final class OdometryScaleAndSkewSolver {
         /** Push vs. pull directional scale asymmetry exceeded 0.30% (4-bar stiction or binding). */
         BIDIRECTIONAL_ASYMMETRY_EXCEEDED,
         /** Solved pod bracket angular skew exceeded 1.50 deg (mechanically re-square bracket). */
-        EXCESSIVE_SKEW_ANGLE
+        EXCESSIVE_SKEW_ANGLE,
+        /** The two push tests that find the direction of each pod were not done before the wall runs. */
+        PUSH_TEST_MISSING
     }
 
     /** Pre-allocated calibration result structure. */
@@ -369,9 +371,19 @@ public final class OdometryScaleAndSkewSolver {
         return true;
     }
 
+    // A reversed pod that nobody knows about gives the angle of the other pod the wrong sign.
+    private boolean pushTestsDone() {
+        if (res.forwardPolarityValid && res.strafePolarityValid) {
+            return true;
+        }
+        res.faultCode = FaultCode.PUSH_TEST_MISSING;
+        return false;
+    }
+
     /**
      * Records a longitudinal (+X or -X) wall-rail push/pull run over tape-measured span
-     * {@code refDistanceMm} while a side bumper rides flush against the rigid perimeter wall.
+     * {@code refDistanceMm} while a side bumper rides flush against the rigid perimeter wall. Do both
+     * push tests first.
      *
      * @param refDistanceMm          reference travel span in millimeters (e.g., {@code 2438.4} for 4 tiles;
      *                               may be positive or signed)
@@ -424,10 +436,12 @@ public final class OdometryScaleAndSkewSolver {
             return false;
         }
 
+        if (!pushTestsDone()) {
+            return false;
+        }
+
         double polFwd = res.forwardPolaritySign * deltaFwdCounts;
-        double dirSign = (!res.forwardPolarityValid && refDistanceMm < 0.0)
-                ? -1.0
-                : (polFwd >= 0.0 ? 1.0 : -1.0);
+        double dirSign = polFwd >= 0.0 ? 1.0 : -1.0;
 
         fwdRunRefDistMm[fwdRunCount] = absRefMm;
         fwdRunDirSign[fwdRunCount] = dirSign;
@@ -440,7 +454,8 @@ public final class OdometryScaleAndSkewSolver {
 
     /**
      * Records a lateral (+Y or -Y) wall-rail push/pull run over tape-measured span
-     * {@code refDistanceMm} while the front or rear bumper rides flush against the perimeter wall.
+     * {@code refDistanceMm} while the front or rear bumper rides flush against the perimeter wall. Do both
+     * push tests first.
      *
      * @param refDistanceMm          reference travel span in millimeters (e.g., {@code 2438.4} for 4 tiles;
      *                               may be positive or signed)
@@ -493,10 +508,12 @@ public final class OdometryScaleAndSkewSolver {
             return false;
         }
 
+        if (!pushTestsDone()) {
+            return false;
+        }
+
         double polStr = res.strafePolaritySign * deltaStrafeCounts;
-        double dirSign = (!res.strafePolarityValid && refDistanceMm < 0.0)
-                ? -1.0
-                : (polStr >= 0.0 ? 1.0 : -1.0);
+        double dirSign = polStr >= 0.0 ? 1.0 : -1.0;
 
         strRunRefDistMm[strRunCount] = absRefMm;
         strRunDirSign[strRunCount] = dirSign;
@@ -528,6 +545,10 @@ public final class OdometryScaleAndSkewSolver {
      * @return pre-allocated {@link ScaleAndSkewResult}
      */
     public ScaleAndSkewResult solve() {
+        if (!pushTestsDone()) {
+            res.passed = false;
+            return res;
+        }
         if (fwdRunCount < 1 || strRunCount < 1) {
             res.passed = false;
             res.faultCode = FaultCode.INSUFFICIENT_WALL_RUNS;

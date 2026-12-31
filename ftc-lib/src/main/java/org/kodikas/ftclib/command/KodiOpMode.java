@@ -110,7 +110,9 @@ public abstract class KodiOpMode {
         if (!initialized) {
             initialize();
         }
-        lastInitDtSeconds = MathUtil.clamp(dtSeconds, MIN_DT_SECONDS, MAX_DT_SECONDS);
+        lastInitDtSeconds = Double.isNaN(dtSeconds)
+                ? MIN_DT_SECONDS
+                : MathUtil.clamp(dtSeconds, MIN_DT_SECONDS, MAX_DT_SECONDS);
         onInitLoop();
         lastLoopTimestampNs = System.nanoTime();
     }
@@ -176,7 +178,9 @@ public abstract class KodiOpMode {
      * @param dtSeconds elapsed time since previous tick in seconds
      */
     public final void tickLoop(double dtSeconds) {
-        double clampedDt = MathUtil.clamp(dtSeconds, MIN_DT_SECONDS, MAX_DT_SECONDS);
+        double clampedDt = Double.isNaN(dtSeconds)
+                ? MIN_DT_SECONDS
+                : MathUtil.clamp(dtSeconds, MIN_DT_SECONDS, MAX_DT_SECONDS);
         runLoop(clampedDt, Double.isFinite(dtSeconds) && dtSeconds > 0.0 ? dtSeconds : 0.0);
     }
 
@@ -194,12 +198,23 @@ public abstract class KodiOpMode {
     }
 
     /**
-     * Cancels all scheduled commands and invokes {@link #onStop()}.
+     * Cancels all scheduled commands and invokes {@link #onStop()}, even if a command fails. The error
+     * is thrown afterwards.
      */
     public final void stopMatch() {
-        scheduler.cancelAll();
-        onStop();
+        Throwable failure = null;
+        try {
+            scheduler.cancelAll();
+        } catch (RuntimeException | Error broken) {
+            failure = broken;
+        }
+        try {
+            onStop();
+        } catch (RuntimeException | Error broken) {
+            failure = KodiScheduler.join(failure, broken);
+        }
         started = false;
+        KodiScheduler.rethrow(failure);
     }
 
     /**

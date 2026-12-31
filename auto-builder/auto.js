@@ -144,17 +144,24 @@ function apart(q, box, x, y, h, L, W) {
   [[box[0], box[1]], [box[2], box[1]], [box[2], box[3]], [box[0], box[3]]].forEach(function (p) { var u = p[0] - x, v = p[1] - y; a.push(u * c + v * s); b.push(-u * s + v * c); });
   return Math.min.apply(null, a) >= L / 2 || Math.max.apply(null, a) <= -L / 2 || Math.min.apply(null, b) >= W / 2 || Math.max.apply(null, b) <= -W / 2;
 }
+/* How deep a Flower is inside the robot, in meters. */
+function inFlower(f, x, y, h, L, W) {
+  var c = Math.cos(h), s = Math.sin(h), u = Math.abs((f[0] - x) * c + (f[1] - y) * s) - L / 2, v = Math.abs(-(f[0] - x) * s + (f[1] - y) * c) - W / 2;
+  return SEASON.flowerRadius - (u <= 0 && v <= 0 ? Math.max(u, v) : Math.hypot(Math.max(0, u), Math.max(0, v)));
+}
 /* Each problem is [step or -1, words, values for {0}, {1}]. */
 function check(auto, sim) {
-  var out = [], at = walk(auto), r = auto.robot, wall = {}, hive = {};
+  var out = [], at = walk(auto), r = auto.robot, wall = {}, hive = {}, flower = {};
   function say(i, text, values) { out.push({step: i, text: text, values: values || []}); }
   if (sim.cut) say(-1, 'The Auto takes longer than 90 s. The rest is not simulated.');
-  else if (sim.total > AUTO_SECONDS) say(-1, 'The Auto takes {0} s. Only {1} s are allowed.', [sim.total.toFixed(1), AUTO_SECONDS]);
+  else if (sim.total > AUTO_SECONDS + 1e-6) say(-1, 'The Auto takes {0} s. Only {1} s are allowed.', [sim.total.toFixed(1), AUTO_SECONDS]);
   sim.frames.forEach(function (f, n) {
     if (n % 3 && n < sim.frames.length - 1) return;
     var leg = sim.legs[f[5]], i = n === 0 || !leg ? -1 : leg.steps[Math.min(f[6], leg.steps.length - 1)], q = corners(f[1], f[2], f[3], r.length, r.width);
     if (!wall[i] && q.some(function (p) { return Math.min(p[0], p[1]) < -.005 || Math.max(p[0], p[1]) > FIELD + .005; })) { wall[i] = true; say(i, 'The robot hits the wall.'); }
     if (auto.field === 'season' && !hive[i] && SEASON.solid.some(function (b) { return !apart(q, b, f[1], f[2], f[3], r.length, r.width); })) { hive[i] = true; say(i, 'The robot hits a foot of the Hive.'); }
+    /* touching a Flower to collect from it is fine */
+    if (auto.field === 'season' && !flower[i] && SEASON.flowers.some(function (o) { return inFlower(o, f[1], f[2], f[3], r.length, r.width) > .01; })) { flower[i] = true; say(i, 'The robot hits a Flower.'); }
   });
   sim.late.forEach(function (n) { say(sim.legs[n].steps[0], auto.stuck === 'stop' ? 'The robot does not arrive within {0} s. The Auto ends here.' : 'The robot does not arrive within {0} s and goes on with the next step.', [r.limit]); });
   auto.steps.forEach(function (q, i) {

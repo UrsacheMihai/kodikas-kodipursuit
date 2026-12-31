@@ -89,6 +89,10 @@ public final class PoseEstimator {
     private static final double SINGLE_TAG_REF_NUMERATOR = 1.0 + SINGLE_TAG_QUADRATIC_COEFF * 1.5 * 1.5;
     private static final double MAX_LATENCY_COMPENSATION_SEC = 0.25;
     private static final double SMALL_ANGLE_EPS = 1.0e-5;
+    private static final double SHORTEST_GAP_SEC = 0.05;
+    private static final double LONGEST_GAP_SEC = 0.50;
+    private static final double GAP_SPEED_MARGIN = 1.25;
+    private static final double MAX_GAP_TURN_RAD = 2.4;
 
     private final Pose2d estimatedPose = new Pose2d();
     private final Pose2d lastRawPinpointPose = new Pose2d();
@@ -106,6 +110,9 @@ public final class PoseEstimator {
     private int histHead = 0;
     private int histCount = 0;
     private double elapsedTimeSec = 0.0;
+    private double gapSec = 0.0;
+    private double speedBeforeGap = 0.0;
+    private double turnBeforeGap = 0.0;
 
     private final double[] mt1InnovationsRad = new double[MT1_BUFFER_CAPACITY];
     private final double[] mt1Scratch = new double[MT1_BUFFER_CAPACITY];
@@ -196,7 +203,11 @@ public final class PoseEstimator {
      * @param headingRad field heading in radians (NWU, +CCW)
      */
     public void resetPose(double x, double y, double headingRad) {
+        if (!areNumbers(x, y, headingRad)) {
+            return;
+        }
         double wrappedHeading = MathUtil.wrapAngleRad(headingRad);
+        forgetGap();
         this.estimatedPose.set(x, y, wrappedHeading);
         this.lastRawPinpointPose.set(x, y, wrappedHeading);
         this.lastValidRobotVelocity.clear();
@@ -229,7 +240,12 @@ public final class PoseEstimator {
      * @param rawPinpointPose current raw Pinpoint sensor reading
      */
     public void resetPose(Pose2d fieldPose, Pose2d rawPinpointPose) {
+        if (!areNumbers(fieldPose.x, fieldPose.y, fieldPose.heading)
+                || !areNumbers(rawPinpointPose.x, rawPinpointPose.y, rawPinpointPose.heading)) {
+            return;
+        }
         double wrappedFieldH = MathUtil.wrapAngleRad(fieldPose.heading);
+        forgetGap();
         this.estimatedPose.set(fieldPose.x, fieldPose.y, wrappedFieldH);
         this.lastRawPinpointPose.set(
                 rawPinpointPose.x,
@@ -258,6 +274,28 @@ public final class PoseEstimator {
         pushHistory(this.elapsedTimeSec, fieldPose.x, fieldPose.y, wrappedFieldH);
     }
 
+    private void forgetGap() {
+        gapSec = 0.0;
+        speedBeforeGap = 0.0;
+        turnBeforeGap = 0.0;
+    }
+
+    /**
+     * Tells the estimator about time that is not in the {@code dtSeconds} of
+     * {@link #updateOdometry}: loops in which the sensor could not be read, and the part of a slow
+     * loop above your time limit. The next good reading may then be further away, as far as the
+     * robot can have moved in that time, and nothing of the way is lost.
+     *
+     * <p>Allocation guarantee: {@code 0 bytes/tick}.</p>
+     *
+     * @param seconds the missing time in seconds. Values that are not above 0 are ignored
+     */
+    public void addMissedTime(double seconds) {
+        if (Double.isFinite(seconds) && seconds > 0.0) {
+            gapSec += seconds;
+        }
+    }
+
     private void pushHistory(double timeSec, double x, double y, double heading) {
         histTimeSec[histHead] = timeSec;
         histX[histHead] = x;
@@ -272,7 +310,8 @@ public final class PoseEstimator {
     /**
      * Updates the \(SE(2)\) odometry estimate from a raw Pinpoint sensor read, enforcing the
      * ESD / {@code NaN} plausibility gate (\(\|\Delta p\| \le 0.20\text{ m/tick}\) and
-     * \(|\Delta\theta| \le 0.55\text{ rad/tick}\)).
+     * \(|\Delta\theta| \le 0.55\text{ rad/tick}\)). After more than 0.05 s without a good reading
+     * the gate opens by the distance and turn that the last known speed allows.
      *
      * <p>If a corrupt sample ({@code NaN}/{@code Inf} or step jump) is detected,
      * the sample is rejected, {@link #getEsdGlitchCount()} is incremented, and the estimator
@@ -301,6 +340,7 @@ public final class PoseEstimator {
 
         double safeDt = (Double.isFinite(dtSeconds) && dtSeconds > 0.0) ? Math.min(dtSeconds, 0.10) : 0.0;
         elapsedTimeSec += safeDt;
+        gapSec += safeDt;
         boolean finitePose = Double.isFinite(rawX) && Double.isFinite(rawY) && Double.isFinite(rawHeadingRad);
         boolean finiteVel = Double.isFinite(rawVxRobot) && Double.isFinite(rawVyRobot) && Double.isFinite(rawOmega);
 
@@ -330,6 +370,7 @@ public final class PoseEstimator {
                 shockRateSeeded = true;
             }
             initialized = true;
+            rememberSpeed();
             consecutiveGlitchTicks = 0;
             pushHistory(elapsedTimeSec, estimatedPose.x, estimatedPose.y, estimatedPose.heading);
             return true;
@@ -344,13 +385,30 @@ public final class PoseEstimator {
 
         double wrappedRawHeading = MathUtil.wrapAngleRad(rawHeadingRad);
 
+        // After a gap the robot may be as far away as its speed allows
+        double stepLimitM = maxStepMetersPerTick;
+        double turnLimitRad = maxHeadingStepRadPerTick;
+        if (gapSec > SHORTEST_GAP_SEC) {
+            double speed = speedBeforeGap;
+            double turnRate = turnBeforeGap;
+            if (finiteVel) {
+                speed = Math.max(speed, Math.hypot(rawVxRobot, rawVyRobot));
+                turnRate = Math.max(turnRate, Math.abs(rawOmega));
+            }
+            double usedGapSec = Math.min(gapSec, LONGEST_GAP_SEC) * GAP_SPEED_MARGIN;
+            if (turnRate * usedGapSec <= MAX_GAP_TURN_RAD) {
+                stepLimitM += speed * usedGapSec;
+                turnLimitRad += turnRate * usedGapSec;
+            }
+        }
+
         // If the previous tick had a finite jump glitch, check whether Pinpoint permanently re-anchored
         if (hasGlitchCandidatePose) {
             double distFromAnchor = Math.hypot(rawX - lastRawPinpointPose.x, rawY - lastRawPinpointPose.y);
             double distFromCandidate = Math.hypot(rawX - lastGlitchCandidateRawPose.x, rawY - lastGlitchCandidateRawPose.y);
             double headFromAnchor = Math.abs(MathUtil.angleDiffRad(wrappedRawHeading, lastRawPinpointPose.heading));
             double headFromCandidate = Math.abs(MathUtil.angleDiffRad(wrappedRawHeading, lastGlitchCandidateRawPose.heading));
-            if ((distFromAnchor > maxStepMetersPerTick || headFromAnchor > maxHeadingStepRadPerTick)
+            if ((distFromAnchor > stepLimitM || headFromAnchor > turnLimitRad)
                     && distFromCandidate <= maxStepMetersPerTick
                     && headFromCandidate <= maxHeadingStepRadPerTick) {
                 headingReanchorNeeded = true;
@@ -367,7 +425,7 @@ public final class PoseEstimator {
         double prevRawHeading = lastRawPinpointPose.heading;
         double dtheta = MathUtil.angleDiffRad(wrappedRawHeading, prevRawHeading);
 
-        if (stepDistance > maxStepMetersPerTick || Math.abs(dtheta) > maxHeadingStepRadPerTick) {
+        if (stepDistance > stepLimitM || Math.abs(dtheta) > turnLimitRad) {
             lastGlitchCandidateRawPose.set(rawX, rawY, wrappedRawHeading);
             hasGlitchCandidatePose = true;
             coastOnGlitch(safeDt);
@@ -478,9 +536,16 @@ public final class PoseEstimator {
             }
             lastValidRobotVelocity.robotToFieldInto(estimatedPose.heading, lastValidFieldVelocity);
         }
+        rememberSpeed();
 
         pushHistory(elapsedTimeSec, estimatedPose.x, estimatedPose.y, estimatedPose.heading);
         return true;
+    }
+
+    private void rememberSpeed() {
+        gapSec = 0.0;
+        speedBeforeGap = Math.hypot(lastValidRobotVelocity.vx, lastValidRobotVelocity.vy);
+        turnBeforeGap = Math.abs(lastValidRobotVelocity.omega);
     }
 
     private void coastOnGlitch(double dtSeconds) {
@@ -594,8 +659,8 @@ public final class PoseEstimator {
             measurement.applyCameraToTurretParallaxInto(
                     camOffsetXMeters,
                     camOffsetYMeters,
-                    turretOffsetXMeters,
-                    turretOffsetYMeters,
+                    0.0,
+                    0.0,
                     refHeading,
                     scratchCorrectedVisionPose);
         } else {
@@ -928,8 +993,8 @@ public final class PoseEstimator {
     }
 
     /**
-     * Configures the camera and turret planar offsets in the robot NWU frame for automatic
-     * parallax compensation during {@link #fuseVision}.
+     * Configures the camera and turret planar offsets in the robot NWU frame. {@link #fuseVision}
+     * uses only the camera offset, because the estimated place is always the robot's middle.
      *
      * @param camOffsetXMeters    camera forward offset (+X, meters)
      * @param camOffsetYMeters    camera lateral offset (+Y, meters)
@@ -941,6 +1006,10 @@ public final class PoseEstimator {
             double camOffsetYMeters,
             double turretOffsetXMeters,
             double turretOffsetYMeters) {
+        if (!areNumbers(camOffsetXMeters, camOffsetYMeters, 0.0)
+                || !areNumbers(turretOffsetXMeters, turretOffsetYMeters, 0.0)) {
+            return;
+        }
         this.camOffsetXMeters = camOffsetXMeters;
         this.camOffsetYMeters = camOffsetYMeters;
         this.turretOffsetXMeters = turretOffsetXMeters;
@@ -948,11 +1017,12 @@ public final class PoseEstimator {
     }
 
     /**
-     * Configures whether {@link #fuseVision} should subtract the camera-to-turret planar lever arm
-     * from {@link VisionMeasurement#measuredFieldPose}. Defaults to {@code false} because Limelight
-     * {@code botpose_MT2} / {@code botpose} is already expressed at robot center.
+     * Configures whether {@link VisionMeasurement#measuredFieldPose} is the place of the camera.
+     * {@link #fuseVision} then moves it to the robot's middle with the camera offset. Defaults to
+     * {@code false} because Limelight {@code botpose_MT2} / {@code botpose} is already expressed at
+     * robot center.
      *
-     * @param apply {@code true} to apply camera-to-turret parallax subtraction; {@code false} for robot-center botpose
+     * @param apply {@code true} if the measured place is the camera's; {@code false} for robot-center botpose
      */
     public void setApplyCameraToTurretParallax(boolean apply) {
         this.applyCameraToTurretParallax = apply;
@@ -970,7 +1040,9 @@ public final class PoseEstimator {
      * rejected. The smallest value is 0.05.
      */
     public void setMaxHeadingStepRadPerTick(double maxHeadingStepRadPerTick) {
-        this.maxHeadingStepRadPerTick = Math.max(0.05, maxHeadingStepRadPerTick);
+        if (Double.isFinite(maxHeadingStepRadPerTick)) {
+            this.maxHeadingStepRadPerTick = Math.max(0.05, maxHeadingStepRadPerTick);
+        }
     }
 
     /** Returns the largest believable change of heading in one update, in radians. */
@@ -1035,7 +1107,13 @@ public final class PoseEstimator {
      * The smallest value is 0.01.
      */
     public void setMaxStepMetersPerTick(double maxStepMetersPerTick) {
-        this.maxStepMetersPerTick = Math.max(0.01, maxStepMetersPerTick);
+        if (Double.isFinite(maxStepMetersPerTick)) {
+            this.maxStepMetersPerTick = Math.max(0.01, maxStepMetersPerTick);
+        }
+    }
+
+    private static boolean areNumbers(double first, double second, double third) {
+        return Double.isFinite(first) && Double.isFinite(second) && Double.isFinite(third);
     }
 
     /** Returns the largest believable movement in one update, in meters. */
@@ -1058,6 +1136,10 @@ public final class PoseEstimator {
             double maxVisionOutlierMeters,
             double pitchTransitBlankoutSec,
             double maxVisionOmegaDegPerSec) {
+        if (!areNumbers(visionAlpha, maxVisionNudgeMeters, maxVisionOutlierMeters)
+                || !areNumbers(pitchTransitBlankoutSec, maxVisionOmegaDegPerSec, 0.0)) {
+            return;
+        }
         this.visionAlpha = MathUtil.clamp(visionAlpha, 0.0, 1.0);
         this.maxVisionNudgeMeters = Math.max(0.0, maxVisionNudgeMeters);
         this.maxVisionOutlierMeters = Math.max(0.0, maxVisionOutlierMeters);

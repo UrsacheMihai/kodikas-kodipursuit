@@ -65,7 +65,7 @@ public final class CachedMotor {
         this.motor = motor;
         this.priorityTier = (priorityTier != null) ? priorityTier : PowerBudgeter.PriorityTier.DRIVETRAIN;
         this.powerBudgeter = powerBudgeter;
-        this.maxSlewRatePerSec = Math.max(0.0, maxSlewRatePerSec);
+        setMaxSlewRatePerSec(maxSlewRatePerSec);
     }
 
     /**
@@ -219,6 +219,19 @@ public final class CachedMotor {
         return getEffectiveVoltage(this.powerBudgeter);
     }
 
+    /**
+     * Returns the factor for a whole group of drive motors that keeps their powers in the same
+     * relation when the battery correction raises them. Multiply the power of every motor of the
+     * group by the smallest factor of the group. It is 1 for motors of another tier.
+     *
+     * @param largestPower the largest power in the group, without its sign
+     */
+    public double getGroupPowerScale(double largestPower) {
+        return powerBudgeter == null || priorityTier != PowerBudgeter.PriorityTier.DRIVETRAIN
+                ? 1.0
+                : powerBudgeter.limitDrivetrainRequestScale(largestPower);
+    }
+
     /** Returns the power you asked for. */
     public double getTargetPower() {
         return targetPower;
@@ -245,7 +258,9 @@ public final class CachedMotor {
      * drivetrain and the helper motors.
      */
     public void setMaxSlewRatePerSec(double maxSlewRatePerSec) {
-        this.maxSlewRatePerSec = Math.max(0.0, maxSlewRatePerSec);
+        if (Double.isFinite(maxSlewRatePerSec)) {
+            this.maxSlewRatePerSec = Math.max(0.0, maxSlewRatePerSec);
+        }
     }
 
     /** Returns how fast the power may rise, in power per second. 0 means no ramp. */

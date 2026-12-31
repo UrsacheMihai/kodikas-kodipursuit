@@ -9,11 +9,27 @@ Nu există nicio garanție. Testează totul pe robotul tău, cu destul spațiu �
 
 ## Ce versiune
 
-Această documentație este pentru versiunea 2.3.0.
+Această documentație este pentru versiunea 2.3.1.
+
+**Reparat în 2.3.1.** Multe greșeli mici, după o căutare lungă de bug-uri. S-ar putea să trebuiască să schimbi codul tău în două locuri:
+
+- **Numerele subsistemelor:** două subsisteme cu același număr dau acum o eroare la `INIT`. Înainte, al doilea era ignorat fără niciun mesaj.
+- **Comenzi care rulează împreună:** copiii din `Commands.parallel` și `Commands.race` nu pot avea nevoie de același subsistem. Și asta este acum o eroare.
+
+Alte schimbări pe care le poți observa:
+
+- **Urmarea unui traseu:** o poziție sau o durată de buclă greșită oprește robotul doar în bucla aceea.
+- **Calibrare:** măsurătorile la perete au nevoie mai întâi de ambele teste de împingere, iar testul cu aruncări în timp ce mergi spre țintă are nevoie de 4 aruncări. La `DeadWheelSpinCalibrator`, apelează `setMillimeters(true)` dacă folosești milimetri.
+- **Servo-uri și șasie:** un servo intră mereu în noile limite, iar corecția pentru baterie păstrează direcția robotului.
+- **Setări:** valorile care nu sunt numere sunt refuzate.
+
+**Lecții noi.** [În interiorul codului](lesson-inside), [brațe și lifturi](lesson-lift), [Auto mai mari](lesson-auto) și [găsirea bug-urilor](lesson-bugs).
 
 **Nou în 2.3.0.** Un șasiu și un mod de a urma trasee pentru [șasiuri tank](tank), iar orice robot poate acum [să parcurgă un traseu cu spatele](paths#incotro-priveste-robotul). Nu trebuie să schimbi nimic în codul tău.
 
 **Schimbat în unelte odată cu 2.3.0.** Când un drum durează prea mult, un Auto din [constructorul de Auto](auto-builder#4-ia-codul) se termină, în loc să continue din locul greșit. Poți schimba asta. Fișierele exportate mai demult continuă ca înainte, așa că exportă-le din nou. Uneltele îți spun acum și când un fișier nu încape sau când browserul nu îți poate păstra munca.
+
+**Nou în simulator.** Lansatorul poate da mingii și [topspin](spin).
 
 **Nou în 2.2.0.** Șasiuri gata făcute pentru [mecanum, X și H](drives). Nu trebuie să schimbi nimic în codul tău.
 

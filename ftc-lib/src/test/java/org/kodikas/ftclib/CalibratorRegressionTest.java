@@ -143,6 +143,16 @@ public class CalibratorRegressionTest {
         assertEquals(trueCenterPwm, res.centerPwm, 1.0e-3);
         assertEquals(trueGearRatio, res.measuredGearRatio, 0.03);
         assertEquals(350.0 / 5.5, res.physicalHardStopDeg, 0.80);
+        assertEquals("three sightings leave none to check the offset with",
+                calibrator.getFixedTurretOffsetXMeters(), res.turretOffsetXMeters, 0.0);
+
+        double fourth = Math.toRadians(-20.0);
+        double fourthPsi = Math.atan2(-markerDistanceMeters * Math.sin(fourth),
+                markerDistanceMeters * Math.cos(fourth) - trueTurretOffsetXMeters);
+        assertTrue(calibrator.recordObservation(
+                fourth, trueCenterPwm + fourthPsi / trueSpanRad, markerDistanceMeters));
+        res = calibrator.solve();
+        assertTrue(res.valid);
         assertEquals(trueTurretOffsetXMeters, res.turretOffsetXMeters, 5.0e-3);
     }
 

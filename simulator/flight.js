@@ -11,8 +11,9 @@ var MID = F / 2, PIVOT = 1.1163, TILT = Math.PI / 6, CELL = {near: .23925, far: 
 var OPENING = {low: 1.3514, middle: 1.4737, high: 1.6594, out: .423};
 var FLOWER_HIGH = .546;
 
+/* spin is how fast the skin of the ball turns: above 0 backspin, the air lifts the ball, and below 0 topspin, the air pushes it down. */
 function forces(b, out) {
-  var v = Math.sqrt(b.vx * b.vx + b.vy * b.vy + b.vz * b.vz), lift = b.spin > 0 && v > 0 ? AIR * v / (2 + v / b.spin) : 0, drag = AIR * DRAG * v;
+  var v = Math.sqrt(b.vx * b.vx + b.vy * b.vy + b.vz * b.vz), lift = b.spin && v > 0 ? (b.spin < 0 ? -1 : 1) * AIR * v / (2 + v / Math.abs(b.spin)) : 0, drag = AIR * DRAG * v;
   out[0] = -drag * b.vx - lift * b.ax * b.vz; out[1] = -drag * b.vy - lift * b.ay * b.vz; out[2] = -G - drag * b.vz + lift * (b.ax * b.vx + b.ay * b.vy);
 }
 var force = [0, 0, 0];
@@ -31,12 +32,14 @@ function fly(speed, up, off, spin, along, across, far, from) {
   }
   return {arrives: false, along: b.x, across: b.y, z: b.z, sec: 3};
 }
+/* Spin of the launcher as a share of the launch speed. */
+function spinOf(robot) { return robot.turns === 'top' ? -robot.spin : robot.spin; }
 /* The speed that reaches the middle of the opening from each distance. */
 function table(robot) {
   var list = [];
   for (var i = 0; i <= 76; i++) {
     var far = .3 + i * .05, up = angle(robot, far), low = 2, high = 20, f = null;
-    for (var k = 0; k < 24; k++) { var m = (low + high) / 2, g = fly(m, up, 0, robot.spin, 0, 0, far, robot.exit); if (g.arrives && g.z >= OPENING.middle) { high = m; f = g; } else low = m; }
+    for (var k = 0; k < 24; k++) { var m = (low + high) / 2, g = fly(m, up, 0, spinOf(robot), 0, 0, far, robot.exit); if (g.arrives && g.z >= OPENING.middle) { high = m; f = g; } else low = m; }
     list.push({far: far, speed: high, sec: f ? f.sec : 1, ok: !!f && high <= robot.shot});
   }
   return list;
@@ -109,5 +112,5 @@ function step(b, world) {
   if (left === 0) { b.rest = true; b.vx = b.vy = 0; return; }
   b.vx *= left / v; b.vy *= left / v;
 }
-root.KodiFlight = {STEP: STEP, POLLEN: POLLEN, NECTAR: NECTAR, WALL: WALL, PIVOT: PIVOT, TILT: TILT, CELL: CELL, OPENING: OPENING, FLOWER_HIGH: FLOWER_HIGH, fly: fly, table: table, look: look, angle: angle, step: step, inCell: inCell, inOpening: inOpening, outside: outside};
+root.KodiFlight = {spinOf: spinOf, STEP: STEP, POLLEN: POLLEN, NECTAR: NECTAR, WALL: WALL, PIVOT: PIVOT, TILT: TILT, CELL: CELL, OPENING: OPENING, FLOWER_HIGH: FLOWER_HIGH, fly: fly, table: table, look: look, angle: angle, step: step, inCell: inCell, inOpening: inOpening, outside: outside};
 })(window);

@@ -44,6 +44,10 @@ public final class KodiScheduler {
     private int activeCommandCount = 0;
     private int triggerCount = 0;
     private int claimedMask = 0;
+    /** Subsystems and places that a command which is just being scheduled will take. */
+    private int reservedMask = 0;
+    private int reservedPlaces = 0;
+    private boolean cancellingAll = false;
     private long tickCount = 0L;
 
     private Runnable bulkCacheHook;
@@ -81,8 +85,12 @@ public final class KodiScheduler {
             throw new IllegalArgumentException("Subsystem ID must be in [0, " + (MAX_SUBSYSTEMS - 1) + "], got " + id);
         }
         for (int i = 0; i < subsystemCount; i++) {
-            if (subsystems[i] == subsystem || subsystems[i].subsystemId() == id) {
+            if (subsystems[i] == subsystem) {
                 return;
+            }
+            if (subsystems[i].subsystemId() == id) {
+                throw new IllegalArgumentException("Two subsystems have the number " + id + ": "
+                        + subsystems[i].getClass().getSimpleName() + " and " + subsystem.getClass().getSimpleName());
             }
         }
         if (subsystemCount >= MAX_SUBSYSTEMS) {
@@ -93,7 +101,7 @@ public final class KodiScheduler {
 
     /**
      * Assigns a default command to a subsystem that is automatically scheduled whenever no other
-     * active command claims that subsystem's requirement bit.
+     * active command claims that subsystem or any other subsystem the default command requires.
      *
      * @param subsystem      target subsystem
      * @param defaultCommand pre-allocated default command requiring {@code subsystem}
@@ -155,25 +163,31 @@ public final class KodiScheduler {
      * Schedules a command for execution, preempting any currently active commands whose
      * {@link Command#requirementsMask()} overlaps with {@code command.requirementsMask()}.
      *
+     * <p>The {@link Command#end(boolean)} of an interrupted command may schedule another one. It is
+     * ignored if it needs a subsystem that this command takes, and during {@link #cancelAll()}.</p>
+     *
      * <p>Allocation guarantee: {@code 0 bytes}.</p>
      *
      * @param command pre-allocated command to schedule
      */
     public void schedule(Command command) {
-        if (command == null) {
+        if (command == null || cancellingAll) {
             return;
         }
 
         int reqMask = command.requirementsMask();
+        if ((reqMask & reservedMask) != 0) {
+            return;
+        }
 
         // Check if this exact command instance is already active and whether a slot is or will become available
-        boolean hasFreeOrPreemptableSlot = false;
+        boolean hasFreeOrPreemptableSlot = MAX_ACTIVE_COMMANDS - activeCommandCount > reservedPlaces;
         for (int i = 0; i < MAX_ACTIVE_COMMANDS; i++) {
             Command existing = activeCommands[i];
             if (existing == command) {
                 return;
             }
-            if (existing == null || (existing.requirementsMask() & reqMask) != 0) {
+            if (existing != null && (existing.requirementsMask() & reqMask) != 0) {
                 hasFreeOrPreemptableSlot = true;
             }
         }
@@ -183,14 +197,21 @@ public final class KodiScheduler {
 
         // Preempt any active command with overlapping subsystem requirements
         if ((claimedMask & reqMask) != 0) {
-            for (int i = 0; i < MAX_ACTIVE_COMMANDS; i++) {
-                Command existing = activeCommands[i];
-                if (existing != null && (existing.requirementsMask() & reqMask) != 0) {
-                    activeCommands[i] = null;
-                    activeCommandCount--;
-                    claimedMask &= ~existing.requirementsMask();
-                    existing.end(true);
+            reservedMask |= reqMask;
+            reservedPlaces++;
+            try {
+                for (int i = 0; i < MAX_ACTIVE_COMMANDS; i++) {
+                    Command existing = activeCommands[i];
+                    if (existing != null && (existing.requirementsMask() & reqMask) != 0) {
+                        activeCommands[i] = null;
+                        activeCommandCount--;
+                        claimedMask &= ~existing.requirementsMask();
+                        existing.end(true);
+                    }
                 }
+            } finally {
+                reservedMask &= ~reqMask;
+                reservedPlaces--;
             }
         }
 
@@ -239,20 +260,51 @@ public final class KodiScheduler {
     }
 
     /**
-     * Cancels all currently active commands in-place, invoking {@code end(true)} on each.
+     * Cancels all currently active commands in-place, invoking {@code end(true)} on each. A command that
+     * fails there does not keep the others from ending. Its error is thrown when all have ended.
      */
     public void cancelAll() {
+        if (cancellingAll) {
+            return;
+        }
+        Throwable failure = null;
+        cancellingAll = true;
         for (int i = 0; i < MAX_ACTIVE_COMMANDS; i++) {
             Command existing = activeCommands[i];
             if (existing != null) {
                 activeCommands[i] = null;
-                activeCommandCount--;
-                claimedMask &= ~existing.requirementsMask();
-                existing.end(true);
+                try {
+                    existing.end(true);
+                } catch (RuntimeException | Error broken) {
+                    failure = join(failure, broken);
+                }
             }
         }
+        cancellingAll = false;
         activeCommandCount = 0;
         claimedMask = 0;
+        rethrow(failure);
+    }
+
+    /** Keeps the first error and attaches the next one to it. */
+    static Throwable join(Throwable first, Throwable next) {
+        if (first == null) {
+            return next;
+        }
+        if (first != next) {
+            first.addSuppressed(next);
+        }
+        return first;
+    }
+
+    /** Throws the error that was kept, if there is one. */
+    static void rethrow(Throwable failure) {
+        if (failure instanceof Error) {
+            throw (Error) failure;
+        }
+        if (failure != null) {
+            throw (RuntimeException) failure;
+        }
     }
 
     /**
@@ -322,12 +374,11 @@ public final class KodiScheduler {
             }
         }
 
-        // Stage 3c: Schedule and run default commands for any unclaimed subsystems
+        // Stage 3c: Schedule and run default commands while all their subsystems are unclaimed
         for (int i = 0; i < subsystemCount; i++) {
             int id = subsystems[i].subsystemId();
-            int bit = 1 << id;
             Command defCmd = defaultCommands[id];
-            if (defCmd != null && (claimedMask & bit) == 0) {
+            if (defCmd != null && (claimedMask & defCmd.requirementsMask()) == 0) {
                 schedule(defCmd);
                 if (isScheduled(defCmd)) {
                     defCmd.execute(dtSeconds);
@@ -356,18 +407,21 @@ public final class KodiScheduler {
 
     /** Resets all active commands, triggers, and registrations. */
     public void reset() {
-        cancelAll();
-        for (int i = 0; i < triggerCount; i++) {
-            triggers[i].reset();
-            triggers[i] = null;
+        try {
+            cancelAll();
+        } finally {
+            for (int i = 0; i < triggerCount; i++) {
+                triggers[i].reset();
+                triggers[i] = null;
+            }
+            for (int i = 0; i < MAX_SUBSYSTEMS; i++) {
+                subsystems[i] = null;
+                defaultCommands[i] = null;
+            }
+            subsystemCount = 0;
+            triggerCount = 0;
+            tickCount = 0L;
         }
-        for (int i = 0; i < MAX_SUBSYSTEMS; i++) {
-            subsystems[i] = null;
-            defaultCommands[i] = null;
-        }
-        subsystemCount = 0;
-        triggerCount = 0;
-        tickCount = 0L;
     }
 
     /** Returns how many subsystems are registered. */

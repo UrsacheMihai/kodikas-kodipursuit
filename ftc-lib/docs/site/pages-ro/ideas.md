@@ -22,7 +22,7 @@ Un `Subsystem` este un singur mecanism. Are trei momente în fiecare buclă:
 Fiecare subsistem are nevoie de propriul număr de la 0 la 15, returnat de `subsystemId()`.
 
 :::warn
-Două subsisteme cu același număr nu dau nicio eroare. Scheduler-ul îl ignoră pe al doilea, iar acel mecanism pur și simplu nu face nimic.
+Două subsisteme cu același număr opresc OpMode-ul la INIT cu o eroare. Ea numește ambele clase.
 :::
 
 ## Comenzile spun ce trebuie să se întâmple

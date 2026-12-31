@@ -61,7 +61,7 @@ For a camera on a tilting servo. It finds where the lens sits on the robot and w
 
 If it is not valid, the tilt did not follow the servo in a straight line. Usually a screw is loose or the camera had not stopped moving yet.
 
-If the lens is far from the servo's axle, use `KinematicArcCameraSolver`.
+If the lens is far from the servo's axle, use `KinematicArcCameraSolver`. It also tells you with `aprilTagPitchReached` and `floorPitchReached` whether the servo can really reach the tilt you asked for.
 
 ## calibration.CameraMountSolver
 
@@ -87,6 +87,8 @@ The quick way to find out how the odometry pods are mounted. It has three separa
 | `detectPolarity` | push the robot 20 cm forward and 20 cm to the left | whether a pod counts backwards |
 | `recordSpinSample`, `solveSpinRegression` | turn the robot on the spot | how far each pod is from the turning point |
 | `recordStaticImuSample`, `evaluateStaticImuAudit` | leave the robot alone for 10 s | whether the gyro drifts or shakes |
+
+Say `setMillimeters(true)` when you pass millimeters, and `false` for meters.
 
 @code spin
 
@@ -120,6 +122,8 @@ Finds out why shots miss while the robot moves, although they hit when it stands
 | 3: `recordSpinShot` | shoot while turning, both ways, at two speeds or more | how late the turret is, and the play in its gears |
 
 @code movingshots
+
+Test 2 needs at least 4 shots.
 
 `record…` returns false for a shot that cannot be used, for example because the robot was still speeding up. Repeat that shot.
 
@@ -172,6 +176,7 @@ Finds out how many counts make one millimeter **on your tiles**. The number in t
 | `SWAPPED_POD_CABLES` | swap the two cables |
 | `EXCESSIVE_CROSS_AXIS_LEAKAGE` | push straighter, or check whether a pod is loose |
 | `HEADING_EXCURSION_EXCEEDED` | keep the robot flat against the wall |
+| `PUSH_TEST_MISSING` | do step 1 first, in both directions |
 | `INSUFFICIENT_WALL_RUNS` | a direction is missing |
 | `BIDIRECTIONAL_ASYMMETRY_EXCEEDED` | there and back differ: a pod slips or its spring is weak |
 | `EXCESSIVE_SKEW_ANGLE` | a pod is mounted crooked. Straighten it. |
@@ -206,7 +211,7 @@ Finds which servo position points the turret straight ahead, how far it turns fo
 
 @code turret
 
-With at least 5 observations and marks at different distances (over 20 cm apart) it also finds where the turret's turning point is. Otherwise set it from the CAD model with `setFixedTurretOffsetXMeters` and `setFixedTurretOffsetYMeters`. If the play is more than 1.5°, the result is refused. Tighten the gears first.
+With at least 6 observations and marks at different distances (over 20 cm apart) it also finds where the turret's turning point is. Otherwise set it from the CAD model with `setFixedTurretOffsetXMeters` and `setFixedTurretOffsetYMeters`. If the play is more than 1.5°, the result is refused. Tighten the gears first.
 
 ## command.Command
 

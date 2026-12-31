@@ -43,9 +43,10 @@ A default command must require its own subsystem, otherwise you get an error at 
 ## Rules worth knowing
 
 - A new command stops any active command that needs the same subsystem. The old one gets `end(true)`.
-- Starting a command that is already running does nothing.
+- Starting a command that is already running does nothing. A sequence or a parallel group still runs while its last child ends, so that child cannot start the group again.
 - Create commands in `onInit()` and reuse them. Do not create them in the loop.
 - Do not start another command from inside `end()`. Use a sequence.
+- Commands that run together in `parallel` or `race` must not need the same subsystem. You get an error when you create the group.
 
 :::warn
 At most 32 commands can be active at once. The scheduler ignores one more without an error. `KodiScheduler.isScheduled` tells you whether a command really started.

@@ -11,7 +11,7 @@ POLLEN first for now. NECTAR works in a simple way, and more support is coming s
 
 ## 1. Enter your robot
 
-Open **Robot** and enter the size, speeds, launcher and intake of your own robot. The numbers you find there are only examples. **Save robot** gives you a file that the [Auto builder](auto-builder) opens too.
+Open **Robot** and enter the size, speeds, launcher and intake of your own robot. The numbers you find there are only examples. **Save robot** gives you a file that the [Auto builder](auto-builder) opens too. The launcher can give the ball [backspin or topspin](spin).
 
 ## 2. Choose what to play
 

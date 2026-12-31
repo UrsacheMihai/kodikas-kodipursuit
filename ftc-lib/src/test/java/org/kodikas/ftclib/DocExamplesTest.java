@@ -42,7 +42,8 @@ import org.kodikas.ftclib.math.Vec2d;
 
 /**
  * Holds code examples of the pages in {@code ftc-lib/docs}. The examples compile and run here, and the
- * last test compares every page with them, with {@link DocLessonsTest} and with {@link DocReferenceTest}.
+ * last test compares every page with them and with {@link DocLessonsTest}, {@link DocReferenceTest}
+ * and {@link DocWorkshopTest}.
  */
 public class DocExamplesTest {
 
@@ -52,6 +53,8 @@ public class DocExamplesTest {
             new File("src/test/java/org/kodikas/ftclib/DocLessonsTest.java");
     private static final File REFERENCE =
             new File("src/test/java/org/kodikas/ftclib/DocReferenceTest.java");
+    private static final File WORKSHOP =
+            new File("src/test/java/org/kodikas/ftclib/DocWorkshopTest.java");
     private static final File PAGES = new File("docs/pages");
     private static final File CLASSES = new File("docs/api");
 
@@ -301,6 +304,28 @@ public class DocExamplesTest {
     }
 
     @Test
+    public void twoWheelsGiveSpeedAndSpin() {
+        // doc:begin spinwheels
+        double wheelDiameter = 0.096; // meters
+        double ballSpeed = 6.0;       // meters per second
+        double topspin = 0.40;        // 0.40 is 40% topspin, -0.40 is 40% backspin
+
+        double upperSurface = ballSpeed * (1.0 + topspin); // 8.4 m/s
+        double lowerSurface = ballSpeed * (1.0 - topspin); // 3.6 m/s
+
+        double perTurn = Math.PI * wheelDiameter;          // meters
+        double upperRpm = 60.0 * upperSurface / perTurn;
+        double lowerRpm = 60.0 * lowerSurface / perTurn;
+        // doc:end
+        assertEquals(8.4, upperSurface, 1.0e-9);
+        assertEquals(3.6, lowerSurface, 1.0e-9);
+        assertEquals(ballSpeed, (upperSurface + lowerSurface) / 2.0, 1.0e-9);
+        assertEquals(topspin, (upperSurface - lowerSurface) / (upperSurface + lowerSurface), 1.0e-9);
+        assertEquals(1671.1, upperRpm, 0.1);
+        assertEquals(716.2, lowerRpm, 0.1);
+    }
+
+    @Test
     public void thePositionComesFromOdometry() {
         // doc:begin pose
         PoseEstimator estimator = new PoseEstimator(Pose2d.of(0.3, 0.6, 0.0));
@@ -343,7 +368,7 @@ public class DocExamplesTest {
         File[] classes = CLASSES.listFiles((folder, name) -> name.endsWith(".html"));
         assertTrue("docs/api is missing", classes != null);
         pages.addAll(Arrays.asList(classes));
-        String source = read(SOURCE) + read(LESSONS) + read(REFERENCE);
+        String source = read(SOURCE) + read(LESSONS) + read(REFERENCE) + read(WORKSHOP);
         Set<String> shownNames = new TreeSet<>();
         Set<String> shownCode = new TreeSet<>();
         Set<String> copiedCode = new TreeSet<>();

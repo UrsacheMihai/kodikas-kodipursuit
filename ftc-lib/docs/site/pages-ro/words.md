@@ -8,6 +8,7 @@
 | Allocation (alocare) | rezervarea memoriei pentru un obiect nou. Biblioteca nu face asta în buclă; în comentarii scrie „0 bytes per tick” |
 | AprilTag | un cod pătrat tipărit pe care o cameră îl poate recunoaște |
 | Backlash (joc) | jocul dintre roți dințate: una se mișcă puțin înainte ca cealaltă să o urmeze |
+| Backspin, topspin | mingea se rotește înapoi sau înainte în timp ce zboară |
 | Bulk read, bulk cache | cererea tuturor valorilor unui hub deodată și păstrarea lor |
 | Chassis (șasiu) | cadrul robotului cu roțile lui |
 | Coasting | continuarea pentru o clipă cu ultima viteză cunoscută |

@@ -320,7 +320,8 @@ public final class CameraExtrinsicSolver {
                 camToTagHorizontalDistMeters,
                 dy,
                 dz,
-                measuredCameraPitchRad);
+                measuredCameraPitchRad,
+                0.0);
     }
 
     /**
@@ -377,6 +378,9 @@ public final class CameraExtrinsicSolver {
      * @param floorDownPitchDeg  downward pitch angle in degrees for floor targets (e.g., {@code -22.0 deg})
      */
     public void setTargetPitchAnglesDeg(double aprilTagUpPitchDeg, double floorDownPitchDeg) {
+        if (!Double.isFinite(aprilTagUpPitchDeg) || !Double.isFinite(floorDownPitchDeg)) {
+            return;
+        }
         this.targetAprilTagUpPitchRad = Math.toRadians(aprilTagUpPitchDeg);
         this.targetFloorDownPitchRad = Math.toRadians(floorDownPitchDeg);
     }

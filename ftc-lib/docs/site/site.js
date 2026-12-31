@@ -407,6 +407,34 @@ var demos = {
     big.oncontextmenu = function (e) { e.preventDefault(); };
     draw();
   },
+  lift: function (d) {
+    var goal = .4, svg = el('svg', {viewBox: '0 0 640 280', role: 'img', 'aria-label': T('The height of a lift over time')}, d), g = el('g', {fill: 'none', stroke: '#fff'}, svg);
+    function px(t) { return 52 + t * 285; } function py(h) { return 240 - h * 400; }
+    el('path', {d: 'M52 12V240H630', 'stroke-width': 1.5}, g);
+    el('path', {d: 'M52 ' + py(goal) + 'H630', 'stroke-width': 1.5, 'stroke-dasharray': '7 6'}, g);
+    [[46, py(goal) + 5, '40 cm', 'end'], [46, 245, '0', 'end'], [px(1), 264, '1 s', 'middle'], [px(2), 264, '2 s', 'middle']].forEach(function (t) { el('text', {x: t[0], y: t[1], 'text-anchor': t[3], stroke: 'none'}, svg).textContent = t[2]; });
+    var line = el('path', {stroke: '#b3fa3c', 'stroke-width': 4, 'stroke-linejoin': 'round'}, g);
+    var kinds = [[T('Too weak'), 1.5, 0, .12], [T('Without holding power'), 8, .5, 0], [T('It swings'), 16, 0, .12], [T('Good'), 8, .5, .12]];
+    var row = add(d, '<div class=row>' + kinds.map(function (k) { return '<button aria-pressed=false>' + k[0] + '</button>'; }).join('') + '</div>');
+    var sets = add(d, '<div class=row>' + [['kP', 0, 20, .5], ['kD', 0, 1, .05], ['HOLD_POWER', 0, .3, .01]].map(function (s) { return '<label><code>' + s[0] + '</code> <input type=range min=' + s[1] + ' max=' + s[2] + ' step=' + s[3] + '><output></output></label>'; }).join('') + '</div>');
+    var say = add(d, '<p class=hint role=status></p>'), hands = all('input', sets);
+    function draw() {
+      var k = hands.map(function (h) { return +h.value; }), h = 0, v = 0, old = 0, top = 0, path = 'M' + px(0) + ' ' + py(0);
+      for (var n = 1; n <= 200; n++) {
+        var p = clamp(k[2] + k[0] * (goal - h) - k[1] * (h - old) / .02, -.4, 1); old = h;
+        for (var i = 0; i < 10; i++) { v += (25 * (p - .12) - 8 * v) * .002; h += v * .002; if (h < 0) { h = 0; v = Math.max(0, v); } if (h > .55) { h = .55; v = Math.min(0, v); } }
+        top = Math.max(top, h); if (n <= 100) path += 'L' + px(n * .02).toFixed(1) + ' ' + py(h).toFixed(1);
+      }
+      set(line, {d: path});
+      all('output', sets).forEach(function (o, i) { o.textContent = k[i].toFixed(2); });
+      all('button', row).forEach(function (b, i) { b.setAttribute('aria-pressed', kinds[i][1] === k[0] && kinds[i][2] === k[1] && kinds[i][3] === k[2]); });
+      var over = Math.max(0, top - goal) * 100, off = (h - goal) * 100;
+      say.textContent = T('Highest above the target:') + ' ' + over.toFixed(1) + ' cm. ' + T('After 4 s it is off by:') + ' ' + (Math.abs(off) < .05 ? 0 : off).toFixed(1) + ' cm.';
+    }
+    function pick(i) { hands.forEach(function (h, n) { h.value = kinds[i][n + 1]; }); draw(); }
+    all('button', row).forEach(function (b, i) { b.onclick = function () { pick(i); }; });
+    sets.oninput = draw; pick(1);
+  },
   battery: function (d) {
     var low = false, row = add(d, '<div class=row><label>{{Battery}} <input type=range min=8 max=13 step=.1 value=12.4><output></output></label></div>');
     var bars = [T('Scoring'), T('Drivetrain'), T('Helpers')].map(function (n) { return add(d, '<div class=bar><b>' + n + '</b><span><i></i></span><output></output></div>'); }), say = add(d, '<p role=status></p>');

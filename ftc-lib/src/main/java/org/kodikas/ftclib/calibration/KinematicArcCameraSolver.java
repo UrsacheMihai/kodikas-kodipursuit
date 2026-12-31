@@ -90,23 +90,29 @@ public final class KinematicArcCameraSolver {
         /** Coefficient of determination R^2 of the pitch-vs-PWM linear regression. */
         public double pitchR2 = 0.0;
 
-        /** Evaluated camera optical nodal-point X coordinate at targetTagPitchRad (meters). */
+        /** Camera optical nodal-point X coordinate at the pitch that aprilTagServoPwm reaches (meters). */
         public double aprilTagXCamM = 0.0;
 
-        /** Evaluated camera optical nodal-point Z coordinate at targetTagPitchRad (meters). */
+        /** Camera optical nodal-point Z coordinate at the pitch that aprilTagServoPwm reaches (meters). */
         public double aprilTagZCamM = 0.0;
 
         /** Safe-clamped normalized servo PWM setpoint for targetTagPitchRad. */
         public double aprilTagServoPwm = 0.0;
 
-        /** Evaluated camera optical nodal-point X coordinate at targetFloorPitchRad (meters). */
+        /** Camera optical nodal-point X coordinate at the pitch that floorServoPwm reaches (meters). */
         public double floorXCamM = 0.0;
 
-        /** Evaluated camera optical nodal-point Z coordinate at targetFloorPitchRad (meters). */
+        /** Camera optical nodal-point Z coordinate at the pitch that floorServoPwm reaches (meters). */
         public double floorZCamM = 0.0;
 
         /** Safe-clamped normalized servo PWM setpoint for targetFloorPitchRad. */
         public double floorServoPwm = 0.0;
+
+        /** False if the servo limits stop the camera before targetTagPitchRad. */
+        public boolean aprilTagPitchReached = false;
+
+        /** False if the servo limits stop the camera before targetFloorPitchRad. */
+        public boolean floorPitchReached = false;
 
         /** Mean fiducial-size scale ratio (measured dx / expected dx); nominal 1.00. */
         public double tagSizeScaleRatio = 0.0;
@@ -426,10 +432,6 @@ public final class KinematicArcCameraSolver {
         res.leverZM = lz;
 
         // Step 3: Export exact mode-specific nodal-point extrinsics and safe-clamped servo PWMs
-        res.aprilTagXCamM = res.evaluateXCamM(targetTagPitchRad);
-        res.aprilTagZCamM = res.evaluateZCamM(targetTagPitchRad);
-        res.floorXCamM = res.evaluateXCamM(targetFloorPitchRad);
-        res.floorZCamM = res.evaluateZCamM(targetFloorPitchRad);
 
         double lo = Math.min(minSafePwm, maxSafePwm);
         double hi = Math.max(minSafePwm, maxSafePwm);
@@ -437,6 +439,16 @@ public final class KinematicArcCameraSolver {
         double uFloor = anchorPwm + (targetFloorPitchRad - intercept) / slope;
         res.aprilTagServoPwm = Math.max(lo, Math.min(hi, uTag));
         res.floorServoPwm = Math.max(lo, Math.min(hi, uFloor));
+        res.aprilTagPitchReached = res.aprilTagServoPwm == uTag;
+        res.floorPitchReached = res.floorServoPwm == uFloor;
+        double tagPitch = res.aprilTagPitchReached
+                ? targetTagPitchRad : intercept + slope * (res.aprilTagServoPwm - anchorPwm);
+        double floorPitch = res.floorPitchReached
+                ? targetFloorPitchRad : intercept + slope * (res.floorServoPwm - anchorPwm);
+        res.aprilTagXCamM = res.evaluateXCamM(tagPitch);
+        res.aprilTagZCamM = res.evaluateZCamM(tagPitch);
+        res.floorXCamM = res.evaluateXCamM(floorPitch);
+        res.floorZCamM = res.evaluateZCamM(floorPitch);
 
         // Step 4: Pass criteria
         res.passed = Double.isFinite(res.xHingeM)

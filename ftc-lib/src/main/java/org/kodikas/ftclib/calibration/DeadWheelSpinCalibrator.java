@@ -117,6 +117,8 @@ public final class DeadWheelSpinCalibrator {
 
     private double maxAllowedImuDriftRad = DEFAULT_MAX_ALLOWED_IMU_DRIFT_RAD;
     private double maxAllowedImuRmsNoiseRad = DEFAULT_MAX_ALLOWED_IMU_RMS_NOISE_RAD;
+    private boolean unitStated;
+    private boolean millimeters;
     private final SpinCalibrationResult result = new SpinCalibrationResult();
 
     /** Constructs a pre-allocated dead-wheel spin and IMU calibrator. */
@@ -176,6 +178,18 @@ public final class DeadWheelSpinCalibrator {
                 : EncoderDirection.REVERSED;
         result.polarityValid = true;
         return true;
+    }
+
+    /**
+     * Says in which unit the distances of {@link #recordSpinSample} are. Without it the unit is
+     * guessed from the size of the result, which goes wrong when both pods are within 1 mm of the
+     * centre lines.
+     *
+     * @param millimeters {@code true} for millimeters, {@code false} for meters
+     */
+    public void setMillimeters(boolean millimeters) {
+        this.millimeters = millimeters;
+        this.unitStated = true;
     }
 
     /**
@@ -249,7 +263,9 @@ public final class DeadWheelSpinCalibrator {
         }
         double rmsFwdPerRad = Math.sqrt(sumSqErrFwd / spinSampleCount) / Math.max(1.0, maxAbsTheta);
         double rmsStrPerRad = Math.sqrt(sumSqErrStr / spinSampleCount) / Math.max(1.0, maxAbsTheta);
-        boolean usingMillimeters = (Math.abs(yFwd) > 1.0 || Math.abs(xStrafe) > 1.0);
+        boolean usingMillimeters = unitStated
+                ? millimeters
+                : (Math.abs(yFwd) > 1.0 || Math.abs(xStrafe) > 1.0);
         double nearCenterThreshold = usingMillimeters ? 15.0 : 0.015;
         double lowRmsThreshold = usingMillimeters ? 1.5 : 0.0015;
 
@@ -350,7 +366,9 @@ public final class DeadWheelSpinCalibrator {
      * smallest value is 0.00001.
      */
     public void setMaxAllowedImuDriftRad(double maxAllowedImuDriftRad) {
-        this.maxAllowedImuDriftRad = Math.max(1.0e-5, maxAllowedImuDriftRad);
+        if (Double.isFinite(maxAllowedImuDriftRad)) {
+            this.maxAllowedImuDriftRad = Math.max(1.0e-5, maxAllowedImuDriftRad);
+        }
     }
 
     /** Returns how far the heading may drift during the standing-still check, in radians. */
@@ -363,7 +381,9 @@ public final class DeadWheelSpinCalibrator {
      * smallest value is 0.00001.
      */
     public void setMaxAllowedImuRmsNoiseRad(double maxAllowedImuRmsNoiseRad) {
-        this.maxAllowedImuRmsNoiseRad = Math.max(1.0e-5, maxAllowedImuRmsNoiseRad);
+        if (Double.isFinite(maxAllowedImuRmsNoiseRad)) {
+            this.maxAllowedImuRmsNoiseRad = Math.max(1.0e-5, maxAllowedImuRmsNoiseRad);
+        }
     }
 
     /** Returns how much the heading may shake during the standing-still check, in radians. */

@@ -60,13 +60,26 @@ final class WheelMixer {
             largest = Math.max(largest, Math.abs(powers[i]));
         }
         for (int i = 0; i < powers.length; i++) {
-            motors[i].setTargetPower(powers[i] / largest);
+            powers[i] /= largest;
+            motors[i].setTargetPower(powers[i]);
         }
     }
 
+    // The battery is measured after compute(), so the room for its correction is kept here.
     void write() {
+        double largest = 0.0;
+        for (int i = 0; i < powers.length; i++) {
+            largest = Math.max(largest, Math.abs(motors[i].getTargetPower()));
+        }
+        double scale = 1.0;
         for (int i = 0; i < motors.length; i++) {
+            scale = Math.min(scale, motors[i].getGroupPowerScale(largest));
+        }
+        for (int i = 0; i < motors.length; i++) {
+            double wantedPower = motors[i].getTargetPower();
+            motors[i].setTargetPower(wantedPower * scale);
             motors[i].flush(dt);
+            motors[i].setTargetPower(wantedPower);
         }
     }
 

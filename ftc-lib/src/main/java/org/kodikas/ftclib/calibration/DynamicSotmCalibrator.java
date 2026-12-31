@@ -139,6 +139,9 @@ public final class DynamicSotmCalibrator {
     /** Maximum allowed radial distance-miss RMS residual in Test 2 (0.080 m). */
     public static final double MAX_RADIAL_RMS_MISS_M = 0.080;
 
+    /** Least number of shots for the test with shots driven towards and away from the target. */
+    public static final int MIN_RADIAL_SHOTS = 4;
+
     /** Minimum chassis spin rate required for Test 3 spin-and-fire shots (0.45 rad/s). */
     public static final double MIN_SPIN_OMEGA_RAD_PER_SEC = 0.45;
 
@@ -386,7 +389,7 @@ public final class DynamicSotmCalibrator {
         radialRes.lipschitzConstant = lipschitz;
         radialRes.contractionVerified = contractionOk;
 
-        if (radialN < 2) {
+        if (radialN < MIN_RADIAL_SHOTS) {
             radialRes.passed = false;
             return radialRes;
         }

@@ -174,8 +174,7 @@ public final class SotmSolver {
             throw new IllegalArgumentException("BallisticProfile must not be null");
         }
         this.profile = profile;
-        this.turretOffsetXMeters = turretOffsetXMeters;
-        this.turretOffsetYMeters = turretOffsetYMeters;
+        setTurretPivotOffset(turretOffsetXMeters, turretOffsetYMeters);
 
         this.servoMaxDeg = DEFAULT_SERVO_MAX_DEG;
         this.gearRatio = DEFAULT_GEAR_RATIO;
@@ -616,8 +615,14 @@ public final class SotmSolver {
             signedInstPsi = Math.copySign(absPsiInst, blindSpotTurnSign);
             signedLeadedPsi = signedInstPsi + phaseLeadRad;
         }
-        double clampedInstYaw = MathUtil.clamp(signedInstPsi, -softLimitRad, softLimitRad);
-        double clampedLeadedYaw = MathUtil.clamp(signedLeadedPsi, -softLimitRad, softLimitRad);
+        // The servo ends at 0 and 1. With a centre away from 0.5 one side ends before the soft limit.
+        double servoSpanRad = 2.0 * physicalHardStopRad;
+        double leftLimitRad = Math.min(softLimitRad, (1.0 - centerPwm) * servoSpanRad);
+        double rightLimitRad = Math.min(softLimitRad, centerPwm * servoSpanRad);
+        double leftAssistRad = leftLimitRad < softLimitRad ? Math.min(assistOnsetRad, leftLimitRad) : assistOnsetRad;
+        double rightAssistRad = rightLimitRad < softLimitRad ? Math.min(assistOnsetRad, rightLimitRad) : assistOnsetRad;
+        double clampedInstYaw = MathUtil.clamp(signedInstPsi, -rightLimitRad, leftLimitRad);
+        double clampedLeadedYaw = MathUtil.clamp(signedLeadedPsi, -rightLimitRad, leftLimitRad);
 
         updateTurretBacklashDirection(clampedLeadedYaw, relRate);
         double servoCmdYaw = clampedLeadedYaw + lastTurretDirectionSign * backlashHalfAngleRad;
@@ -626,12 +631,12 @@ public final class SotmSolver {
         outSolution.leadedTurretYawRad = Double.isFinite(clampedLeadedYaw) ? clampedLeadedYaw : 0.0;
         outSolution.turretServoNormalized = yawRadToServoNormalized(servoCmdYaw);
 
-        if (Math.abs(signedInstPsi) <= assistOnsetRad) {
+        if (signedInstPsi <= leftAssistRad && signedInstPsi >= -rightAssistRad) {
             outSolution.inSoftStopAssistZone = false;
             outSolution.headingAssistOmegaRadPerSec = 0.0;
         } else {
             outSolution.inSoftStopAssistZone = true;
-            double assistError = signedInstPsi - MathUtil.clamp(signedInstPsi, -assistOnsetRad, assistOnsetRad);
+            double assistError = signedInstPsi - MathUtil.clamp(signedInstPsi, -rightAssistRad, leftAssistRad);
             outSolution.headingAssistOmegaRadPerSec = MathUtil.clamp(
                     kPAssist * assistError,
                     -maxAssistOmegaRadPerSec,
@@ -769,8 +774,8 @@ public final class SotmSolver {
             double alpha,
             double stationaryVelDeadbandMPerS,
             double stationaryOmegaDeadbandRadPerSec) {
-        this.useTimeConstantFilter = false;
         if (Double.isFinite(alpha)) {
+            this.useTimeConstantFilter = false;
             this.velocityFilterAlpha = MathUtil.clamp(alpha, MIN_FILTER_ALPHA, MAX_FILTER_ALPHA);
         }
         if (Double.isFinite(stationaryVelDeadbandMPerS)) {
@@ -908,8 +913,15 @@ public final class SotmSolver {
      * @param yMeters left from the middle, meters
      */
     public void setTurretPivotOffset(double xMeters, double yMeters) {
+        requireNumbers(xMeters, yMeters);
         this.turretOffsetXMeters = xMeters;
         this.turretOffsetYMeters = yMeters;
+    }
+
+    private static void requireNumbers(double first, double second) {
+        if (!Double.isFinite(first) || !Double.isFinite(second)) {
+            throw new IllegalArgumentException("A setting of the shot solver is not a number");
+        }
     }
 
     /** Returns how far the turret's turning point is in front of the robot's middle, in meters. */
@@ -930,6 +942,7 @@ public final class SotmSolver {
      * @param gearRatio turns of the servo for one turn of the turret
      */
     public void setGearReduction(double servoMaxDeg, double gearRatio) {
+        requireNumbers(servoMaxDeg, gearRatio);
         if (servoMaxDeg <= 0.0 || gearRatio <= 0.0) {
             throw new IllegalArgumentException("Servo travel and gear ratio must be positive");
         }
@@ -949,6 +962,11 @@ public final class SotmSolver {
      * @param blindSpotDeg beyond this the turret goes back to the middle, unless a shot is requested
      */
     public void setAngularLimitsDeg(double softLimitDeg, double assistOnsetDeg, double blindSpotDeg) {
+        requireNumbers(softLimitDeg, assistOnsetDeg);
+        requireNumbers(blindSpotDeg, 0.0);
+        if (softLimitDeg < 0.0 || assistOnsetDeg < 0.0 || blindSpotDeg < 0.0) {
+            throw new IllegalArgumentException("The turret angles must not be negative");
+        }
         this.softLimitRad = Math.toRadians(softLimitDeg);
         this.assistOnsetRad = Math.toRadians(assistOnsetDeg);
         double blindRad = Math.toRadians(blindSpotDeg);
@@ -965,6 +983,10 @@ public final class SotmSolver {
      * @param holdToleranceDeg the aim stays good up to this error
      */
     public void setSchmittTolerancesDeg(double enterToleranceDeg, double holdToleranceDeg) {
+        requireNumbers(enterToleranceDeg, holdToleranceDeg);
+        if (enterToleranceDeg < 0.0 || holdToleranceDeg < enterToleranceDeg) {
+            throw new IllegalArgumentException("The second tolerance must not be smaller than the first");
+        }
         this.enterToleranceRad = Math.toRadians(enterToleranceDeg);
         this.holdToleranceRad = Math.toRadians(holdToleranceDeg);
     }
@@ -974,6 +996,7 @@ public final class SotmSolver {
      * Values below 0 become 0.
      */
     public void setServoPhaseLagSec(double servoPhaseLagSec) {
+        requireNumbers(servoPhaseLagSec, 0.0);
         this.servoPhaseLagSec = Math.max(0.0, servoPhaseLagSec);
     }
 
@@ -984,6 +1007,7 @@ public final class SotmSolver {
      * @param maxAssistOmegaRadPerSec highest turning speed to ask for, in rad/s
      */
     public void setHeadingAssistGains(double kPAssist, double maxAssistOmegaRadPerSec) {
+        requireNumbers(kPAssist, maxAssistOmegaRadPerSec);
         this.kPAssist = kPAssist;
         this.maxAssistOmegaRadPerSec = Math.max(0.0, maxAssistOmegaRadPerSec);
     }
@@ -993,6 +1017,7 @@ public final class SotmSolver {
      * 0.9.
      */
     public void setCenterPwm(double centerPwm) {
+        requireNumbers(centerPwm, 0.0);
         this.centerPwm = MathUtil.clamp(centerPwm, 0.1, 0.9);
     }
 

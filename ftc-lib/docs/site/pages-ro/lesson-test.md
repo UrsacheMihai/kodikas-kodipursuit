@@ -38,3 +38,7 @@ Un test poate apăsa singur butoanele unui OpMode. Fiecare apel este un pas din 
 :::note
 Un robot simulat are roți perfecte, fără frecare și fără întârzieri. Un test dovedește că programul face ce ai vrut tu. Vitezele, toleranțele și țintirea trebuie măsurate tot pe robotul real.
 :::
+
+## Mai departe
+
+Acum știi să conduci robotul, să urmezi un traseu și să testezi. Lecțiile următoare merg mai în adânc: [cum funcționează codul pe dinăuntru](lesson-inside), [lifturi și brațe](lesson-lift), [Auto-uri mai mari](lesson-auto) și [găsirea greșelilor](lesson-bugs).

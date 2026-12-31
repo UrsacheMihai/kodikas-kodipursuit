@@ -1253,6 +1253,8 @@ public class CalibrationMetrologySuiteTest {
 
         assertTrue(sotmCal.recordRadialShot(+0.9, +0.03));
         assertTrue(sotmCal.recordRadialShot(-0.9, -0.03));
+        assertTrue(sotmCal.recordRadialShot(+0.7, +0.024));
+        assertTrue(sotmCal.recordRadialShot(-0.7, -0.024));
         assertSame(radialResRef, sotmCal.solveRadialDiagnostic(1.8, 0.19));
         assertTrue(radialResRef.passed);
 

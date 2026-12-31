@@ -182,7 +182,7 @@ function download(name, content, type) { var u = URL.createObjectURL(new Blob([c
 function drawCode() {
   var code = C[library](auto), name = C.className(auto.name) + '.java', tips = [], drives = auto.steps.filter(function (q) { return q.type === 'drive'; }), box = clear($('p-code'));
   function tip(s, more) { tips.push(el('p', {text: s})); if (more) tips.push(more); }
-  if (library === 'kodi') tip(T('Needs Pursuit 2.3.0 and the classes Robot, FollowPath and WaitSeconds from the lessons.'), el('p', {}, [el('a', {href: docs('pages/lesson-path.html'), text: T('Open the lesson')})]));
+  if (library === 'kodi') tip(T('Needs Pursuit 2.3.1 and the classes Robot, FollowPath and WaitSeconds from the lessons.'), el('p', {}, [el('a', {href: docs('pages/lesson-path.html'), text: T('Open the lesson')})]));
   if (library === 'pedro') { tip(T('Needs Pedro Pathing 3.0.2 and your own tuned Constants class from its Quickstart. Pedro Pathing takes its speeds from there, not from this page.')); if (drives.some(function (q) { return q.speed !== null; })) tip(T('This code leaves out your slower speeds. Set speeds in your Constants class.')); }
   if (library === 'road') {
     if (drives.length) tip(T('Road Runner does not give up on a drive. A blocked robot keeps pushing until the Auto ends.'));
@@ -288,7 +288,7 @@ function drawBar() {
   var all = Math.max(sim.total, A.AUTO_SECONDS), box = clear($('blocks'));
   $('scrub').max = all;
   sim.steps.forEach(function (s, i) { if (s[1] > s[0]) box.appendChild(el('i', {class: auto.steps[i].type, 'data-i': i, style: 'left:' + 100 * s[0] / all + '%;width:' + 100 * (s[1] - s[0]) / all + '%', text: wide * (s[1] - s[0]) / all < 15 ? '' : String(i + 1)})); });
-  if (sim.total > A.AUTO_SECONDS) box.appendChild(el('u', {style: 'left:' + 100 * A.AUTO_SECONDS / all + '%'}));
+  if (sim.total > A.AUTO_SECONDS + 1e-6) box.appendChild(el('u', {style: 'left:' + 100 * A.AUTO_SECONDS / all + '%'}));
 }
 function seek(t) { time = P.clamp(t, 0, sim.total); moveRobot(); }
 function play(on) {

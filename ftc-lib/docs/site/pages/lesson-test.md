@@ -38,3 +38,7 @@ A test can press the buttons of an OpMode itself. Each call is one step of a mat
 :::note
 A simulated robot has perfect wheels, no friction and no delay. A test proves that the code does what you meant. Speeds, tolerances and aim still have to be measured on the real robot.
 :::
+
+## Go on
+
+You can now drive, follow a path and test. The next lessons go deeper: [how the code works inside](lesson-inside), [lifts and arms](lesson-lift), [bigger Autos](lesson-auto) and [finding bugs](lesson-bugs).

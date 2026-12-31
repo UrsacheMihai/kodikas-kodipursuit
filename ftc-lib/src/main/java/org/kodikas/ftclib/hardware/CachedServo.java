@@ -100,6 +100,7 @@ public final class CachedServo {
         this.reversed = reversed;
         this.targetPosition = 0.50;
         this.lastTargetWasScaled = false;
+        this.maxLimitNormalized = 1.0;
         setEndpointLimits(minLimitNormalized, maxLimitNormalized);
         setNeutralTrimOffsetPwm(neutralTrimOffsetPwm);
         this.softStartCurrentPosition = this.lastClampedPosition;
@@ -191,10 +192,14 @@ public final class CachedServo {
      * @param maxLimitNormalized upper clamp bound
      */
     public void setEndpointLimits(double minLimitNormalized, double maxLimitNormalized) {
+        if (!Double.isFinite(minLimitNormalized) || !Double.isFinite(maxLimitNormalized)) {
+            return;
+        }
         double safeMin = MathUtil.clamp(minLimitNormalized, 0.0, 1.0);
         double safeMax = MathUtil.clamp(maxLimitNormalized, safeMin, 1.0);
         this.minLimitNormalized = safeMin;
         this.maxLimitNormalized = safeMax;
+        this.softStartCurrentPosition = MathUtil.clamp(softStartCurrentPosition, safeMin, safeMax);
         recomputeClampedPosition();
     }
 
@@ -384,7 +389,9 @@ public final class CachedServo {
         }
         double desiredWrite = softStartActive ? softStartCurrentPosition : lastClampedPosition;
         boolean firstWrite = Double.isNaN(lastWrittenPosition);
-        if (writeUnconfirmed || firstWrite || Math.abs(desiredWrite - lastWrittenPosition) >= writeDeadband) {
+        boolean outsideLimits = desiredWrite != lastWrittenPosition
+                && (lastWrittenPosition < minLimitNormalized || lastWrittenPosition > maxLimitNormalized);
+        if (writeUnconfirmed || firstWrite || outsideLimits || Math.abs(desiredWrite - lastWrittenPosition) >= writeDeadband) {
             if (servo != null) {
                 writeUnconfirmed = true;
                 servo.setPosition(desiredWrite);

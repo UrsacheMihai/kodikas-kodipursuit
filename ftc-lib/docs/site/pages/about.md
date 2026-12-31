@@ -9,11 +9,27 @@ There is no warranty. Test everything on your own robot, with enough space aroun
 
 ## Which version
 
-This documentation belongs to version 2.3.0.
+This documentation belongs to version 2.3.1.
+
+**Fixed in 2.3.1.** Many small faults after a long search for bugs. You may have to change your code in two places:
+
+- **Subsystem numbers:** two subsystems with the same number now give an error at `INIT`. Before, the second one was silently left out.
+- **Commands that run together:** the children of `Commands.parallel` and `Commands.race` may not need the same subsystem. That is an error now too.
+
+Other changes you can notice:
+
+- **Following a path:** a bad position or loop time stops the robot for that loop only.
+- **Calibration:** wall runs need both push tests first, and the test with shots while driving towards the target needs 4 shots. For `DeadWheelSpinCalibrator`, call `setMillimeters(true)` if you use millimeters.
+- **Servos and drives:** a servo always moves inside new limits, and the battery correction keeps the direction of the robot.
+- **Settings:** values that are not numbers are refused.
+
+**New lessons.** [Inside the code](lesson-inside), [arms and lifts](lesson-lift), [bigger Autos](lesson-auto) and [finding bugs](lesson-bugs).
 
 **New in 2.3.0.** A drive and a path follower for [tank drives](tank), and every robot can now [drive a path backwards](paths#which-way-the-robot-looks). Your code does not need changes.
 
 **Changed in the tools with 2.3.0.** When a drive takes too long, an Auto from the [Auto builder](auto-builder#4-take-the-code) now ends instead of going on from the wrong place. You can change that. Files you exported earlier still go on, so export them again. The tools also tell you when a file does not fit or the browser cannot keep your work.
+
+**New in the Simulator.** The launcher can give the ball [topspin](spin) too.
 
 **New in 2.2.0.** Ready-made drives for [mecanum, X-drive and H-drive](drives). Your code does not need changes.
 

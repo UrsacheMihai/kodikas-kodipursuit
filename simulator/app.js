@@ -115,7 +115,10 @@ function drawRobot() {
     el('div', {class: 'row'}, [f(T('Top speed'), 'speed', 'speed'), f(T('Turning speed'), 'turning', 'turn')]), el('div', {class: 'row'}, [f(T('Acceleration'), 'accel', 'accel'), f(T('Braking'), 'accel', 'brake')]), f(T('Speed sideways, compared with forward'), 'share', 'side'),
     el('h2', {text: T('Launcher')}), seg(T('Who aims'), [['turret', T('A turret')], ['body', T('The robot turns')], ['driver', T('The driver')]], robot.aim, function (v) { changeRobot('aim', v); }, 'raim'),
     el('div', {class: 'row'}, [f(T('Angle at 1 m'), 'angle', 'near'), f(T('Angle at 3 m'), 'angle', 'away')]), hint(T('For a launcher with a fixed angle, enter the same number twice. The robot picks the launch speed for each distance.')),
-    el('div', {class: 'row'}, [f(T('Highest launch speed'), 'speed', 'shot'), f(T('Launch height'), 'length', 'exit')]), el('div', {class: 'row'}, [f(T('Shots'), 'rate', 'rate'), f(T('Backspin'), 'share', 'spin')]), hint(T('Backspin 0% means no spin. At 100% the skin of the ball turns as fast as the ball flies.')),
+    el('div', {class: 'row'}, [f(T('Highest launch speed'), 'speed', 'shot'), f(T('Launch height'), 'length', 'exit')]), f(T('Shots'), 'rate', 'rate'),
+    seg(T('The wheel spins the ball'), [['back', T('Backspin')], ['top', T('Topspin')]], robot.turns, function (v) { changeRobot('turns', v); }, 'rturns'), f(T('Amount of spin'), 'share', 'spin'),
+    hint(T('Backspin: the wheel is under the ball, and the air lifts the ball. Topspin: the wheel is above the ball, and the air pushes it down.')), hint(T('0% means no spin. At 100% the skin of the ball turns as fast as the ball flies.')),
+    el('p', {}, [el('a', {href: docs('pages/spin.html'), text: T('More about spin')})]),
     el('div', {class: 'row'}, [f(T('Spread to the sides'), 'angle', 'wide'), f(T('Spread of the speed'), 'percent', 'uneven')]), hint(T('About 2 of 3 shots stay within the spread.')), c(T('Aims ahead while driving'), T('Without it, a moving robot misses.'), 'lead'),
     el('h2', {text: T('Intake')}), el('div', {class: 'row'}, [f(T('Width of the intake'), 'length', 'mouth'), f(T('Picks up'), 'rate', 'take')]), c(T('Takes its own NECTAR too'), '', 'nectar'), c(T('Takes POLLEN out of the Flowers'), T('Drive the front to a Flower with the intake on.'), 'flowers'), c(T('Can place into the top of a Flower'), '', 'place'),
     el('h2', {text: T('Robot file')}), hint(T('The Auto builder opens this file too and takes size, speeds and accelerations from it.')),
@@ -228,6 +231,8 @@ var ACTIONS = {
   intake: function () { game.intake = !game.intake; }, place: function () { game.place(); }, nectar: function () { game.enter(); }, left: function () { trim(1); }, right: function () { trim(-1); },
   corner: function () { note(T(game.corner() ? 'The robot knows its place again.' : 'Push the robot straight into a corner first.')); }
 };
+/* While an Auto from a file runs, only the drive team may bring in NECTAR. */
+function act(name) { if (name !== 'nectar' && game.runsAlone()) note(T('The Auto drives alone. Your keys work again in TeleOp.')); else ACTIONS[name](); }
 function trim(d) { game.trim = P.clamp(game.trim + d, -30, 30); note(T('Aim trim {0}°', [(game.trim > 0 ? '+' : '') + game.trim + (game.trim > 0 ? ' ' + T('left') : game.trim < 0 ? ' ' + T('right') : '')])); }
 var PRESS = {KeyF: 'intake', KeyV: 'place', KeyN: 'nectar', KeyC: 'corner', KeyZ: 'left', KeyX: 'right'}, HOLD = {KeyW: 1, KeyA: 1, KeyS: 1, KeyD: 1, KeyQ: 1, KeyE: 1, ArrowLeft: 1, ArrowRight: 1, ShiftLeft: 1, ShiftRight: 1, Space: 1, KeyR: 1};
 function busy(e) { var t = e.target; return /^(INPUT|SELECT|TEXTAREA)$/.test(t.tagName) && t.type !== 'checkbox' && !(t.type === 'range' && e.code === 'Space') || t.type === 'checkbox' && e.code === 'Space' || /^(BUTTON|A)$/.test(t.tagName) && e.code === 'Space' || t.getAttribute && t.getAttribute('role') === 'tab' && /^Arrow/.test(e.code); }
@@ -238,7 +243,7 @@ addEventListener('keydown', function (e) {
   if (state !== 'live') { if (e.code === 'Space' && e.target === $('field')) { e.preventDefault(); toggle(); } return; }
   if (e.code === 'KeyP' && !e.repeat) { toggle(); return; }
   if (HOLD[e.code]) { held[e.code] = true; e.preventDefault(); }
-  if (PRESS[e.code] && playing && !e.repeat) { e.preventDefault(); ACTIONS[PRESS[e.code]](); }
+  if (PRESS[e.code] && playing && !e.repeat) { e.preventDefault(); act(PRESS[e.code]); }
 });
 addEventListener('keyup', function (e) { delete held[e.code]; });
 var lifts = [];
@@ -253,7 +258,7 @@ function input() {
   var q = {x: k('KeyD') - k('KeyA') + pad.x, y: k('KeyW') - k('KeyS') + pad.y, turn: k('KeyQ', 'ArrowLeft') - k('KeyE', 'ArrowRight') - pad.turn, slow: !!k('ShiftLeft', 'ShiftRight'), shoot: !!held.Space || pad.shoot, eject: !!held.KeyR}, g = gamepad();
   if (g) {
     var b = g.buttons, on = b.map(function (o) { return o.pressed || o.value > .4; }); q.x += soft(g.axes[0]); q.y -= soft(g.axes[1]); q.turn -= soft(g.axes[2]); q.slow = q.slow || on[6]; q.shoot = q.shoot || on[7]; q.eject = q.eject || on[5];
-    [[0, 'intake'], [1, 'place'], [2, 'nectar'], [3, 'corner'], [14, 'left'], [15, 'right']].forEach(function (p) { if (on[p[0]] && !was[p[0]] && playing) ACTIONS[p[1]](); }); if (on[9] && !was[9]) toggle(); was = on;
+    [[0, 'intake'], [1, 'place'], [2, 'nectar'], [3, 'corner'], [14, 'left'], [15, 'right']].forEach(function (p) { if (on[p[0]] && !was[p[0]] && playing) act(p[1]); }); if (on[9] && !was[9]) toggle(); was = on;
   }
   q.x = P.clamp(q.x, -1, 1); q.y = P.clamp(q.y, -1, 1); q.turn = P.clamp(q.turn, -1, 1); return q;
 }
@@ -266,7 +271,7 @@ function stick(id, move) {
 }
 function drawPads() {
   pad.shoot = false;
-  put(clear($('padB')), {}, [el('button', {type: 'button', text: T('Shoot'), onpointerdown: function (e) { e.preventDefault(); this.setPointerCapture(e.pointerId); pad.shoot = true; }, onpointerup: function () { pad.shoot = false; }, onpointercancel: function () { pad.shoot = false; }, onlostpointercapture: function () { pad.shoot = false; }})].concat([['intake', 'Intake'], ['place', 'Flower'], ['nectar', 'NECTAR'], ['corner', 'Corner']].map(function (o) { return el('button', {type: 'button', text: T(o[1]), onclick: function () { if (state === 'live' && playing) ACTIONS[o[0]](); }}); })));
+  put(clear($('padB')), {}, [el('button', {type: 'button', text: T('Shoot'), onpointerdown: function (e) { e.preventDefault(); this.setPointerCapture(e.pointerId); pad.shoot = true; }, onpointerup: function () { pad.shoot = false; }, onpointercancel: function () { pad.shoot = false; }, onlostpointercapture: function () { pad.shoot = false; }})].concat([['intake', 'Intake'], ['place', 'Flower'], ['nectar', 'NECTAR'], ['corner', 'Corner']].map(function (o) { return el('button', {type: 'button', text: T(o[1]), onclick: function () { if (state === 'live' && playing) act(o[0]); }}); })));
 }
 
 /* ---------- match, pause and replay ---------- */

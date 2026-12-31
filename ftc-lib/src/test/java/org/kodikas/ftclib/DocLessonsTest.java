@@ -190,10 +190,10 @@ public class DocLessonsTest {
     static final class Robot {
         final MecanumDrive drive;
         final Odometry odometry;
+        final PowerBudgeter power = new PowerBudgeter(false);
 
         Robot(HardwareMap map, KodiScheduler scheduler) {
             LynxHubManager hubs = new LynxHubManager(map, false);
-            PowerBudgeter power = new PowerBudgeter(false);
             drive = new MecanumDrive(
                     motor(map, "frontLeft", DcMotorSimple.Direction.REVERSE, power),
                     motor(map, "frontRight", DcMotorSimple.Direction.FORWARD, power),
@@ -530,6 +530,11 @@ public class DocLessonsTest {
         return new CachedMotor(null, PowerBudgeter.PriorityTier.DRIVETRAIN, null, 0.0);
     }
 
+    /** Lets {@link DocWorkshopTest} see what a drive was asked to do. */
+    static ChassisSpeeds wantedBy(MecanumDrive drive) {
+        return drive.wanted;
+    }
+
     // doc:begin pctest
     public static class MecanumDriveTest {
         private static CachedMotor noMotor() {
@@ -558,10 +563,10 @@ public class DocLessonsTest {
     // doc:end
 
     /** A Pinpoint whose wheels stand where the test says, starting at zero like after a reset. */
-    private static final class FakePinpoint extends GoBildaPinpointDriver {
-        private final Pose2d at = new Pose2d();
+    static final class FakePinpoint extends GoBildaPinpointDriver {
+        final Pose2d at = new Pose2d();
         private final ChassisSpeeds speed = new ChassisSpeeds();
-        private int updatesUntilReady;
+        int updatesUntilReady;
 
         FakePinpoint() {
             super((I2cDeviceSynchSimple) Proxy.newProxyInstance(

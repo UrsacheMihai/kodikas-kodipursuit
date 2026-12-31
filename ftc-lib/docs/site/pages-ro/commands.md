@@ -43,9 +43,10 @@ O comandă implicită trebuie să ceară propriul subsistem, altfel primești im
 ## Reguli bune de știut
 
 - O comandă nouă oprește orice comandă activă care are nevoie de același subsistem. Cea veche primește `end(true)`.
-- Dacă pornești o comandă care rulează deja, nu se întâmplă nimic.
+- Dacă pornești o comandă care rulează deja, nu se întâmplă nimic. O secvență sau un grup paralel încă rulează cât timp se încheie ultimul copil, deci acel copil nu poate porni grupul din nou.
 - Creează comenzile în `onInit()` și refolosește-le. Nu le crea în buclă.
 - Nu porni altă comandă din interiorul lui `end()`. Folosește o secvență.
+- Comenzile care rulează împreună în `parallel` sau `race` nu au voie să ceară același subsistem. Primești o eroare când creezi grupul.
 
 :::warn
 Cel mult 32 de comenzi pot fi active în același timp. Scheduler-ul o ignoră pe următoarea fără nicio eroare. `KodiScheduler.isScheduled` îți spune dacă o comandă chiar a pornit.

@@ -20,6 +20,8 @@ Numerele din acest tabel sunt inventate. Un tabel este atât de bun cât sunt ar
 
 Între rânduri, `BallisticProfile` trasează o curbă lină.
 
+Tabelul funcționează și pentru un lansator cu [topspin](spin): ce măsori include deja rotirea.
+
 ## Folosește răspunsul
 
 | În `ShotSolution` | Ce faci cu el |

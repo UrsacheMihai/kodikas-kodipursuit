@@ -65,6 +65,32 @@ public class HolonomicDriveTest {
         return m;
     }
 
+    @Test
+    public void theBatteryCorrectionKeepsTheDirection() {
+        for (Wheel[] wheels : new Wheel[][] {MECANUM, X, H, H5}) {
+            for (double volts : new double[] {10.2, 10.8, 11.0, 11.6, 13.5}) {
+                PowerBudgeter budgeter = new PowerBudgeter();
+                budgeter.setDrivetrainVoltageNormalizationEnabled(true);
+                CachedMotor[] m = new CachedMotor[wheels.length];
+                for (int i = 0; i < m.length; i++) {
+                    m[i] = new CachedMotor(null, PowerBudgeter.PriorityTier.DRIVETRAIN, budgeter, 0.0);
+                }
+                HolonomicDrive drive = drive(wheels, m);
+                drive.setSpeeds(new ChassisSpeeds(1.6, 0.5, 0.9));
+                for (int loop = 0; loop < 200; loop++) {
+                    budgeter.update(volts);
+                    drive.compute(0.02);
+                    drive.writeActuators();
+                }
+                double ratio = m[0].getLastAppliedPower() / m[0].getTargetPower();
+                for (int i = 0; i < m.length; i++) {
+                    assertEquals("wheel " + i + " at " + volts + " V",
+                            m[i].getTargetPower() * ratio, m[i].getLastAppliedPower(), 1.0e-6);
+                }
+            }
+        }
+    }
+
     /** Builds a drive with the top speeds this geometry really has when its wheels reach WHEEL_SPEED. */
     private static HolonomicDrive drive(Wheel[] wheels, CachedMotor[] m) {
         if (wheels == MECANUM) {

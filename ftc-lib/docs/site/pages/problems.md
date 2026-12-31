@@ -20,6 +20,8 @@
 | `Unable to find a hardware device with name…` | The name in the code and in the robot configuration differ. Capitals matter. |
 | my OpMode is not in the list | `@TeleOp` or `@Autonomous` is missing, or the class is `abstract`. |
 | `Subsystem ID must be in [0, 15]` | Give the subsystem a number from 0 to 15. |
+| `Two subsystems have the number …` | Give each of them its own number. |
+| `Two commands of this parallel group need the same subsystem…` | Run them one after another with `Commands.sequence`. |
 | `Exceeded MAX_TRIGGERS (32)` | Triggers are created in the loop. Create them in `onInit()`. |
 | `Default command must require its assigned subsystem` | Pass the subsystem's `requirementMask()` to the command. |
 | `Distances must be strictly increasing` | Sort the rows of the shot table from near to far, with no distance twice. |
@@ -27,10 +29,9 @@
 ## A mechanism does nothing
 
 1. Did you register the subsystem? Without `registerSubsystem` it never runs.
-2. Do two subsystems have the same number? The second one is ignored without an error.
-3. Does `writeActuators` call `flush` for every motor?
-4. Is the battery low? Below 9.6 V the `AUXILIARY` motors stop.
-5. Does the button's trigger get `setState` in every loop?
+2. Does `writeActuators` call `flush` for every motor?
+3. Is the battery low? Below 9.6 V the `AUXILIARY` motors stop.
+4. Does the button's trigger get `setState` in every loop?
 
 ## The robot drives strangely
 

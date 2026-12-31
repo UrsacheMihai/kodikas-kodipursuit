@@ -20,6 +20,8 @@ The numbers in this table are invented. A table is only as good as the shots you
 
 Between the rows `BallisticProfile` draws a smooth curve.
 
+The table also works for a shooter with [topspin](spin): what you measure already includes the spin.
+
 ## Use the answer
 
 | In `ShotSolution` | What to do with it |

@@ -218,12 +218,13 @@ public final class TurretAimCalibrator {
         boolean useBacklash = hasDualApproachSigns() && observationCount >= 4;
         int linParams = useBacklash ? 3 : 2;
 
+        // One sighting more than unknowns, or the fit is always perfect and hides a wrong sighting.
         boolean canSolve2D = (multiDist || (solvePivotOffsetX && solvePivotOffsetY))
-                && (observationCount >= linParams + 2);
+                && (observationCount >= linParams + 3);
         boolean canSolve1DX = !canSolve2D && (solvePivotOffsetX || multiDist)
-                && (observationCount >= linParams + 1);
+                && (observationCount >= linParams + 2);
         boolean canSolve1DY = !canSolve2D && !canSolve1DX && solvePivotOffsetY
-                && (observationCount >= linParams + 1);
+                && (observationCount >= linParams + 2);
 
         double solvedOffsetX = fixedTurretOffsetXMeters;
         double solvedOffsetY = fixedTurretOffsetYMeters;
@@ -690,6 +691,9 @@ public final class TurretAimCalibrator {
      * @param nominalGearRatio turns of the servo for one turn of the turret, at least 0.1
      */
     public void setNominalHardwareSpecs(double programmedServoMaxDeg, double nominalGearRatio) {
+        if (!Double.isFinite(programmedServoMaxDeg) || !Double.isFinite(nominalGearRatio)) {
+            return;
+        }
         this.programmedServoMaxDeg = Math.max(10.0, programmedServoMaxDeg);
         this.nominalGearRatio = Math.max(0.1, nominalGearRatio);
     }

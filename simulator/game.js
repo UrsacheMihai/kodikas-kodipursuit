@@ -14,7 +14,7 @@ function robot(raw) {
   var r = raw && typeof raw === 'object' ? raw : {};
   return {kind: 'kodi-pursuit-robot', version: 1,
     length: num(r.length, .15, .7, .43), width: num(r.width, .15, .7, .43), high: num(r.high, .05, .73, .4), speed: num(r.speed, .1, 4, 1.5), accel: num(r.accel, .2, 10, 3), brake: num(r.brake, .2, 10, 3), turn: num(r.turn, 20, 700, 270), side: num(r.side, .2, 1, .8), limit: num(r.limit, 1, 30, 5),
-    aim: one(r.aim, ['turret', 'body', 'driver']), exit: num(r.exit, .05, .73, .35), near: num(r.near, 20, 85, 65), away: num(r.away, 20, 85, 50), shot: num(r.shot, 2, 20, 9), spin: num(r.spin, 0, 1, .3), wide: num(r.wide, 0, 15, 1.5), uneven: num(r.uneven, 0, 20, 2), rate: num(r.rate, .2, 10, 2), lead: r.lead !== false,
+    aim: one(r.aim, ['turret', 'body', 'driver']), exit: num(r.exit, .05, .73, .35), near: num(r.near, 20, 85, 65), away: num(r.away, 20, 85, 50), shot: num(r.shot, 2, 20, 9), spin: num(r.spin, 0, 1, .3), turns: one(r.turns, ['back', 'top']), wide: num(r.wide, 0, 15, 1.5), uneven: num(r.uneven, 0, 20, 2), rate: num(r.rate, .2, 10, 2), lead: r.lead !== false,
     mouth: num(r.mouth, .05, .7, .3), take: num(r.take, .2, 15, 4), nectar: r.nectar !== false, flowers: r.flowers !== false, place: r.place !== false};
 }
 function openRobot(raw) {
@@ -68,6 +68,8 @@ Game.prototype = {
   mark: function (type, x, y, more) { this.marks.push([this.tick, type, Math.round((x || 0) * 1000), Math.round((y || 0) * 1000), more || 0]); if (this.marks.length > 4000) this.marks.shift(); },
   say: function (text, values) { this.news.push([text, values || []]); },
   own: function () { return this.set.side === 'red' ? 'r' : 'b'; },
+  /* While an Auto from a file runs, nobody drives. */
+  runsAlone: function () { return this.phase === 'auto' && !!this.runner; },
   isLate: function () { return this.phase === 'free' || this.phase === 'teleop' && this.left() <= LAST; },
   left: function () { return this.phase === 'auto' ? AUTO - this.time : this.phase === 'pause' ? AUTO + PAUSE - this.time : this.phase === 'teleop' ? this.ends() - this.time : 0; },
   ends: function () { return this.set.mode === 'full' ? AUTO + PAUSE + TELEOP : this.set.mode === 'teleop' ? TELEOP : Infinity; },
@@ -103,7 +105,7 @@ Game.prototype = {
   /* ---------- driving ---------- */
   drive: function (q, on) {
     var b = this.bot, c = this.cfg, weak = this.has('battery') ? .65 : 1, f, l, w, k = (c.length + c.width) / 2, top = c.speed * weak;
-    if (q.meters) { f = q.x; l = q.y; w = q.turn; }
+    if (q.meters) { f = q.x; l = q.y; w = q.turn; var much = Math.hypot(f / top, l / (top * c.side)); if (much > 1) { f /= much; l /= much; } }
     else {
       var X = q.x, Y = q.y, big = Math.hypot(X, Y); if (big > 1) { X /= big; Y /= big; }
       if (this.set.centric === 'field') { var s = this.set.side === 'red' ? 1 : -1, gx = Y * s, gy = -X * s, ch = Math.cos(this.est.h), sh = Math.sin(this.est.h); f = gx * ch + gy * sh; l = -gx * sh + gy * ch; } else { f = Y; l = -X; }
@@ -177,7 +179,7 @@ Game.prototype = {
     var c = this.cfg, b = this.bot; if (c.aim !== 'driver' && Math.abs(this.turnLeft) > 1.5 * RAD) return;
     var power = Math.min(this.goal.speed, c.shot * (this.has('battery') ? .75 : 1)) * (this.has('launcher') ? .9 : 1) * (1 + this.rnd.bell() * c.uneven / 100), up = B.angle(c, this.far), way = b.h + (c.aim === 'turret' ? b.turret : 0) + this.rnd.bell() * c.wide * RAD;
     var ball = this.balls[this.load.shift()], t = this.target(); this.nextShot = this.time + 1 / c.rate;
-    ball.s = 'free'; ball.rest = ball.touched = false; ball.x = b.x; ball.y = b.y; ball.z = c.exit; ball.ax = Math.cos(way); ball.ay = Math.sin(way); ball.spin = c.spin * power; ball.vx = power * Math.cos(up) * ball.ax + b.vx; ball.vy = power * Math.cos(up) * ball.ay + b.vy; ball.vz = power * Math.sin(up);
+    ball.s = 'free'; ball.rest = ball.touched = false; ball.x = b.x; ball.y = b.y; ball.z = c.exit; ball.ax = Math.cos(way); ball.ay = Math.sin(way); ball.spin = B.spinOf(c) * power; ball.vx = power * Math.cos(up) * ball.ax + b.vx; ball.vy = power * Math.cos(up) * ball.ay + b.vy; ball.vz = power * Math.sin(up);
     ball.shot = {id: this.shots.length, at: this.time, x: b.x, y: b.y, far: Math.hypot(t[0] - b.x, t[1] - b.y), wrong: (b.y - t[1]) * this.hive[this.set.side].up < 0, speed: power, up: up / RAD, path: [[0, c.exit]], end: null, high: null, beside: null};
     this.shots.push(ball.shot); this.mark('shot', b.x, b.y);
   },
@@ -330,9 +332,10 @@ function meaning(name) {
   var s = String(name).toLowerCase(), off = /\b(off|stop|opre\w*)\b/.test(s);
   if (/speed up|spin up|prepare|ready|preg/.test(s)) return 'ready';
   if (/shoot|launch|fire|score|trage|arunc|marcheaz/.test(s)) return off ? 'hold' : 'shoot';
-  if (/reverse|eject|outtake|scoate/.test(s)) return 'eject';
-  if (/place|flower|floare|pune/.test(s)) return 'place';
+  if (/reverse|eject|outtake|scoate/.test(s)) return off ? 'keep' : 'eject';
+  if (/\bplace|\bpune/.test(s)) return 'place';
   if (/intake|collect|pick|colect|adun/.test(s)) return off ? 'off' : 'on';
+  if (/flower|floare/.test(s)) return 'place';
   return '';
 }
 function Runner(game) { this.g = game; this.legs = A.plan(game.auto); this.n = -1; this.next(); }
@@ -342,10 +345,10 @@ Runner.prototype = {
     if (leg.segs) this.follow = new P.Follower(leg.segs, function (e) { me.does(meaning(e.name)); });
     else { var q = this.g.auto.steps[leg.steps[0]]; if (q.type === 'action') { this.act = meaning(q.name); this.does(this.act); } }
   },
-  does: function (what) { var g = this.g; if (what === 'on') g.intake = true; if (what === 'off') g.intake = false; if (what === 'shoot') this.shooting = true; if (what === 'hold') this.shooting = false; if (what === 'place') this.placing = true; if (what === 'eject') this.ejecting = g.time + 1; },
+  does: function (what) { var g = this.g; if (what === 'on') g.intake = true; if (what === 'off') g.intake = false; if (what === 'shoot') this.shooting = true; if (what === 'hold') this.shooting = false; if (what === 'place') this.placing = true; if (what === 'eject') this.ejecting = g.time + 1; if (what === 'keep') this.ejecting = 0; },
   step: function () {
     var g = this.g, leg = this.legs[this.n], out = {meters: true, x: 0, y: 0, turn: 0};
-    if (leg && !leg.segs && g.time - this.from >= leg.wait - 1e-9) { if (this.act === 'shoot') this.shooting = false; if (this.act === 'eject') this.ejecting = 0; this.next(); leg = this.legs[this.n]; }
+    if (leg && !leg.segs && g.time - this.from >= leg.wait - 1e-9) { /* with 0 s the robot starts it and goes on */ if (leg.wait > 0) { if (this.act === 'shoot') this.shooting = false; if (this.act === 'eject') this.ejecting = 0; } this.next(); leg = this.legs[this.n]; }
     if (leg && leg.segs) {
       var b = g.bot, e = g.est, c = Math.cos(b.h), s = Math.sin(b.h), v = this.follow.update(e, {x: b.vx * c + b.vy * s, y: -b.vx * s + b.vy * c, w: b.w}, TICK); out.x = v.x; out.y = v.y; out.turn = v.w;
       if (this.follow.done) this.next();
@@ -353,7 +356,7 @@ Runner.prototype = {
         if (g.auto.stuck === 'stop') { this.n = this.legs.length; this.follow = null; this.act = ''; this.shooting = false; out.x = out.y = out.turn = 0; g.news.push(['A drive took too long. The Auto ends here.']); } else this.next();
       }
     }
-    if (this.shooting && !g.load.length) this.shooting = false;
+    if (!g.load.length) { this.shooting = false; this.ejecting = 0; }
     out.shoot = !!this.shooting; out.eject = this.act === 'eject' || this.ejecting > g.time; out.place = !!this.placing; this.placing = false; return out;
   }
 };

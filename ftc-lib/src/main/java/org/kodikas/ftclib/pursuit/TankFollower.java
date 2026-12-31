@@ -151,7 +151,7 @@ public final class TankFollower {
      * @param radiusMeters distance in meters, at least 0.01
      */
     public void setFlyByRadiusMeters(double radiusMeters) {
-        if (!Double.isNaN(radiusMeters)) {
+        if (Double.isFinite(radiusMeters)) {
             flyByRadiusM = Math.max(0.01, radiusMeters);
         }
     }
@@ -164,7 +164,7 @@ public final class TankFollower {
      * @param seconds time in seconds, at least 0.1
      */
     public void setEndTimeoutSec(double seconds) {
-        if (!Double.isNaN(seconds)) {
+        if (seconds > Double.NEGATIVE_INFINITY) {
             endTimeoutSec = Math.max(0.10, seconds);
         }
     }

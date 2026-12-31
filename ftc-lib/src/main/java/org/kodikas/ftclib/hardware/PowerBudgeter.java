@@ -441,7 +441,7 @@ public final class PowerBudgeter {
         if (tier == PriorityTier.CRITICAL_BALLISTICS) {
             return voltageCompensationScale;
         } else if (tier == PriorityTier.DRIVETRAIN) {
-            return drivetrainScale;
+            return drivetrainVoltageNormalizationEnabled ? getDrivetrainNormalizedScale() : drivetrainScale;
         }
         return auxiliaryScale;
     }

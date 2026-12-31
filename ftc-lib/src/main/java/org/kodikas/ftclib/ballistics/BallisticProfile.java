@@ -110,8 +110,10 @@ public final class BallisticProfile {
 
         this.hoodMinClamp = HOOD_MIN_SAFE_NORMALIZED;
         this.hoodMaxClamp = HOOD_MAX_SAFE_NORMALIZED;
-        this.warmIdlePower = MathUtil.clamp(warmIdlePower, 0.0, 1.0);
-        this.maxFlywheelRpm = Math.max(1.0, maxFlywheelRpm);
+        this.warmIdlePower = DEFAULT_WARM_IDLE_POWER;
+        this.maxFlywheelRpm = DEFAULT_MAX_FLYWHEEL_RPM;
+        setWarmIdlePower(warmIdlePower);
+        setMaxFlywheelRpm(maxFlywheelRpm);
 
         updateTable(distancesMeters, hoodPitches, tofSeconds, scoringPowers);
     }
@@ -157,15 +159,19 @@ public final class BallisticProfile {
         if (distances == null || pitches == null || tofs == null || powers == null) {
             throw new IllegalArgumentException("Ballistic table arrays must not be null");
         }
-        int n = Math.min(
-                Math.min(distances.length, pitches.length),
-                Math.min(tofs.length, powers.length));
+        int n = distances.length;
+        if (pitches.length != n || tofs.length != n || powers.length != n) {
+            throw new IllegalArgumentException("Every column of the shot table needs the same number of rows");
+        }
         if (n < 2 || n > MAX_KNOTS) {
             throw new IllegalArgumentException("Knot count must be in [2, " + MAX_KNOTS + "], got " + n);
         }
         for (int i = 0; i < n; i++) {
-            if (Double.isNaN(distances[i]) || (i > 0 && distances[i] <= distances[i - 1])) {
+            if (!Double.isFinite(distances[i]) || (i > 0 && distances[i] <= distances[i - 1])) {
                 throw new IllegalArgumentException("Distances must be strictly increasing");
+            }
+            if (!Double.isFinite(pitches[i]) || !Double.isFinite(tofs[i]) || !Double.isFinite(powers[i])) {
+                throw new IllegalArgumentException("Row " + (i + 1) + " of the shot table has a value that is not a number");
             }
         }
         for (int i = 0; i < n; i++) {
@@ -294,6 +300,9 @@ public final class BallisticProfile {
      * @param maxNormalized requested upper clamp (clamped to {@code [safeMin, 1.0]})
      */
     public void setHoodSafetyClamps(double minNormalized, double maxNormalized) {
+        if (!Double.isFinite(minNormalized) || !Double.isFinite(maxNormalized)) {
+            return;
+        }
         double safeMin = MathUtil.clamp(minNormalized, 0.0, 1.0);
         double safeMax = MathUtil.clamp(maxNormalized, safeMin, 1.0);
         this.hoodMinClamp = safeMin;
@@ -314,7 +323,9 @@ public final class BallisticProfile {
      * to 1.
      */
     public void setWarmIdlePower(double warmIdlePower) {
-        this.warmIdlePower = MathUtil.clamp(warmIdlePower, 0.0, 1.0);
+        if (Double.isFinite(warmIdlePower)) {
+            this.warmIdlePower = MathUtil.clamp(warmIdlePower, 0.0, 1.0);
+        }
     }
 
     /** Returns the flywheel speed in revolutions per minute that counts as power 1.0. */
@@ -327,7 +338,9 @@ public final class BallisticProfile {
      * value is 1.
      */
     public void setMaxFlywheelRpm(double maxFlywheelRpm) {
-        this.maxFlywheelRpm = Math.max(1.0, maxFlywheelRpm);
+        if (Double.isFinite(maxFlywheelRpm)) {
+            this.maxFlywheelRpm = Math.max(1.0, maxFlywheelRpm);
+        }
     }
 
     /** Returns how many rows the shot table has. */

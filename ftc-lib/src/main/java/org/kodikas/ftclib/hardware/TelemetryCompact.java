@@ -46,6 +46,7 @@ public final class TelemetryCompact {
     private long lastUpdateTimestampNs = 0L;
     private long virtualClockNs = 0L;
     private boolean virtualClockActive = false;
+    private boolean wallClockChosen;
     private boolean clockAdvancedPendingBegin = false;
     private boolean windowOpenThisTick = false;
     private long transmittedPacketCount = 0L;
@@ -87,6 +88,7 @@ public final class TelemetryCompact {
     public void advanceClockSeconds(double dtSeconds) {
         if (Double.isFinite(dtSeconds) && dtSeconds > 0.0) {
             virtualClockActive = true;
+            wallClockChosen = false;
             if (lastUpdateTimestampNs == 0L && virtualClockNs == 0L) {
                 virtualClockNs = transmissionIntervalNs;
             }
@@ -101,6 +103,7 @@ public final class TelemetryCompact {
      * the first wall-clock tick opens immediately.
      */
     public void useWallClock() {
+        wallClockChosen = true;
         if (virtualClockActive) {
             virtualClockActive = false;
             lastUpdateTimestampNs = 0L;
@@ -139,14 +142,15 @@ public final class TelemetryCompact {
      * Advances the {@code 10 Hz} gate by {@code dtSeconds} when {@code dtSeconds > 0} (unless already
      * advanced for this tick via {@link #advanceClockSeconds(double)}), falling back to
      * {@link System#nanoTime()} when {@code dtSeconds <= 0} (e.g., {@code INIT}), and returns whether
-     * the transmission window is open.
+     * the transmission window is open. After {@link #useWallClock()}, as in every real OpMode, the
+     * real clock stays in use and {@code dtSeconds} is not needed.
      *
      * @param dtSeconds loop delta time in seconds
      * @return {@code true} if a telemetry transmission is due on this tick
      */
     public boolean beginTick(double dtSeconds) {
         if (Double.isFinite(dtSeconds) && dtSeconds > 0.0) {
-            if (!clockAdvancedPendingBegin) {
+            if (!clockAdvancedPendingBegin && !wallClockChosen) {
                 advanceClockSeconds(dtSeconds);
             }
             return beginTick();

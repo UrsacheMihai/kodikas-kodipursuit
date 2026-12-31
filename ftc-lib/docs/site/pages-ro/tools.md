@@ -11,7 +11,7 @@ Deocamdată totul este gândit întâi pentru POLLEN. NECTAR-ul merge într-un m
 
 ## 1. Descrie robotul tău
 
-Deschide **Robot** și scrie dimensiunile, vitezele, lansatorul și intake-ul robotului tău. Numerele pe care le găsești acolo sunt doar exemple. **Salvează robotul** îți dă un fișier pe care îl deschide și [constructorul de Auto](auto-builder).
+Deschide **Robot** și scrie dimensiunile, vitezele, lansatorul și intake-ul robotului tău. Numerele pe care le găsești acolo sunt doar exemple. **Salvează robotul** îți dă un fișier pe care îl deschide și [constructorul de Auto](auto-builder). Lansatorul poate da mingii [backspin sau topspin](spin).
 
 ## 2. Alege ce joci
 

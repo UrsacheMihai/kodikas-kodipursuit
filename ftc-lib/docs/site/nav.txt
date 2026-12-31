@@ -9,6 +9,10 @@ Lessons
   lesson-path | 3. Follow a path in Auto
   lesson-tune | 4. Tune the path following
   lesson-test | 5. Test without a robot
+  lesson-inside | 6. How the code works inside
+  lesson-lift | 7. Lifts, arms and PID
+  lesson-auto | 8. Bigger Autos and states
+  lesson-bugs | 9. Find bugs
 Guides
   units | Units and directions
   commands | Commands
@@ -17,6 +21,7 @@ Guides
   following | How path following works
   position | Robot position
   shooting | Shoot while moving
+  spin | Backspin and topspin
   drives | Mecanum, X and H drive
   tank | Tank drive
   hardware | Motors, servos and battery

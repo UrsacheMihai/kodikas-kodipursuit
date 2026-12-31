@@ -22,7 +22,7 @@ A `Subsystem` is one mechanism. It has three moments in every loop:
 Each subsystem needs its own number from 0 to 15, returned by `subsystemId()`.
 
 :::warn
-Two subsystems with the same number give no error. The scheduler ignores the second one, and that mechanism simply does nothing.
+Two subsystems with the same number stop the OpMode at INIT with an error. It names both classes.
 :::
 
 ## Commands say what should happen

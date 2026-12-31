@@ -8,6 +8,7 @@
 | Allocation | reserving memory for a new object. The library does none in the loop, written as "0 bytes per tick" in comments |
 | AprilTag | a printed square code that a camera can recognise |
 | Backlash | the play between gears: one moves a little before the other follows |
+| Backspin, topspin | the ball turns backward or forward while it flies |
 | Bulk read, bulk cache | asking a hub for all its values at once and storing them |
 | Chassis | the robot's frame with its wheels |
 | Coasting | going on with the last known speed for a moment |

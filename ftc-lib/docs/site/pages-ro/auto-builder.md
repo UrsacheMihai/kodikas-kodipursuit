@@ -56,7 +56,7 @@ Deschide **Cod**, alege biblioteca și copiază fișierul în `TeamCode`. Este u
 
 | Biblioteca | De ce ai nevoie înainte | Bine de știut |
 |---|---|---|
-| Pursuit 2.3.0 | `Robot`, `FollowPath` și `WaitSeconds` din [lecții](lesson-path) | Conduce cu vitezele de pe pagină. |
+| Pursuit 2.3.1 | `Robot`, `FollowPath` și `WaitSeconds` din [lecții](lesson-path) | Conduce cu vitezele de pe pagină. |
 | Pedro Pathing 3.0.2 | clasa ta `Constants`, deja reglată, din [Quickstart](https://github.com/Pedro-Pathing/Quickstart) | Ia vitezele din `Constants`, nu de pe pagină. |
 | Road Runner 1.0 | clasa ta `MecanumDrive`, deja reglată, din [Quickstart](https://github.com/acmerobotics/road-runner-quickstart) | Alege singur lungimea brațelor. Pagina îți spune cât diferă de desenul tău și poate potrivi desenul cu el. |
 

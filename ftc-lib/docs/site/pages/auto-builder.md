@@ -56,7 +56,7 @@ Open **Code**, choose your library and copy the file into `TeamCode`. It is a co
 
 | Library | What you need first | Good to know |
 |---|---|---|
-| Pursuit 2.3.0 | `Robot`, `FollowPath` and `WaitSeconds` from the [lessons](lesson-path) | Drives with the speeds from the page. |
+| Pursuit 2.3.1 | `Robot`, `FollowPath` and `WaitSeconds` from the [lessons](lesson-path) | Drives with the speeds from the page. |
 | Pedro Pathing 3.0.2 | your tuned `Constants` class from the [Quickstart](https://github.com/Pedro-Pathing/Quickstart) | Takes its speeds from `Constants`, not from the page. |
 | Road Runner 1.0 | your tuned `MecanumDrive` class from the [Quickstart](https://github.com/acmerobotics/road-runner-quickstart) | Chooses the length of the arms itself. The page says how far that is from your drawing and can fit the drawing to it. |
 

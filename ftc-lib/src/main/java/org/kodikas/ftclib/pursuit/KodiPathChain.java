@@ -429,8 +429,8 @@ public final class KodiPathChain {
         }
 
         /**
-         * Applies {@code constraints} to the most recently added segment (or sets the default
-         * constraints if called before any segments are added).
+         * Applies {@code constraints} to the most recently added segment and to every segment that is
+         * added after it, until the next call. Called before the first segment, it applies to all.
          *
          * @param constraints kinematic and feedback constraints
          * @return {@code this} for fluent chaining

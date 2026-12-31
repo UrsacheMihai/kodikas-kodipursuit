@@ -126,10 +126,32 @@ public final class Commands {
         return new IdleCommand(requirementsMask);
     }
 
+    // A child that starts its own group again while the group ends: every old child ends first.
+    private static Throwable startAgainAfter(Command group, boolean startAgain, Throwable failure) {
+        if (startAgain) {
+            try {
+                group.init();
+            } catch (RuntimeException | Error broken) {
+                return KodiScheduler.join(failure, broken);
+            }
+        }
+        return failure;
+    }
+
+    private static void rejectShared(int mask, Command command, String group) {
+        int shared = mask & command.requirementsMask();
+        if (shared != 0) {
+            throw new IllegalArgumentException("Two commands of this " + group + " group need the same subsystem, number "
+                    + Integer.numberOfTrailingZeros(shared));
+        }
+    }
+
     private static final class SequentialCommandGroup implements Command {
         private final Command[] steps;
         private final int combinedMask;
         private int currentIndex;
+        private boolean stepRunning;
+        private int run;
 
         SequentialCommandGroup(Command[] commands) {
             if (commands == null) {
@@ -150,38 +172,37 @@ public final class Commands {
 
         @Override
         public void init() {
-            currentIndex = 0;
+            run++;
+            startFrom(0);
+        }
+
+        private void startFrom(int index) {
+            currentIndex = index;
             while (currentIndex < steps.length && steps[currentIndex] == null) {
                 currentIndex++;
             }
-            if (currentIndex < steps.length && steps[currentIndex] != null) {
+            stepRunning = currentIndex < steps.length;
+            if (stepRunning) {
                 steps[currentIndex].init();
             }
         }
 
+        // A step may schedule a command that ends this group. Then nothing more is done here.
         @Override
         public void execute(double dtSeconds) {
-            while (currentIndex < steps.length && steps[currentIndex] == null) {
-                currentIndex++;
-                if (currentIndex < steps.length && steps[currentIndex] != null) {
-                    steps[currentIndex].init();
-                    break;
-                }
-            }
-            if (currentIndex >= steps.length) {
+            if (!stepRunning) {
                 return;
             }
+            int thisRun = run;
             Command current = steps[currentIndex];
             current.execute(dtSeconds);
-            if (current.isFinished()) {
-                current.end(false);
-                currentIndex++;
-                while (currentIndex < steps.length && steps[currentIndex] == null) {
-                    currentIndex++;
-                }
-                if (currentIndex < steps.length && steps[currentIndex] != null) {
-                    steps[currentIndex].init();
-                }
+            if (run != thisRun || !current.isFinished() || run != thisRun) {
+                return;
+            }
+            stepRunning = false;
+            current.end(false);
+            if (run == thisRun) {
+                startFrom(currentIndex + 1);
             }
         }
 
@@ -192,10 +213,14 @@ public final class Commands {
 
         @Override
         public void end(boolean interrupted) {
-            if (interrupted && currentIndex < steps.length && steps[currentIndex] != null) {
-                steps[currentIndex].end(true);
-            }
+            run++;
+            int index = currentIndex;
+            boolean endStep = interrupted && stepRunning;
+            stepRunning = false;
             currentIndex = steps.length;
+            if (endStep) {
+                steps[index].end(true);
+            }
         }
 
         @Override
@@ -208,6 +233,9 @@ public final class Commands {
         private final Command[] children;
         private final boolean[] running;
         private final int combinedMask;
+        private int run;
+        private boolean ending;
+        private boolean startAgain;
 
         ParallelCommandGroup(Command[] commands) {
             if (commands == null) {
@@ -222,6 +250,7 @@ public final class Commands {
             for (int i = 0; i < commands.length; i++) {
                 this.children[i] = commands[i];
                 if (commands[i] != null) {
+                    rejectShared(mask, commands[i], "parallel");
                     mask |= commands[i].requirementsMask();
                 }
             }
@@ -230,28 +259,35 @@ public final class Commands {
 
         @Override
         public void init() {
+            if (ending) {
+                startAgain = true;
+                return;
+            }
+            int thisRun = ++run;
             for (int i = 0; i < children.length; i++) {
-                Command child = children[i];
-                if (child != null) {
+                running[i] = false;
+            }
+            for (int i = 0; i < children.length && run == thisRun; i++) {
+                if (children[i] != null) {
                     running[i] = true;
-                    child.init();
-                } else {
-                    running[i] = false;
+                    children[i].init();
                 }
             }
         }
 
+        // A child may schedule a command that ends this group. Then nothing more is done here.
         @Override
         public void execute(double dtSeconds) {
-            for (int i = 0; i < children.length; i++) {
+            int thisRun = run;
+            for (int i = 0; i < children.length && run == thisRun; i++) {
                 if (!running[i]) {
                     continue;
                 }
                 Command child = children[i];
                 child.execute(dtSeconds);
-                if (child.isFinished()) {
-                    child.end(false);
+                if (run == thisRun && child.isFinished() && run == thisRun) {
                     running[i] = false;
+                    child.end(false);
                 }
             }
         }
@@ -268,13 +304,27 @@ public final class Commands {
 
         @Override
         public void end(boolean interrupted) {
+            startAgain = false;
+            if (ending) {
+                return;
+            }
+            run++;
             if (interrupted) {
+                Throwable failure = null;
+                ending = true;
                 for (int i = 0; i < children.length; i++) {
                     if (running[i] && children[i] != null) {
-                        children[i].end(true);
                         running[i] = false;
+                        try {
+                            children[i].end(true);
+                        } catch (RuntimeException | Error broken) {
+                            failure = KodiScheduler.join(failure, broken);
+                        }
                     }
                 }
+                ending = false;
+                failure = startAgainAfter(this, startAgain, failure);
+                KodiScheduler.rethrow(failure);
             }
         }
 
@@ -289,6 +339,10 @@ public final class Commands {
         private final int combinedMask;
         private boolean finished;
         private int winnerIndex;
+        private int started;
+        private int run;
+        private boolean ending;
+        private boolean startAgain;
 
         ParallelRaceCommandGroup(Command[] commands) {
             if (commands == null) {
@@ -301,6 +355,7 @@ public final class Commands {
             for (int i = 0; i < commands.length; i++) {
                 this.children[i] = commands[i];
                 if (commands[i] != null) {
+                    rejectShared(mask, commands[i], "race");
                     mask |= commands[i].requirementsMask();
                 }
             }
@@ -309,9 +364,16 @@ public final class Commands {
 
         @Override
         public void init() {
+            if (ending) {
+                startAgain = true;
+                return;
+            }
             finished = (children.length == 0);
             winnerIndex = -1;
-            for (int i = 0; i < children.length; i++) {
+            started = 0;
+            int thisRun = ++run;
+            for (int i = 0; i < children.length && run == thisRun; i++) {
+                started = i + 1;
                 if (children[i] != null) {
                     children[i].init();
                 }
@@ -323,13 +385,21 @@ public final class Commands {
             if (finished) {
                 return;
             }
+            int thisRun = run;
             for (int i = 0; i < children.length; i++) {
                 Command child = children[i];
                 if (child == null) {
                     continue;
                 }
                 child.execute(dtSeconds);
-                if (child.isFinished()) {
+                if (run != thisRun) {
+                    return;
+                }
+                boolean childFinished = child.isFinished();
+                if (run != thisRun) {
+                    return;
+                }
+                if (childFinished) {
                     finished = true;
                     winnerIndex = i;
                     return;
@@ -344,17 +414,30 @@ public final class Commands {
 
         @Override
         public void end(boolean interrupted) {
-            for (int i = 0; i < children.length; i++) {
+            startAgain = false;
+            if (ending) {
+                return;
+            }
+            run++;
+            finished = true;
+            int count = started;
+            started = 0;
+            Throwable failure = null;
+            ending = true;
+            for (int i = 0; i < count; i++) {
                 Command child = children[i];
                 if (child == null) {
                     continue;
                 }
-                if (!interrupted && i == winnerIndex) {
-                    child.end(false);
-                } else {
-                    child.end(true);
+                try {
+                    child.end(interrupted || i != winnerIndex);
+                } catch (RuntimeException | Error broken) {
+                    failure = KodiScheduler.join(failure, broken);
                 }
             }
+            ending = false;
+            failure = startAgainAfter(this, startAgain, failure);
+            KodiScheduler.rethrow(failure);
         }
 
         @Override

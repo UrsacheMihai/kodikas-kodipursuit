@@ -20,6 +20,8 @@
 | `Unable to find a hardware device with name…` | Numele din cod și cel din configurația robotului diferă. Contează literele mari. |
 | OpMode-ul meu nu este în listă | Lipsește `@TeleOp` sau `@Autonomous`, ori clasa este `abstract`. |
 | `Subsystem ID must be in [0, 15]` | Dă-i subsistemului un număr de la 0 la 15. |
+| `Two subsystems have the number …` | Dă-i fiecăruia propriul număr. |
+| `Two commands of this parallel group need the same subsystem…` | Rulează-le una după alta cu `Commands.sequence`. |
 | `Exceeded MAX_TRIGGERS (32)` | Trigger-ele sunt create în buclă. Creează-le în `onInit()`. |
 | `Default command must require its assigned subsystem` | Dă-i comenzii `requirementMask()` de la subsistem. |
 | `Distances must be strictly increasing` | Sortează rândurile tabelului de aruncări de la aproape la departe, fără distanțe repetate. |
@@ -27,10 +29,9 @@
 ## Un mecanism nu face nimic
 
 1. Ai înregistrat subsistemul? Fără `registerSubsystem` nu rulează niciodată.
-2. Au două subsisteme același număr? Al doilea este ignorat fără nicio eroare.
-3. Apelează `writeActuators` metoda `flush` pentru fiecare motor?
-4. Este bateria slabă? Sub 9.6 V, motoarele `AUXILIARY` se opresc.
-5. Primește trigger-ul butonului `setState` în fiecare buclă?
+2. Apelează `writeActuators` metoda `flush` pentru fiecare motor?
+3. Este bateria slabă? Sub 9.6 V, motoarele `AUXILIARY` se opresc.
+4. Primește trigger-ul butonului `setState` în fiecare buclă?
 
 ## Robotul merge ciudat
 
