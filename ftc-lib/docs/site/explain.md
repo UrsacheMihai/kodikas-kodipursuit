@@ -297,7 +297,7 @@ Turns one wanted robot speed into the power of every wheel, for drives that can 
 
 It needs three top speeds that you measure: forward, sideways and turning. Then wheel sizes and gear ratios do not matter. When one wheel would need more than full power, all of them are slowed down together, so the direction stays right.
 
-The page [Mecanum, X and H drive](drives) shows how to measure the speeds and check the wheels.
+The page [Mecanum, X and H drive](drives) shows how to measure the speeds and check the wheels. With `correctWheelSpeeds` the motor encoders keep all wheels equally fast.
 
 ## drive.SwerveDrive
 
@@ -350,7 +350,7 @@ Stopping is never delayed: a change to zero is sent at once. If the hub reports 
 
 @code subsystem
 
-For a drive motor, also call `setMeasuredWheelSpeedMPerS`. It lets the library limit the current when the robot changes direction at full speed.
+For a drive motor, also call `setMeasuredWheelSpeedMPerS`. It lets the library limit the current when the robot changes direction at full speed. The ready-made drives do that for you after `correctWheelSpeeds`.
 
 ## hardware.CachedServo
 
@@ -619,7 +619,7 @@ In a path, use `hermiteQuinticTo`.
 
 ## pursuit.TankFollower
 
-Does the work of `PursuitFollower` for a robot that cannot move sideways. When it is beside the path, it steers back like a car. When it looks the wrong way, it turns on the spot first.
+Does the work of `PursuitFollower` for a robot that cannot move sideways. When it is beside the path, it steers back like a car. When it looks the wrong way, it turns on the spot first. When friction holds it, the power for turning grows until it moves.
 
 @code followtank
 
@@ -637,6 +637,8 @@ At the end it stops level with the end point. A distance to the side stays, and 
 Works out how fast the robot may be at this point of the path. It looks ahead like a driver: there is a bend in half a meter, so start braking now.
 
 @code curves
+
+A robot that looks along the path must also turn as fast as the bend asks for. Say so with the last value of the longer `computeTargetSpeed`. The path followers do that for you.
 
 It takes the lowest of your top speed, the speed for this bend, the speed from which it can still brake for every later bend, and the speed from which it can still stop at the end.
 

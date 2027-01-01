@@ -39,7 +39,7 @@ Drive a path with a bend.
 |---|---|---|
 | `kPHeading` | 4.20 | The heading lags behind: raise it. The robot wobbles: lower it. |
 | `kDHeading` | 0.22 | It overshoots the heading: raise it a little. |
-| `maxOmegaRadPerSec` | 5.2 | It turns faster than is safe: lower it. |
+| `maxOmegaRadPerSec` | 5.2 | It turns faster than is safe, or cannot follow tight bends while it looks along the path: lower it. |
 
 ### The end of the path last
 

@@ -13,13 +13,17 @@ import org.kodikas.ftclib.math.Vec2d;
  *       {@code v <= sqrt(a_lat,max / max(|kappa(s)|, 1e-5) + 2 * a_decel * (s - s(t^*)))} across all
  *       forward LUT samples {@code s >= s(t^*)},</li>
  *   <li>Terminal deceleration envelope to segment end velocity {@code v_end}:
- *       {@code v <= sqrt(v_end^2 + 2 * a_decel * s_rem)}.</li>
+ *       {@code v <= sqrt(v_end^2 + 2 * a_decel * s_rem)},</li>
+ *   <li>For a robot that looks along the path, the turning speed limit {@code v <= 0.8 * omega_max / |kappa(s)|},
+ *       with the same lookahead.</li>
  * </ol>
  * <p>Also evaluates centripetal normal slip-compensation feedforward {@code k_cent * v^2 * kappa(t^*) * N(t^*)}.
  * Executes in {@code O(N)} over the pre-allocated LUT with {@code 0 bytes/tick} heap allocations.</p>
  */
 public final class VelocityEnvelope {
     private static final double MIN_CURVATURE_GUARD = 1e-5;
+    /** The rest of the turning speed stays free for corrections. */
+    private static final double TURNING_SHARE = 0.8;
 
     /**
      * Computes the target translational speed {@code v_cmd(t^*)} in meters/second at projected
@@ -38,6 +42,31 @@ public final class VelocityEnvelope {
             double tStar,
             PathConstraints constraints,
             double endVelocityMPerS) {
+        return computeTargetSpeed(curve, table, tStar, constraints, endVelocityMPerS, false);
+    }
+
+    /**
+     * The same, but a robot that looks along the path also gets slower where the bend asks for more turning
+     * than 80 percent of {@link PathConstraints#maxOmegaRadPerSec}. It brakes before the bend. The rest of the
+     * turning speed stays free for corrections.
+     *
+     * @param curve            curve of the segment
+     * @param table            its lengths and bends
+     * @param tStar            place on the curve, from 0 to 1
+     * @param constraints      limits of the segment
+     * @param endVelocityMPerS wanted speed at the end of the segment in m/s
+     * @param turnsWithPath    true if the robot looks along the path, forward or backwards
+     * @return highest safe speed in m/s
+     */
+    public double computeTargetSpeed(
+            BezierCurve curve,
+            ArcLengthTable table,
+            double tStar,
+            PathConstraints constraints,
+            double endVelocityMPerS,
+            boolean turnsWithPath) {
+        double omegaMax = turnsWithPath
+                ? TURNING_SHARE * Math.max(constraints.maxOmegaRadPerSec, 1e-3) : Double.POSITIVE_INFINITY;
         double vMax = constraints.maxVelMPerS;
         double aDecel = Math.max(constraints.maxDecelMPerS2, 1e-3);
         double aLatMax = Math.max(constraints.maxLateralAccelMPerS2, 1e-3);
@@ -50,7 +79,7 @@ public final class VelocityEnvelope {
         double vTermLimit = Math.sqrt(vEnd * vEnd + 2.0 * aDecel * sRem);
 
         double kappaNow = Math.abs(curve.curvature(tStar));
-        double vCurvNow = Math.sqrt(aLatMax / Math.max(kappaNow, MIN_CURVATURE_GUARD));
+        double vCurvNow = Math.sqrt(bendSpeedSquared(kappaNow, aLatMax, omegaMax));
 
         double vCmd = Math.min(vMax, Math.min(vTermLimit, vCurvNow));
 
@@ -66,7 +95,7 @@ public final class VelocityEnvelope {
             }
             double ds = sSample - sCurr;
             double absKappa = Math.abs(table.getSampleKappa(i));
-            double vAtSampleSq = aLatMax / Math.max(absKappa, MIN_CURVATURE_GUARD);
+            double vAtSampleSq = bendSpeedSquared(absKappa, aLatMax, omegaMax);
             double vLookahead = Math.sqrt(vAtSampleSq + 2.0 * aDecel * ds);
             if (vLookahead < vCmd) {
                 vCmd = vLookahead;
@@ -74,6 +103,17 @@ public final class VelocityEnvelope {
         }
 
         return Math.max(0.0, vCmd);
+    }
+
+    private static double bendSpeedSquared(double absKappa, double aLatMax, double omegaMax) {
+        double kappa = Math.max(absKappa, MIN_CURVATURE_GUARD);
+        double turning = omegaMax / kappa;
+        return Math.min(aLatMax / kappa, turning * turning);
+    }
+
+    static boolean turnsWithPath(KodiPathSegment segment) {
+        return segment.headingMode == HeadingController.HeadingMode.TANGENT
+                || segment.headingMode == HeadingController.HeadingMode.BACKWARDS;
     }
 
     /**
@@ -92,7 +132,8 @@ public final class VelocityEnvelope {
                 segment.arcLengthTable,
                 0.0,
                 segment.constraints,
-                segment.endVelocityMPerS);
+                segment.endVelocityMPerS,
+                turnsWithPath(segment));
     }
 
     /**

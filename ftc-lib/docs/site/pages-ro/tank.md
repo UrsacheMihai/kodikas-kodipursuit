@@ -49,6 +49,7 @@ Se rotește pe drumul mai scurt. Ultima valoare spune cât de repede se poate ro
 - **Privește greșit la început:** se rotește întâi pe loc. De la 60° în sus nu merge deloc.
 - **Îl împinge cineva:** virează înapoi spre traseu, dacă a mai rămas destul traseu.
 - **Se oprește lângă punct:** se oprește în dreptul punctului final și privește de-a lungul traseului. Distanța laterală rămâne. `getDistanceToEndM` îți spune cât de mare este.
+- **Îl ține frecarea:** patru roți de cauciuc au nevoie de multă putere până încep să se rotească. Dacă robotul stă pe loc, puterea de rotire crește până când se mișcă. În cea mai grea simulare a noastră s-a oprit la mai puțin de 3,5° de țintă.
 - **Îl blochează ceva:** la finalul unui traseu sau într-o rotire renunță după 1,25 secunde. La mijlocul traseului încearcă în continuare, așa că dă-i comenzii o limită de timp cu `Commands.race`, ca în [lecția despre trasee](lesson-path).
 
 :::note
@@ -64,6 +65,12 @@ Folosește [lecția de reglare](lesson-tune), cu aceste valori:
 | `kGvf` | revine prea încet pe traseu | se leagănă dintr-o parte în alta |
 | `kPHeading` | reacționează prea târziu la curbe | tremură în timp ce merge |
 | `maxLateralAccelMPerS2` | curbele sunt prea lente | alunecă în curbe |
+| `maxOmegaRadPerSec` | curbele strânse sunt prea lente, iar robotul chiar se poate roti mai repede | nu poate urma curbele strânse |
+| `minTurnStictionOmegaRadPerSec` | durează prea mult până începe o rotire mică | se rotește prea mult. 0 oprește ajutorul contra frecării. |
+
+Șasiul trebuie să știe viteza lui reală de rotire, vezi [Creează șasiul](#creeaza-sasiul). `maxOmegaRadPerSec` nu are voie să fie mai mare decât ea.
+
+În [ghidul pentru mecanum](drives#lasa-encoderele-sa-ajute) afli cum pot encoderele motoarelor să țină ambele părți la fel de rapide.
 
 Valorile pentru corecții laterale, de exemplu `kPTerminalPosY`, nu fac nimic la un șasiu tank.
 

@@ -1,5 +1,6 @@
 package org.kodikas.ftclib.drive;
 
+import java.util.Arrays;
 import org.kodikas.ftclib.hardware.CachedMotor;
 import org.kodikas.ftclib.hardware.MotorShutdown;
 import org.kodikas.ftclib.math.ChassisSpeeds;
@@ -24,6 +25,7 @@ public final class SwerveDrive implements Drive {
     private final double wheelSpeed;
     private final SwerveModule[] modules;
     private final CachedMotor[] motors;
+    private final WheelFeedback feedback;
     private final ChassisSpeeds wanted = new ChassisSpeeds();
     private double dt;
 
@@ -61,6 +63,9 @@ public final class SwerveDrive implements Drive {
         WheelMixer.check(id, motors);
         this.id = id;
         this.wheelSpeed = wheelSpeed;
+        double[] topSpeeds = new double[motors.length];
+        Arrays.fill(topSpeeds, wheelSpeed);
+        feedback = new WheelFeedback(motors, topSpeeds);
     }
 
     /**
@@ -94,7 +99,7 @@ public final class SwerveDrive implements Drive {
     }
 
     /**
-     * Reads where every wheel points. The scheduler calls it once per loop, before {@link #compute(double)}.
+     * Reads where every wheel points, and the encoders if {@link #correctWheelSpeeds} was called. The scheduler calls it once per loop, before {@link #compute(double)}.
      *
      * @param dtSeconds time since the last loop in seconds
      */
@@ -103,6 +108,7 @@ public final class SwerveDrive implements Drive {
         for (int i = 0; i < modules.length; i++) {
             modules[i].read();
         }
+        feedback.read();
     }
 
     /**
@@ -124,6 +130,7 @@ public final class SwerveDrive implements Drive {
         for (int i = 0; i < modules.length; i++) {
             modules[i].compute(1.0 / largest, STILL * wheelSpeed);
         }
+        feedback.correct();
     }
 
     /** Sends all powers. The scheduler calls it once per loop, after {@link #compute(double)}. */
@@ -133,6 +140,34 @@ public final class SwerveDrive implements Drive {
         for (int i = 0; i < modules.length; i++) {
             modules[i].steer();
         }
+    }
+
+    /**
+     * Lets the encoders of the motors help: a wheel that is too slow gets a little more power, and one that is
+     * too fast a little less. It is off until you call this, for example in {@code onInit()}. Every motor needs
+     * its encoder cable.
+     *
+     * <p>A correction is at most 0.25 of full power. A wheel that should stand still, or whose encoder shows
+     * exactly 0, gets the same power as without this help. The drive also tells the measured speed to
+     * {@link CachedMotor}, which then limits the current when the robot changes direction.</p>
+     *
+     * @param gain           how strongly it corrects, greater than 0 and at most 1; start with 0.3
+     * @param ticksPerSecond encoder speed of a wheel at the top speed you measured: one number for all wheels, or
+     *                       one for each, in the order of the modules
+     */
+    public void correctWheelSpeeds(double gain, double... ticksPerSecond) {
+        feedback.turnOn(gain, ticksPerSecond);
+    }
+
+    /**
+     * Returns how fast a wheel turned in this loop, to check the encoders.
+     *
+     * @param wheel number of the wheel from 0, in the order of the modules
+     * @return 1 at top speed and negative when it rolls backward; {@code NaN} before
+     *         {@link #correctWheelSpeeds} was called and the first loop ran
+     */
+    public double getWheelSpeed(int wheel) {
+        return feedback.share(wheel);
     }
 
     /**

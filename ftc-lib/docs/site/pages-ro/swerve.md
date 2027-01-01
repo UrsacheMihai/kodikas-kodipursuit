@@ -61,6 +61,7 @@ Ca să găsești puterea contra frecării, crește încet de la 0 puterea unui s
 - **Mai puțină forță în timpul orientării:** o roată îndreptată greșit primește mai puțină putere, ca să nu împingă robotul într-o parte.
 - **O singură direcție pentru toate:** când o roată ar avea nevoie de mai mult decât puterea maximă, toate sunt încetinite împreună.
 - **Liniște când stă:** fără o viteză dorită, roțile rămân cum sunt îndreptate.
+- **Roți la fel de rapide:** encoderele motoarelor pot ține toate roțile la fel de rapide, dacă [pornești asta](drives#lasa-encoderele-sa-ajute).
 - **Un senzor pierdut:** dacă un senzor nu dă un număr, se oprește doar roata lui. Un cablu care iese dă de obicei 0 V, iar șasiul nu poate observa asta.
 
 ## Urmează un traseu

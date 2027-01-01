@@ -37,13 +37,15 @@ public final class TankDrive implements Drive {
         CachedMotor[] motors = new CachedMotor[count];
         double[] perForward = new double[count];
         double[] perTurn = new double[count];
+        double[] topSpeeds = new double[count];
         for (int i = 0; i < count; i++) {
             boolean isLeft = i < left.length;
             motors[i] = isLeft ? left[i] : right[i - left.length];
+            topSpeeds[i] = forwardSpeed;
             perForward[i] = 1.0 / forwardSpeed;
             perTurn[i] = (isLeft ? -1.0 : 1.0) / turnSpeed;
         }
-        wheels = new WheelMixer(id, motors, perForward, new double[count], perTurn);
+        wheels = new WheelMixer(id, motors, perForward, new double[count], perTurn, topSpeeds);
     }
 
     /**
@@ -77,6 +79,17 @@ public final class TankDrive implements Drive {
     }
 
     /**
+     * Reads the encoders if {@link #correctWheelSpeeds} was called. The scheduler calls it once per loop, before
+     * {@link #compute(double)}.
+     *
+     * @param dtSeconds time since the last loop in seconds
+     */
+    @Override
+    public void readSensors(double dtSeconds) {
+        wheels.feedback.read();
+    }
+
+    /**
      * Works out the power of both sides. The scheduler calls it once per loop.
      *
      * @param dtSeconds time since the last loop in seconds
@@ -90,6 +103,34 @@ public final class TankDrive implements Drive {
     @Override
     public void writeActuators() {
         wheels.write();
+    }
+
+    /**
+     * Lets the encoders of the motors help: a wheel that is too slow gets a little more power, and one that is
+     * too fast a little less. It is off until you call this, for example in {@code onInit()}. Every motor needs
+     * its encoder cable.
+     *
+     * <p>A correction is at most 0.25 of full power. A wheel that should stand still, or whose encoder shows
+     * exactly 0, gets the same power as without this help. The drive also tells the measured speed to
+     * {@link CachedMotor}, which then limits the current when the robot changes direction.</p>
+     *
+     * @param gain           how strongly it corrects, greater than 0 and at most 1; start with 0.3
+     * @param ticksPerSecond encoder speed of a wheel at the top speed you measured: one number for all wheels, or
+     *                       one for each, first all left motors, then all right ones
+     */
+    public void correctWheelSpeeds(double gain, double... ticksPerSecond) {
+        wheels.feedback.turnOn(gain, ticksPerSecond);
+    }
+
+    /**
+     * Returns how fast a wheel turned in this loop, to check the encoders.
+     *
+     * @param wheel number of the wheel from 0, first all left motors, then all right ones
+     * @return 1 at top speed and negative when it rolls backward; {@code NaN} before
+     *         {@link #correctWheelSpeeds} was called and the first loop ran
+     */
+    public double getWheelSpeed(int wheel) {
+        return wheels.feedback.share(wheel);
     }
 
     /** Forgets the wanted speed and stops every motor at once, even if one of them reports an error. */

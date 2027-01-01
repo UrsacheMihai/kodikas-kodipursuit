@@ -18,7 +18,7 @@ public class WheelMixerTest {
     private final CachedMotor left = motor();
     private final CachedMotor right = motor();
     private final WheelMixer mixer = new WheelMixer(2, new CachedMotor[] {left, right},
-            new double[] {0.5, 0.5}, new double[] {0.2, -0.2}, new double[] {-0.1, 0.1});
+            new double[] {0.5, 0.5}, new double[] {0.2, -0.2}, new double[] {-0.1, 0.1}, new double[] {2.0, 2.0});
 
     private void drive(double vx, double vy, double omega) {
         mixer.want(vx, vy, omega);

@@ -9,7 +9,15 @@ Nu există nicio garanție. Testează totul pe robotul tău, cu destul spațiu �
 
 ## Ce versiune
 
-Această documentație este pentru versiunea 2.6.0.
+Această documentație este pentru versiunea 2.7.0.
+
+**Nou în 2.7.0.** Robotul merge mai bine, testat doar în simulare:
+
+- **Encoderele pot ajuta șasiul:** toate roțile rămân la fel de rapide, dacă [pornești asta](drives#lasa-encoderele-sa-ajute).
+- **Curbe strânse:** un robot care privește de-a lungul traseului frânează acum înaintea unei curbe pentru care ar trebui să se rotească prea repede. Astfel de trasee pot dura puțin mai mult.
+- **Șasiu tank:** când frecarea ține pe loc o [rotire](tank#la-ce-sa-te-astepti), puterea crește până când robotul se mișcă.
+
+Nu trebuie să schimbi nimic în codul tău.
 
 **Nou în 2.6.0.** [Motoare, servouri și senzori de distanță falși](fakes), ca să testezi un OpMode întreg pe calculator, chiar și cu un cablu desprins. Nu trebuie să schimbi nimic în codul tău.
 

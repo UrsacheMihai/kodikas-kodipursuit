@@ -23,6 +23,7 @@ Direcția este `along − k · e · side`, adusă la lungimea 1. `e` este distan
 | maximul tău | `maxVelMPerS` |
 | frânarea la timp înainte de final | √(vitezăFinală² + 2 · frânare · distanța rămasă) |
 | curba chiar de aici | √(limita laterală ÷ cât de strânsă este curba) |
+| aceeași curbă, dacă robotul privește de-a lungul traseului | 80% din limita vitezei de rotire ÷ cât de strânsă este curba |
 | fiecare curbă din față | viteza din curbă, plus cât se mai poate frâna până la ea |
 
 De aceea robotul încetinește înainte de curbă, nu în ea. Și accelerarea este limitată.

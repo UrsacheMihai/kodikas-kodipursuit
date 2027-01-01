@@ -297,7 +297,7 @@ Transformă o viteză dorită a robotului în puterea fiecărei roți, pentru ș
 
 Are nevoie de trei viteze maxime pe care le măsori tu: înainte, lateral și de rotire. Atunci mărimile roților și rapoartele de transmisie nu mai contează. Când o roată ar avea nevoie de mai mult decât puterea maximă, toate sunt încetinite împreună, ca direcția să rămână corectă.
 
-Pagina [Șasiu mecanum, X și H](drives) arată cum să măsori vitezele și să verifici roțile.
+Pagina [Șasiu mecanum, X și H](drives) arată cum să măsori vitezele și să verifici roțile. Cu `correctWheelSpeeds`, encoderele motoarelor țin toate roțile la fel de rapide.
 
 ## drive.SwerveDrive
 
@@ -350,7 +350,7 @@ Oprirea nu este întârziată niciodată: o schimbare la zero se trimite imediat
 
 @code subsystem
 
-Pentru un motor de șasiu, apelează și `setMeasuredWheelSpeedMPerS`. Asta lasă biblioteca să limiteze curentul când robotul își schimbă direcția la viteză maximă.
+Pentru un motor de șasiu, apelează și `setMeasuredWheelSpeedMPerS`. Asta lasă biblioteca să limiteze curentul când robotul își schimbă direcția la viteză maximă. Șasiurile gata făcute fac asta pentru tine după `correctWheelSpeeds`.
 
 ## hardware.CachedServo
 
@@ -619,7 +619,7 @@ Rar pui șase puncte de mână. `fromWaypointsAutoC2` are nevoie doar de două p
 
 ## pursuit.TankFollower
 
-Face treaba lui `PursuitFollower` pentru un robot care nu poate merge lateral. Când este pe lângă traseu, virează înapoi ca o mașină. Când privește în direcția greșită, se rotește mai întâi pe loc.
+Face treaba lui `PursuitFollower` pentru un robot care nu poate merge lateral. Când este pe lângă traseu, virează înapoi ca o mașină. Când privește în direcția greșită, se rotește mai întâi pe loc. Când îl ține frecarea, puterea de rotire crește până când se mișcă.
 
 @code followtank
 
@@ -637,6 +637,8 @@ La final se oprește în dreptul punctului final. O distanță în lateral răm�
 Calculează cât de repede are voie să meargă robotul în acest punct al traseului. Privește înainte ca un șofer: urmează o curbă peste o jumătate de metru, așa că începe să frânezi acum.
 
 @code curves
+
+Un robot care privește de-a lungul traseului trebuie să se și rotească atât de repede cât cere curba. Spune asta cu ultima valoare din varianta mai lungă a lui `computeTargetSpeed`. Clasele care urmează trasee o fac pentru tine.
 
 Alege cea mai mică valoare dintre viteza ta maximă, viteza pentru această curbă, viteza din care încă poate frâna pentru orice curbă următoare și viteza din care încă se poate opri la final.
 

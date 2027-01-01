@@ -91,7 +91,7 @@ public class ArmTeleOp extends KodiOpMode {
 <p>The Control Hub is read in every loop. The Expansion Hub hangs on a slower cable, so it is only read when you need it: call <a class=cls href="#ensureExpansionCacheFresh"><code>ensureExpansionCacheFresh</code></a> before you read a sensor on it, and use the sensor only if it returns true. <a class=cls href="#setAlwaysClearExpansionHub"><code>setAlwaysClearExpansionHub(true)</code></a> is simpler and a little slower.</p>
 <p>It also measures the battery every 20 ms. <a class=cls href="#getLatestBatteryVoltage"><code>getLatestBatteryVoltage</code></a> is smoothed, and <a class=cls href="#isVoltageHealthy"><code>isVoltageHealthy</code></a> is false when the last measurement failed.</p>
 <p>For tests, <a class=cls href="#setSimulatedBatteryVoltage"><code>setSimulatedBatteryVoltage</code></a> pretends any battery you like.</p>
-<p class=used>Also in: <a href="../pages/hardware.html">Motors, servos and battery</a>.</p><h2 id="how-it-works-inside">How it works inside<a class=anchor href="#how-it-works-inside" aria-label="Link to this part">#</a></h2>
+<p class=used>Also in: <a href="../pages/drives.html">Mecanum, X and H drive</a>, <a href="../pages/hardware.html">Motors, servos and battery</a>.</p><h2 id="how-it-works-inside">How it works inside<a class=anchor href="#how-it-works-inside" aria-label="Link to this part">#</a></h2>
 <div class=doc>Centralized REV Control Hub and Expansion Hub bulk-cache manager.
 
  <p>Configures all discovered <code>LynxModule</code> instances to <code>BulkCachingMode.MANUAL</code>

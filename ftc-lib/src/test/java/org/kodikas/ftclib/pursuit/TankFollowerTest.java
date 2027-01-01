@@ -34,6 +34,10 @@ public class TankFollowerTest {
                 new CachedMotor[] {left}, new CachedMotor[] {right});
         double lag = 0.13;
         double turnKept = 1.0;
+        /** Power a standing robot needs before it moves at all, and how much friction takes away while it moves. */
+        double startPower;
+        double rubPower;
+        boolean speedKnown = true;
         double leftSpeed;
         double rightSpeed;
         double time;
@@ -48,7 +52,7 @@ public class TankFollowerTest {
         }
 
         void step() {
-            follower.update(pose, moving, DT, null, wish);
+            follower.update(pose, speedKnown ? moving : null, DT, null, wish);
             assertEquals(0.0, wish.vy, 0.0);
             drive.setSpeeds(wish);
             drive.compute(DT);
@@ -56,8 +60,8 @@ public class TankFollowerTest {
             int parts = 10;
             for (int i = 0; i < parts; i++) {
                 double h = DT / parts;
-                leftSpeed += (left.getLastAppliedPower() * TOP - leftSpeed) * h / lag;
-                rightSpeed += (right.getLastAppliedPower() * TOP - rightSpeed) * h / lag;
+                leftSpeed = wheel(leftSpeed, left.getLastAppliedPower(), h);
+                rightSpeed = wheel(rightSpeed, right.getLastAppliedPower(), h);
                 double v = 0.5 * (leftSpeed + rightSpeed);
                 double w = turnKept * 0.5 * (rightSpeed - leftSpeed) / HALF_TRACK;
                 pose.set(pose.x + v * Math.cos(pose.heading) * h, pose.y + v * Math.sin(pose.heading) * h,
@@ -65,6 +69,15 @@ public class TankFollowerTest {
                 moving.set(v, 0.0, w);
             }
             time += DT;
+        }
+
+        private double wheel(double speed, double power, double h) {
+            if (speed == 0.0 && Math.abs(power) < startPower) {
+                return 0.0;
+            }
+            double rub = Math.signum(speed == 0.0 ? power : speed) * rubPower;
+            double next = speed + ((power - rub) * TOP - speed) * h / lag;
+            return rubPower > 0.0 && next * speed < 0.0 ? 0.0 : next;
         }
 
         void run(double seconds) {
@@ -435,6 +448,140 @@ public class TankFollowerTest {
         assertEquals(-0.2, out.omega, 1e-9);
         follower.update(new Pose2d(), new ChassisSpeeds(), DT, null, out);
         assertEquals(0.5, out.omega, 1e-9);
+    }
+
+    @Test
+    public void aTurnThatFrictionHoldsStartsAfterAll() {
+        for (boolean known : new boolean[] {true, false}) {
+            for (double goal : new double[] {8, -15, 40}) {
+                for (double friction : new double[] {0.04, 0.10, 0.16, 0.22}) {
+                    for (double lag : new double[] {0.05, 0.13, 0.20}) {
+                        Robot robot = new Robot(1.0, 1.0, 0);
+                        robot.startPower = friction;
+                        robot.rubPower = 0.4 * friction;
+                        robot.lag = lag;
+                        robot.speedKnown = known;
+                        robot.follower.startTurn(Math.toRadians(goal), new PathConstraints());
+                        robot.run(4.0);
+                        assertEquals("friction " + friction + " lag " + lag + " known " + known, goal,
+                                Math.toDegrees(robot.pose.heading), 3.5);
+                    }
+                }
+            }
+        }
+    }
+
+    @Test
+    public void aSmallestTurningSpeedOfZeroSwitchesTheHelpOff() {
+        PathConstraints limits = new PathConstraints();
+        limits.minTurnStictionOmegaRadPerSec = 0.0;
+        TankFollower follower = new TankFollower();
+        follower.startTurn(0.05, limits);
+        ChassisSpeeds out = new ChassisSpeeds();
+        for (int i = 0; i < 40; i++) {
+            follower.update(new Pose2d(), new ChassisSpeeds(), DT, null, out);
+            assertEquals(limits.kPHeading * 0.05, out.omega, 1e-9);
+        }
+    }
+
+    @Test
+    public void theHelpAgainstFrictionGrowsAndEnds() {
+        PathConstraints limits = new PathConstraints();
+        TankFollower follower = new TankFollower();
+        follower.setEndTimeoutSec(9.0);
+        follower.startTurn(0.05, limits);
+        ChassisSpeeds out = new ChassisSpeeds();
+        double last = 0.0;
+        for (int i = 0; i < 150; i++) {
+            follower.update(new Pose2d(), new ChassisSpeeds(), DT, null, out);
+            assertTrue(out.omega >= last && out.omega <= 0.5 * limits.maxOmegaRadPerSec + 1e-9);
+            last = out.omega;
+        }
+        assertEquals(0.5 * limits.maxOmegaRadPerSec, last, 1e-9);
+        follower.update(new Pose2d(), ChassisSpeeds.of(0.0, 0.0, 0.5), DT, null, out);
+        assertTrue("moving " + out.omega, Math.abs(out.omega) < 0.3);
+        follower.update(new Pose2d(), new ChassisSpeeds(), DT, null, out);
+        assertTrue("again " + out.omega, out.omega > 0.8 * last && out.omega < last);
+
+        follower.startTurn(0.05, limits);
+        follower.update(new Pose2d(), new ChassisSpeeds(), DT, null, out);
+        assertEquals(limits.minTurnStictionOmegaRadPerSec, out.omega, 1e-9);
+    }
+
+    @Test
+    public void aHeadingThatShakesDoesNotHideThatTheRobotStands() {
+        PathConstraints limits = new PathConstraints();
+        for (double shake : new double[] {0.003, 0.01}) {
+            TankFollower follower = new TankFollower();
+            follower.startTurn(Math.toRadians(6.0), limits);
+            ChassisSpeeds out = new ChassisSpeeds();
+            for (int i = 0; i < 40; i++) {
+                follower.update(Pose2d.of(0.0, 0.0, i % 2 * shake), null, DT, null, out);
+            }
+            assertTrue("shake " + shake + " omega " + out.omega, out.omega > 1.5);
+        }
+    }
+
+    @Test
+    public void theHelpStartsAgainOnTheOtherSideOfTheGoal() {
+        PathConstraints limits = new PathConstraints();
+        TankFollower follower = new TankFollower();
+        follower.startTurn(0.1, limits);
+        ChassisSpeeds out = new ChassisSpeeds();
+        for (int i = 0; i < 25; i++) {
+            follower.update(new Pose2d(), new ChassisSpeeds(), DT, null, out);
+        }
+        assertEquals(0.5 * limits.maxOmegaRadPerSec, out.omega, 1e-9);
+        follower.update(Pose2d.of(0.0, 0.0, 0.15), new ChassisSpeeds(), DT, null, out);
+        assertEquals(-limits.minTurnStictionOmegaRadPerSec, out.omega, 1e-9);
+    }
+
+    @Test
+    public void aNewTurnForgetsHowFastTheLastOneWas() {
+        PathConstraints limits = new PathConstraints();
+        TankFollower follower = new TankFollower();
+        follower.startTurn(1.0, limits);
+        ChassisSpeeds out = new ChassisSpeeds();
+        follower.update(new Pose2d(), ChassisSpeeds.of(0.0, 0.0, 2.0), DT, null, out);
+        follower.startTurn(0.05, limits);
+        follower.update(new Pose2d(), null, 0.0, null, out);
+        assertEquals(limits.minTurnStictionOmegaRadPerSec, out.omega, 1e-9);
+    }
+
+    @Test
+    public void theHelpDoesNotGrowWhileItDrives() {
+        PathConstraints limits = new PathConstraints();
+        limits.maxVelMPerS = 0.4;
+        TankFollower follower = new TankFollower();
+        follower.start(KodiPathChain.builder(Pose2d.of(0.0, 0.0, 0.0)).lineTo(Vec2d.of(3.0, 0.0))
+                .withConstraints(limits).build());
+        ChassisSpeeds out = new ChassisSpeeds();
+        for (int i = 0; i < 60; i++) {
+            follower.update(Pose2d.of(0.008 * i, 0.0, -0.045), ChassisSpeeds.of(0.4, 0.0, 0.0), DT, null, out);
+        }
+        assertEquals(limits.minTurnStictionOmegaRadPerSec, out.omega, 1e-9);
+    }
+
+    @Test
+    public void itStaysOnABendAlthoughItTurnsSlowly() {
+        PathConstraints limits = new PathConstraints();
+        limits.maxOmegaRadPerSec = 1.5;
+        Robot robot = new Robot(0.3, 0.6, 0);
+        robot.follower.start(KodiPathChain.builder(robot.pose)
+                .hermiteQuinticTo(Vec2d.of(1.5, 1.4), Vec2d.of(1.6, 0.0), Vec2d.of(0.0, 1.6))
+                .withConstraints(limits).build());
+        double last = 0.0;
+        double hardest = 0.0;
+        while (robot.follower.isActive()) {
+            robot.step();
+            hardest = Math.max(hardest, (last - robot.wish.vx) / DT);
+            last = robot.wish.vx;
+            robot.farthestBeside = Math.max(robot.farthestBeside,
+                    Math.abs(robot.follower.getLastSignedCrossTrackError()));
+            assertTrue(robot.time < 8.0);
+        }
+        assertTrue("beside " + robot.farthestBeside + " braking " + hardest, robot.farthestBeside < 0.02);
+        robot.isAt(1.5, 1.4, 90, 0.06);
     }
 
     @Test

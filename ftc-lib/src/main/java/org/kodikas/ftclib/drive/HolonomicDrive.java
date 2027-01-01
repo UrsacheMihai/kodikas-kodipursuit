@@ -15,11 +15,14 @@ import org.kodikas.ftclib.math.ChassisSpeeds;
  * {@code 0 bytes/tick}.</p>
  */
 public final class HolonomicDrive implements Drive {
+    /** A wheel turned by 45° rolls this much of the way the robot drives. The rest is done by its rollers. */
+    private static final double X_WHEEL_SHARE = Math.sqrt(0.5);
+
     private final WheelMixer wheels;
 
     private HolonomicDrive(int id, CachedMotor[] motors,
-            double[] perForward, double[] perLeft, double[] perTurn) {
-        wheels = new WheelMixer(id, motors, perForward, perLeft, perTurn);
+            double[] perForward, double[] perLeft, double[] perTurn, double[] topSpeeds) {
+        wheels = new WheelMixer(id, motors, perForward, perLeft, perTurn, topSpeeds);
     }
 
     /**
@@ -39,7 +42,8 @@ public final class HolonomicDrive implements Drive {
             double forwardSpeed, double sidewaysSpeed, double turnSpeed,
             CachedMotor frontLeft, CachedMotor frontRight,
             CachedMotor backLeft, CachedMotor backRight) {
-        return fourWheels(id, forwardSpeed, sidewaysSpeed, turnSpeed, frontLeft, frontRight, backLeft, backRight);
+        return fourWheels(id, forwardSpeed, sidewaysSpeed, turnSpeed, 1.0,
+                frontLeft, frontRight, backLeft, backRight);
     }
 
     /**
@@ -59,7 +63,8 @@ public final class HolonomicDrive implements Drive {
             double forwardSpeed, double sidewaysSpeed, double turnSpeed,
             CachedMotor frontLeft, CachedMotor frontRight,
             CachedMotor backLeft, CachedMotor backRight) {
-        return fourWheels(id, forwardSpeed, sidewaysSpeed, turnSpeed, frontLeft, frontRight, backLeft, backRight);
+        return fourWheels(id, forwardSpeed, sidewaysSpeed, turnSpeed, X_WHEEL_SHARE,
+                frontLeft, frontRight, backLeft, backRight);
     }
 
     /**
@@ -87,7 +92,8 @@ public final class HolonomicDrive implements Drive {
         double t = 1.0 / turnSpeed;
         return new HolonomicDrive(id, new CachedMotor[] {left, right, center},
                 new double[] {f, f, 0.0}, new double[] {0.0, 0.0, s},
-                new double[] {-t, t, centerTurn(centerWheelForwardMeters, s)});
+                new double[] {-t, t, centerTurn(centerWheelForwardMeters, s)},
+                new double[] {forwardSpeed, forwardSpeed, sidewaysSpeed});
     }
 
     /**
@@ -116,17 +122,21 @@ public final class HolonomicDrive implements Drive {
         double t = 1.0 / turnSpeed;
         return new HolonomicDrive(id, new CachedMotor[] {frontLeft, frontRight, backLeft, backRight, center},
                 new double[] {f, f, f, f, 0.0}, new double[] {0.0, 0.0, 0.0, 0.0, s},
-                new double[] {-t, t, -t, t, centerTurn(centerWheelForwardMeters, s)});
+                new double[] {-t, t, -t, t, centerTurn(centerWheelForwardMeters, s)},
+                new double[] {forwardSpeed, forwardSpeed, forwardSpeed, forwardSpeed, sidewaysSpeed});
     }
 
     private static HolonomicDrive fourWheels(int id, double forwardSpeed, double sidewaysSpeed, double turnSpeed,
+            double wheelShare,
             CachedMotor frontLeft, CachedMotor frontRight, CachedMotor backLeft, CachedMotor backRight) {
         checkSpeeds(forwardSpeed, sidewaysSpeed, turnSpeed);
         double f = 1.0 / forwardSpeed;
         double s = 1.0 / sidewaysSpeed;
         double t = 1.0 / turnSpeed;
+        double top = wheelShare * forwardSpeed;
         return new HolonomicDrive(id, new CachedMotor[] {frontLeft, frontRight, backLeft, backRight},
-                new double[] {f, f, f, f}, new double[] {-s, s, s, -s}, new double[] {-t, t, -t, t});
+                new double[] {f, f, f, f}, new double[] {-s, s, s, -s}, new double[] {-t, t, -t, t},
+                new double[] {top, top, top, top});
     }
 
     private static void checkSpeeds(double forward, double sideways, double turn) {
@@ -176,6 +186,17 @@ public final class HolonomicDrive implements Drive {
     }
 
     /**
+     * Reads the encoders if {@link #correctWheelSpeeds} was called. The scheduler calls it once per loop, before
+     * {@link #compute(double)}.
+     *
+     * @param dtSeconds time since the last loop in seconds
+     */
+    @Override
+    public void readSensors(double dtSeconds) {
+        wheels.feedback.read();
+    }
+
+    /**
      * Works out the power of every wheel. The scheduler calls it once per loop.
      *
      * @param dtSeconds time since the last loop in seconds
@@ -189,6 +210,34 @@ public final class HolonomicDrive implements Drive {
     @Override
     public void writeActuators() {
         wheels.write();
+    }
+
+    /**
+     * Lets the encoders of the motors help: a wheel that is too slow gets a little more power, and one that is
+     * too fast a little less. It is off until you call this, for example in {@code onInit()}. Every motor needs
+     * its encoder cable.
+     *
+     * <p>A correction is at most 0.25 of full power. A wheel that should stand still, or whose encoder shows
+     * exactly 0, gets the same power as without this help. The drive also tells the measured speed to
+     * {@link CachedMotor}, which then limits the current when the robot changes direction.</p>
+     *
+     * @param gain           how strongly it corrects, greater than 0 and at most 1; start with 0.3
+     * @param ticksPerSecond encoder speed of a wheel at the top speed you measured: one number for all wheels, or
+     *                       one for each, in the order you gave the motors
+     */
+    public void correctWheelSpeeds(double gain, double... ticksPerSecond) {
+        wheels.feedback.turnOn(gain, ticksPerSecond);
+    }
+
+    /**
+     * Returns how fast a wheel turned in this loop, to check the encoders.
+     *
+     * @param wheel number of the wheel from 0, in the order you gave the motors
+     * @return 1 at top speed and negative when it rolls backward; {@code NaN} before
+     *         {@link #correctWheelSpeeds} was called and the first loop ran
+     */
+    public double getWheelSpeed(int wheel) {
+        return wheels.feedback.share(wheel);
     }
 
     /** Forgets the wanted speed and stops every motor at once, even if one of them reports an error. */

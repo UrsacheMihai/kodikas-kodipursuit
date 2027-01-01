@@ -110,12 +110,18 @@ function limits(more) {
   for (var k in more) c[k] = more[k];
   return c;
 }
+/* A robot that looks along the path has to turn with every bend. A fifth of its turning speed stays free for corrections. */
+function bendSpeed(seg, bend) {
+  var L = seg.limits, k = Math.max(Math.abs(bend), 1e-5), v = Math.max(L.lateral, 1e-3) / k;
+  if (seg.look !== 'tangent' && seg.look !== 'back') return v;
+  var turning = .8 * Math.max(L.omega, 1e-3) / k; return Math.min(v, turning * turning);
+}
 function targetSpeed(seg, t, endV) {
-  var L = seg.limits, T = seg.table, decel = Math.max(L.decel, 1e-3), lat = Math.max(L.lateral, 1e-3), s = T.sAt(t), left = Math.max(0, T.length - s), end = Math.max(0, endV === undefined ? seg.endV : endV);
-  var v = Math.min(L.vMax, Math.min(Math.sqrt(end * end + 2 * decel * left), Math.sqrt(lat / Math.max(Math.abs(seg.curve.curvature(t)), 1e-5))));
+  var L = seg.limits, T = seg.table, decel = Math.max(L.decel, 1e-3), s = T.sAt(t), left = Math.max(0, T.length - s), end = Math.max(0, endV === undefined ? seg.endV : endV);
+  var v = Math.min(L.vMax, Math.min(Math.sqrt(end * end + 2 * decel * left), Math.sqrt(bendSpeed(seg, seg.curve.curvature(t)))));
   for (var i = Math.max(0, Math.floor(t * N)); i <= N; i++) {
     if (T.s[i] < s) continue;
-    var a = Math.sqrt(lat / Math.max(Math.abs(T.k[i]), 1e-5) + 2 * decel * (T.s[i] - s)); if (a < v) v = a;
+    var a = Math.sqrt(bendSpeed(seg, T.k[i]) + 2 * decel * (T.s[i] - s)); if (a < v) v = a;
   }
   return Math.max(0, v);
 }
@@ -238,18 +244,25 @@ var LEAD = .112, STILL = .15;
 /* With a goal it turns on the spot to that heading, otherwise it follows the segments. */
 function Tank(segs, fire, goal, limits) {
   this.goal = goal; this.L = limits; this.segs = goal === undefined ? prepare(segs) : []; this.fire = fire || function () {}; this.fired = {};
-  this.i = 0; this.t = 0; this.cmd = 0; this.done = goal === undefined && !this.segs.length; this.forget();
+  this.i = 0; this.t = 0; this.cmd = 0; this.held = 0; this.done = goal === undefined && !this.segs.length; this.forget();
 }
 Tank.prototype.events = Follower.prototype.events;
 Tank.prototype.forget = function () { this.ending = false; this.late = this.calm = 0; };
 /* 1 when the robot looks the right way, 0 from 60 degrees on. */
 function part(error) { return Math.max(0, (Math.cos(error) - .5) / .5); }
 function braking(meters, L) { var d = Math.max(L.decel, 1e-3), late = d * LEAD; return Math.max(0, Math.sqrt(late * late + 2 * d * Math.max(0, meters)) - late); }
-function steer(error, expected, w, L) {
-  var out = L.kPH * error + expected - L.kDH * (w - expected);
-  if (Math.abs(w) < L.breakaway && Math.abs(error) > L.tolH && Math.abs(expected) < .05 && out * error >= 0 && Math.abs(out) < L.minTurn) out = error < 0 ? -L.minTurn : L.minTurn;
+/* The help against friction grows until the robot turns, and gets smaller when it turns well. */
+Tank.prototype.steer = function (error, expected, w, slow, L, dt) {
+  var out = L.kPH * error + expected - L.kDH * (w - expected), rate = Math.abs(w), still = L.breakaway;
+  var needed = L.minTurn > 0 && Math.abs(error) > L.tolH && Math.abs(expected) < .05 && out * error >= 0;
+  if (needed && this.heldLeft !== error > 0) { this.heldLeft = error > 0; this.held = 0; }
+  if (needed && rate < 4 * still) {
+    var most = Math.max(L.minTurn, .5 * L.omega), fade = clamp((4 * still - rate) / (3 * still), 0, 1), help = (rate < still ? L.minTurn : 0) + fade * (most - L.minTurn) * 3 * this.held;
+    if (Math.abs(out) < help) out = error < 0 ? -help : help;
+  }
+  if (!slow) this.held = 0; else if (needed && rate < still) this.held = Math.min(this.held + dt, 1 / 3); else if (rate >= 4 * still) this.held = Math.max(0, this.held - dt);
   return clamp(out, -L.omega, L.omega);
-}
+};
 function signed(size, like) { return like < 0 ? -size : size; }
 function bendAt(T, s) {
   if (s <= 0) return T.k[0]; if (s >= T.length || T.length <= EPS) return T.k[N];
@@ -281,7 +294,7 @@ Tank.prototype.update = function (pose, v, dt) {
   if (this.goal !== undefined) {
     e = wrap(this.goal - pose.h);
     if (this.reached(Math.abs(e) <= L.tolH && Math.abs(v.w) <= STILL, Math.abs(e) <= 10 * PI / 180, v.w, L, dt)) { this.done = true; return stop; }
-    return {x: 0, y: 0, w: steer(e, 0, v.w, L)};
+    return {x: 0, y: 0, w: this.steer(e, 0, v.w, true, L, dt)};
   }
   var end = this.endV(), left = this.locate(pose);
   if (end > EPS && (this.t >= .99 || left <= .085)) { if (!this.next()) return stop; end = this.endV(); left = this.locate(pose); }
@@ -300,12 +313,12 @@ Tank.prototype.update = function (pose, v, dt) {
     var p = c.at(this.t); tan = c.tangent(this.t); var off = (pose.y - p[1]) * tan[0] - (pose.x - p[0]) * tan[1], pull = L.kGvf * off;
     e = wrap(Math.atan2(tan[1] - pull * tan[0], tan[0] + pull * tan[1]) - travel);
     var bend = c.curvature(this.t), most = targetSpeed(seg, this.t, end); if (!through) most = Math.min(most, braking(left, L));
-    most = Math.max(Math.min(most, L.omega / Math.max(Math.abs(bend), 1e-6)), Math.min(L.minV, L.vMax)) * part(e);
+    most = Math.max(most, Math.min(L.minV, L.vMax)) * part(e);
     go = this.cmd = Math.min(most, Math.max(0, this.cmd) + L.accel * dt);
     var slant = wrap(travel - Math.atan2(tan[1], tan[0])), forward = go * Math.cos(slant) / Math.max(.2, 1 - bend * off);
     turn = bendAt(T, T.length - left + forward * LEAD) * forward - L.kGvf * go * Math.sin(slant) / (1 + pull * pull);
   }
-  return {x: side * go, y: 0, w: steer(e, turn, v.w, L)};
+  return {x: side * go, y: 0, w: this.steer(e, turn, v.w, Math.abs(go) <= L.minV, L, dt)};
 };
 /* The follower for one leg of an Auto on this drive. */
 function follow(leg, drive, fire) {

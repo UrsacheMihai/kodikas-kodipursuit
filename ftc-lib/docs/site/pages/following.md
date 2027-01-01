@@ -23,6 +23,7 @@ The direction is `along − k · e · side`, made one unit long. `e` is the dist
 | your maximum | `maxVelMPerS` |
 | braking in time for the end | √(endSpeed² + 2 · braking · distance left) |
 | the bend right here | √(sideways limit ÷ how sharp the bend is) |
+| the same bend, if the robot looks along the path | 80% of the turning speed limit ÷ how sharp the bend is |
 | every bend ahead | the bend's speed, plus what can still be braked off before it |
 
 That is why the robot slows down before a bend and not in it. Speeding up is limited as well.

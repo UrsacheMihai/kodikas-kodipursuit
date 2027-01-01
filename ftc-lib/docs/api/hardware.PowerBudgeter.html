@@ -7,7 +7,7 @@ power.<a tabindex=-1 class=f href="../api/hardware.PowerBudgeter.html#update">up
 <div class=table><table><tr><th>Battery</th><th>What happens</th></tr><tr><td>above 10.6 V</td><td>everything gets what it wants</td></tr><tr><td>10.6 V down to 9.6 V</td><td>the drivetrain and the helper motors get less and less</td></tr><tr><td>below 9.6 V</td><td>helper motors stop until the battery is back at 10.2 V</td></tr></table></div>
 <p>Scoring motors get <b>more</b> power as the voltage falls, so that shots stay the same.</p>
 <p><a class=cls href="#setThresholds"><code>setThresholds</code></a> changes the three voltages. <a class=cls href="#setDrivetrainVoltageNormalizationEnabled"><code>setDrivetrainVoltageNormalizationEnabled(true)</code></a> makes the robot drive the same with a full and a used battery.</p>
-<p class=used>Also in: <a href="../pages/fakes.html">Fake motors and sensors</a>.</p><h2 id="how-it-works-inside">How it works inside<a class=anchor href="#how-it-works-inside" aria-label="Link to this part">#</a></h2>
+<p class=used>Also in: <a href="../pages/drives.html">Mecanum, X and H drive</a>, <a href="../pages/fakes.html">Fake motors and sensors</a>.</p><h2 id="how-it-works-inside">How it works inside<a class=anchor href="#how-it-works-inside" aria-label="Link to this part">#</a></h2>
 <div class=doc>Three-tier priority battery <a class=term href="../pages/words.html#w-power">power</a> manager with voltage <a class=term href="../pages/words.html#w-feedforward">feedforward</a> compensation,
  anti-brownout Schmitt-trigger <a class=term href="../pages/words.html#w-hysteresis-schmitt-trigger">hysteresis</a>, and dynamic <a class=term href="../pages/words.html#w-slew">slew</a>-rate limiting.
 

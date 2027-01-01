@@ -122,6 +122,15 @@ public final class CachedMotor {
         this.measuredWheelSpeedMPerS = Double.isFinite(wheelSpeedMPerS) ? wheelSpeedMPerS : 0.0;
     }
 
+    /**
+     * Reads how fast the motor turns now.
+     *
+     * @return encoder ticks per second, positive in the direction of positive power; {@code NaN} without a motor
+     */
+    public double readTicksPerSecond() {
+        return motor == null ? Double.NaN : motor.getVelocity();
+    }
+
     /** Returns the wheel speed you last passed in, in m/s. */
     public double getMeasuredWheelSpeedMPerS() {
         return measuredWheelSpeedMPerS;

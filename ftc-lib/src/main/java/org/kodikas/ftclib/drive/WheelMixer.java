@@ -10,6 +10,7 @@ final class WheelMixer {
 
     final int id;
     final ChassisSpeeds wanted = new ChassisSpeeds();
+    final WheelFeedback feedback;
     private final CachedMotor[] motors;
     private final double[] perForward;
     private final double[] perLeft;
@@ -17,8 +18,11 @@ final class WheelMixer {
     private final double[] powers;
     private double dt;
 
-    WheelMixer(int id, CachedMotor[] motors, double[] perForward, double[] perLeft, double[] perTurn) {
+    /** The last list says how fast each wheel rolls over the floor in m/s when it shows its top encoder speed. */
+    WheelMixer(int id, CachedMotor[] motors, double[] perForward, double[] perLeft, double[] perTurn,
+            double[] topSpeeds) {
         check(id, motors);
+        feedback = new WheelFeedback(motors, topSpeeds);
         this.id = id;
         this.motors = motors;
         this.perForward = perForward;
@@ -72,6 +76,7 @@ final class WheelMixer {
             powers[i] /= largest;
             motors[i].setTargetPower(powers[i]);
         }
+        feedback.correct();
     }
 
     void write() {

@@ -290,7 +290,7 @@ public final class PursuitFollower {
         gvf.getLastUnitNormalLeftInto(scratchNormalLeft);
 
         double targetSpeed = velocityEnvelope.computeTargetSpeed(
-                curve, table, currentT, constraints, seg.endVelocityMPerS);
+                curve, table, currentT, constraints, seg.endVelocityMPerS, VelocityEnvelope.turnsWithPath(seg));
 
         double measuredLinearSpeed = (measuredRobotSpeeds != null)
                 ? Math.sqrt(measuredRobotSpeeds.vx * measuredRobotSpeeds.vx

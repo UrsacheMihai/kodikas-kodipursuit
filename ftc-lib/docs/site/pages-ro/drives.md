@@ -58,3 +58,35 @@ Dacă o roată se învârte invers, schimbă-i direcția din `FORWARD` în `REVE
 Dacă mergi repede înainte, lateral și te rotești în același timp, poți cere mai mult decât poate un motor. Atunci toate roțile sunt încetinite împreună. Robotul merge mai încet, dar își păstrează direcția.
 
 Dacă o viteză nu este un număr, de exemplu pentru că un senzor s-a defectat, robotul se oprește.
+
+## Lasă encoderele să ajute
+
+Un motor este mereu puțin mai slab decât celelalte, așa că robotul se abate într-o parte. Dacă fiecare motor al șasiului are cablul de encoder conectat, șasiul poate corecta asta:
+
+@code wheelspeeds
+
+O roată prea lentă primește puțin mai multă putere, iar una prea rapidă puțin mai puțină. Funcționează și cu `TankDrive` și `SwerveDrive`. Este oprit până când îl pornești tu.
+
+:::steps
+### Găsește viteza encoderului
+
+Mergi drept la putere maximă, ca atunci când ai măsurat viteza maximă, și afișează `readTicksPerSecond()` pentru fiecare `CachedMotor`. Notează numărul când nu mai crește. Roata din mijloc a unui șasiu H are nevoie de numărul ei: pentru ea mergi lateral, apoi dă câte un număr pentru fiecare motor.
+
+### Verifică encoderele
+
+Pune robotul pe suporți, pornește ajutorul și mergi încet înainte. `getWheelSpeed` trebuie să fie pozitiv pentru fiecare roată și aproape la fel. Exact 0 înseamnă că un cablu este desprins. Roata din mijloc a unui șasiu H o verifici mergând încet la stânga, pentru că stă pe loc când mergi înainte.
+
+### Crește încet factorul
+
+Începe cu 0.3. Dacă roțile tremură, micșorează-l.
+:::
+
+- **Rămâne mic:** ajutorul schimbă o putere cu cel mult 0,25, așa că un encoder greșit nu poate prelua controlul robotului. O roată al cărei encoder arată exact 0 primește puterea ei normală.
+- **La viteză maximă** o roată puternică o așteaptă pe cea slabă. Robotul este puțin mai lent, dar merge mai drept.
+- **Schimbarea direcției este mai blândă:** dacă motoarele tale folosesc un `PowerBudgeter`, acesta știe acum cât de repede se învârt roțile și limitează curentul.
+- **Folosește `RUN_WITHOUT_ENCODER`.** Cu `RUN_USING_ENCODER` corectează și hubul, iar cele două se încurcă reciproc.
+- **Folosești `LynxHubManager`?** Pentru motoarele de pe Expansion Hub, apelează `ensureExpansionCacheFresh` în fiecare buclă, înainte să ruleze schedulerul. Altfel șasiul vede numere vechi.
+
+:::note
+Acest ajutor a fost testat doar cu motoare simulate. Nu înlocuiește odometria: o roată care patinează se învârte în continuare.
+:::

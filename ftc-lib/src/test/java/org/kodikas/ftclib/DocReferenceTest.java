@@ -488,6 +488,26 @@ public class DocReferenceTest {
         assertEquals(0.0, center.getLastAppliedPower(), 0.0);
     }
 
+    @Test
+    public void theEncodersHelpInOneLine() {
+        CachedMotor frontLeft = noMotor();
+        CachedMotor frontRight = noMotor();
+        CachedMotor backLeft = noMotor();
+        CachedMotor backRight = noMotor();
+        // doc:begin wheelspeeds
+        HolonomicDrive drive = HolonomicDrive.mecanum(1, 1.7, 1.4, 4.8,
+                frontLeft, frontRight, backLeft, backRight);
+
+        // Gain, then the encoder ticks per second at the top speed you measured.
+        drive.correctWheelSpeeds(0.3, 2500.0);
+        // doc:end
+        drive.setSpeeds(ChassisSpeeds.of(0.85, 0.0, 0.0));
+        drive.readSensors(0.02);
+        drive.compute(0.02);
+        drive.writeActuators();
+        assertEquals(0.5, backRight.getLastAppliedPower(), 1.0e-9);
+    }
+
     // doc:begin swerve
     static SwerveDrive createSwerve(HardwareMap map, PowerBudgeter battery) {
         // 14 cm in front of the middle and 14 cm to the left, then the forward angle you measured.

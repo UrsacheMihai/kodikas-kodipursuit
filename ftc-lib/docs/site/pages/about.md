@@ -9,7 +9,15 @@ There is no warranty. Test everything on your own robot, with enough space aroun
 
 ## Which version
 
-This documentation belongs to version 2.6.0.
+This documentation belongs to version 2.7.0.
+
+**New in 2.7.0.** Better driving, tested in simulation only:
+
+- **Encoders can help the drive:** all wheels stay equally fast, if you [turn it on](drives#let-the-encoders-help).
+- **Tight bends:** a robot that looks along the path now brakes before a bend for which it would have to turn too fast. Such paths can take a little longer.
+- **Tank drive:** when friction holds a [turn](tank#what-to-expect), the power grows until the robot moves.
+
+Your code does not need changes.
 
 **New in 2.6.0.** [Fake motors, servos and distance sensors](fakes), to test a whole OpMode on a PC, even with a loose cable. Your code does not need changes.
 

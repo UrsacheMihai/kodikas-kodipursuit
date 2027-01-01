@@ -61,6 +61,7 @@ To find the friction power, raise the power of one servo slowly from 0. Take a l
 - **Less push while turning:** a wheel that points the wrong way gets less power, so it does not push the robot aside.
 - **One direction for all:** when one wheel would need more than full power, all of them are slowed down together.
 - **Quiet when it stands:** without a wanted speed the wheels stay where they point.
+- **Equal wheels:** the motor encoders can keep all wheels equally fast, if you [turn that on](drives#let-the-encoders-help).
 - **A lost sensor:** if a sensor gives no number, only that wheel is switched off. A cable that falls out usually reads 0 V, and the drive cannot notice that.
 
 ## Follow a path

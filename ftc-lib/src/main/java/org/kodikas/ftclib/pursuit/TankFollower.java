@@ -37,6 +37,12 @@ public final class TankFollower {
     private static final double MIN_PATH_SCALE = 0.2;
     private static final double MAX_SETTLE_OMEGA_RAD_PER_SEC = 0.15;
     private static final double MAX_BACK_UP_SPEED_M_PER_S = 0.30;
+    /** The help for a turn that friction holds reaches its largest value after a third of a second. */
+    private static final double FRICTION_HELP_GROWTH_PER_SEC = 3.0;
+    private static final double MAX_FRICTION_HELP = 0.5;
+    /** From this many times the breakaway speed on, the robot turns without help. */
+    private static final double TURNS_WELL = 4.0;
+    private static final double TURN_RATE_SMOOTHING_SEC = 0.1;
     private static final double TURN_NEARLY_DONE_RAD = Math.toRadians(10.0);
     private static final double CORNER_NEEDS_STOP_COS = Math.cos(Math.toRadians(30.0));
 
@@ -54,6 +60,9 @@ public final class TankFollower {
     private double speed;
     private double lastHeading;
     private double turnRate;
+    /** How long friction has held the turn. */
+    private double heldSec;
+    private boolean heldLeft;
     private double flyByRadiusM = DEFAULT_FLY_BY_RADIUS_M;
     private double endTimeoutSec = DEFAULT_END_TIMEOUT_SEC;
     private boolean ending;
@@ -134,6 +143,8 @@ public final class TankFollower {
         chain = null;
         speed = 0.0;
         lastHeading = Double.NaN;
+        turnRate = 0.0;
+        heldSec = 0.0;
         headingErrorRad = 0.0;
         distanceToEndM = 0.0;
         forgetEnding();
@@ -197,7 +208,9 @@ public final class TankFollower {
         if (!Double.isNaN(measuredOmega)) {
             turnRate = measuredOmega;
         } else if (dt > 0.0) {
-            turnRate = Double.isNaN(lastHeading) ? 0.0 : MathUtil.angleDiffRad(pose.heading, lastHeading) / dt;
+            // Averaged over a few loops, or a heading that shakes a little would look like turning.
+            double now = Double.isNaN(lastHeading) ? 0.0 : MathUtil.angleDiffRad(pose.heading, lastHeading) / dt;
+            turnRate += (now - turnRate) * dt / (dt + TURN_RATE_SMOOTHING_SEC);
         }
         lastHeading = pose.heading;
         if (turning) {
@@ -216,7 +229,7 @@ public final class TankFollower {
             cancel();
             return 0.0;
         }
-        return steer(headingErrorRad, 0.0, measuredOmega, turnLimits);
+        return steer(headingErrorRad, 0.0, measuredOmega, true, turnLimits, dt);
     }
 
     private void followPath(Pose2d pose, double measuredForward, double measuredOmega, double dt,
@@ -285,11 +298,12 @@ public final class TankFollower {
             field.getLastUnitTangentInto(tangent);
             headingErrorRad = MathUtil.angleDiffRad(Math.atan2(direction.y, direction.x), travelHeading);
             double curvature = segment.curve.curvature(t);
-            double limit = envelope.computeTargetSpeed(segment.curve, segment.arcLengthTable, t, limits, endSpeed);
+            double limit = envelope.computeTargetSpeed(
+                    segment.curve, segment.arcLengthTable, t, limits, endSpeed, true);
             if (!drivesThrough) {
                 limit = Math.min(limit, brakingSpeed(left, limits));
             }
-            limit = Math.min(limit, limits.maxOmegaRadPerSec / Math.max(Math.abs(curvature), 1.0e-6));
+
             limit = Math.max(limit, Math.min(limits.minTranslationalSpeedMPerS, limits.maxVelMPerS));
             limit *= speedShare(headingErrorRad);
             speed = Math.min(limit, Math.max(0.0, speed) + limits.maxAccelMPerS2 * dt);
@@ -315,7 +329,9 @@ public final class TankFollower {
                 return;
             }
         }
-        out.set(side * wantedSpeed, 0.0, steer(headingErrorRad, wantedTurn, measuredOmega, limits));
+        boolean hardlyDrives = Math.abs(wantedSpeed) <= limits.minTranslationalSpeedMPerS;
+        out.set(side * wantedSpeed, 0.0,
+                steer(headingErrorRad, wantedTurn, measuredOmega, hardlyDrives, limits, dt));
     }
 
     /** Finds the closest point of the path and runs the events up to it. Returns the meters that are left. */
@@ -372,15 +388,38 @@ public final class TankFollower {
         return settledSec >= Math.max(limits.settleDwellSec, MathUtil.EPSILON) || endingSec >= endTimeoutSec;
     }
 
-    private static double steer(double error, double expected, double measured, PathConstraints limits) {
+    private double steer(double error, double expected, double measured, boolean hardlyDrives,
+            PathConstraints limits, double dt) {
         double omega = limits.kPHeading * error + expected;
         if (!Double.isNaN(measured)) {
             omega -= limits.kDHeading * (measured - expected);
-            boolean stuck = Math.abs(measured) < limits.turnStictionBreakawayOmegaRadPerSec;
-            if (stuck && Math.abs(error) > limits.headingToleranceRad && Math.abs(expected) < 0.05
-                    && omega * error >= 0.0 && Math.abs(omega) < limits.minTurnStictionOmegaRadPerSec) {
-                omega = Math.copySign(limits.minTurnStictionOmegaRadPerSec, error);
+        }
+        // Nobody knows how much power this floor needs. So the help grows until the robot turns, stays while it
+        // turns slowly, and gets smaller when it turns well.
+        double still = limits.turnStictionBreakawayOmegaRadPerSec;
+        double rate = Math.abs(turnRate);
+        double least = limits.minTurnStictionOmegaRadPerSec;
+        boolean needed = least > 0.0 && Math.abs(error) > limits.headingToleranceRad
+                && Math.abs(expected) < 0.05 && omega * error >= 0.0;
+        if (needed && heldLeft != error > 0.0) {
+            heldLeft = error > 0.0;
+            heldSec = 0.0;
+        }
+        if (needed && rate < TURNS_WELL * still) {
+            double most = Math.max(least, MAX_FRICTION_HELP * limits.maxOmegaRadPerSec);
+            double fade = MathUtil.clamp((TURNS_WELL * still - rate) / ((TURNS_WELL - 1.0) * still), 0.0, 1.0);
+            double help = (rate < still ? least : 0.0)
+                    + fade * (most - least) * FRICTION_HELP_GROWTH_PER_SEC * heldSec;
+            if (Math.abs(omega) < help) {
+                omega = Math.copySign(help, error);
             }
+        }
+        if (!hardlyDrives) {
+            heldSec = 0.0;
+        } else if (needed && rate < still) {
+            heldSec = Math.min(heldSec + dt, 1.0 / FRICTION_HELP_GROWTH_PER_SEC);
+        } else if (rate >= TURNS_WELL * still) {
+            heldSec = Math.max(0.0, heldSec - dt);
         }
         return MathUtil.clamp(omega, -limits.maxOmegaRadPerSec, limits.maxOmegaRadPerSec);
     }

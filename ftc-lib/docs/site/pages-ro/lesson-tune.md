@@ -39,7 +39,7 @@ Parcurge un traseu cu o curbă.
 |---|---|---|
 | `kPHeading` | 4.20 | Orientarea rămâne în urmă: mărește-o. Robotul oscilează: micșoreaz-o. |
 | `kDHeading` | 0.22 | Trece peste orientarea dorită: mărește-o puțin. |
-| `maxOmegaRadPerSec` | 5.2 | Se rotește mai repede decât este sigur: micșoreaz-o. |
+| `maxOmegaRadPerSec` | 5.2 | Se rotește mai repede decât este sigur sau nu poate urma curbele strânse când privește de-a lungul traseului: micșoreaz-o. |
 
 ### La urmă, sfârșitul traseului
 

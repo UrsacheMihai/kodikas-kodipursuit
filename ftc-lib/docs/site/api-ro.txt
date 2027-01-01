@@ -2971,9 +2971,6 @@ measured top speed of the robot in m/s, driving straight at full power
 all wheels, in any order
 = toate roțile, în orice ordine
 
-Reads where every wheel points. The scheduler calls it once per loop, before `compute`.
-= Citește încotro este îndreptată fiecare roată. Scheduler-ul o apelează o dată pe buclă, înainte de `compute`.
-
 Works out direction and power of every wheel. The scheduler calls it once per loop. A wheel whose sensor failed gets no power, and the others go on.
 = Calculează direcția și puterea fiecărei roți. Scheduler-ul o apelează o dată pe buclă. O roată al cărei senzor a dat eroare nu primește putere, iar celelalte continuă.
 
@@ -6112,9 +6109,6 @@ Returns the straight distance to the end of the current segment. After the path 
 distance in meters, or not a number before the first `update` of a path
 = distanța în metri, sau nu este un număr înainte de primul `update` al unui traseu
 
-Analytical Curvature Dynamic Braking and Forward-Horizon Lookahead Velocity Envelope Solver. <p>Computes the maximum dynamically feasible translational speed `v_cmd(t^*)` that simultaneously respects:</p> <ol> <li>Maximum velocity constraint `v_max`,</li> <li>Instantaneous and lookahead centripetal lateral acceleration limit `a_lat &lt;= a_lat,max`: `v &lt;= sqrt(a_lat,max / max(|kappa(s)|, 1e-5) + 2 * a_decel * (s - s(t^*)))` across all forward LUT samples `s &gt;= s(t^*)`,</li> <li>Terminal deceleration envelope to segment end velocity `v_end`: `v &lt;= sqrt(v_end^2 + 2 * a_decel * s_rem)`.</li> </ol> <p>Also evaluates centripetal normal slip-compensation feedforward `k_cent * v^2 * kappa(t^*) * N(t^*)`. Executes in `O(N)` over the pre-allocated LUT with `0 bytes/tick` heap allocations.</p>
-= Calculator analitic de frânare dinamică după curbură și de profil de viteză cu anticipare pe orizont înainte. <p>Calculează viteza maximă de translație realizabilă dinamic `v_cmd(t^*)` care respectă simultan:</p> <ol> <li>Limita de viteză maximă `v_max`,</li> <li>Limita instantanee și anticipată de accelerație laterală centripetă `a_lat &lt;= a_lat,max`: `v &lt;= sqrt(a_lat,max / max(|kappa(s)|, 1e-5) + 2 * a_decel * (s - s(t^*)))` pe toate probele LUT din față `s &gt;= s(t^*)`,</li> <li>Profilul final de decelerație până la viteza de final a segmentului `v_end`: `v &lt;= sqrt(v_end^2 + 2 * a_decel * s_rem)`.</li> </ol> <p>Evaluează și termenul feedforward centripet perpendicular pentru compensarea patinării `k_cent * v^2 * kappa(t^*) * N(t^*)`. Rulează în `O(N)` pe LUT-ul alocat dinainte cu `0 bytes/tick` alocări de memorie.</p>
-
 Computes the target translational speed `v_cmd(t^*)` in meters/second at projected parameter `tStar` with zero heap allocations.
 = Calculează viteza de translație țintă `v_cmd(t^*)` în metri pe secundă la parametrul proiectat `tStar`, cu zero alocări de memorie.
 
@@ -6510,4 +6504,73 @@ true to break it
 
 Holds the servo where it is, or lets it go again.
 = Ține servoul pe loc sau îi dă drumul.
+
+Reads the encoders if `correctWheelSpeeds` was called. The scheduler calls it once per loop, before `compute`.
+= Citește encoderele dacă a fost apelat `correctWheelSpeeds`. Scheduler-ul o apelează o dată pe buclă, înainte de `compute`.
+
+Lets the encoders of the motors help: a wheel that is too slow gets a little more power, and one that is too fast a little less. It is off until you call this, for example in `onInit()`. Every motor needs its encoder cable. <p>A correction is at most 0.25 of full power. A wheel that should stand still, or whose encoder shows exactly 0, gets the same power as without this help. The drive also tells the measured speed to `CachedMotor`, which then limits the current when the robot changes direction.</p>
+= Lasă encoderele motoarelor să ajute: o roată prea lentă primește puțin mai multă putere, iar una prea rapidă puțin mai puțină. Este oprit până când apelezi metoda, de exemplu în `onInit()`. Fiecare motor are nevoie de cablul lui de encoder. <p>O corecție este de cel mult 0.25 din puterea maximă. O roată care trebuie să stea pe loc sau al cărei encoder arată exact 0 primește aceeași putere ca fără acest ajutor. Șasiul îi spune viteza măsurată și lui `CachedMotor`, care limitează atunci curentul când robotul își schimbă direcția.</p>
+
+how strongly it corrects, greater than 0 and at most 1; start with 0.3
+= cât de tare corectează, mai mare decât 0 și cel mult 1; începe cu 0.3
+
+encoder speed of a wheel at the top speed you measured: one number for all wheels, or one for each, in the order you gave the motors
+= viteza encoderului unei roți la viteza maximă pe care ai măsurat-o: un număr pentru toate roțile sau câte unul pentru fiecare, în ordinea în care ai dat motoarele
+
+Returns how fast a wheel turned in this loop, to check the encoders.
+= Returnează cât de repede s-a învârtit o roată în această buclă, ca să verifici encoderele.
+
+number of the wheel from 0, in the order you gave the motors
+= numărul roții, de la 0, în ordinea în care ai dat motoarele
+
+1 at top speed and negative when it rolls backward; `NaN` before `correctWheelSpeeds` was called and the first loop ran
+= 1 la viteza maximă și negativ când se învârte înapoi; `NaN` înainte să fie apelat `correctWheelSpeeds` și să ruleze prima buclă
+
+Reads where every wheel points, and the encoders if `correctWheelSpeeds` was called. The scheduler calls it once per loop, before `compute`.
+= Citește încotro este îndreptată fiecare roată, și encoderele dacă a fost apelat `correctWheelSpeeds`. Scheduler-ul o apelează o dată pe buclă, înainte de `compute`.
+
+encoder speed of a wheel at the top speed you measured: one number for all wheels, or one for each, in the order of the modules
+= viteza encoderului unei roți la viteza maximă pe care ai măsurat-o: un număr pentru toate roțile sau câte unul pentru fiecare, în ordinea modulelor
+
+number of the wheel from 0, in the order of the modules
+= numărul roții, de la 0, în ordinea modulelor
+
+encoder speed of a wheel at the top speed you measured: one number for all wheels, or one for each, first all left motors, then all right ones
+= viteza encoderului unei roți la viteza maximă pe care ai măsurat-o: un număr pentru toate roțile sau câte unul pentru fiecare, întâi toate motoarele din stânga, apoi toate cele din dreapta
+
+number of the wheel from 0, first all left motors, then all right ones
+= numărul roții, de la 0, întâi toate motoarele din stânga, apoi toate cele din dreapta
+
+Reads how fast the motor turns now.
+= Citește cât de repede se învârte motorul acum.
+
+encoder ticks per second, positive in the direction of positive power; `NaN` without a motor
+= impulsuri de encoder pe secundă, pozitive în direcția puterii pozitive; `NaN` fără motor
+
+Analytical Curvature Dynamic Braking and Forward-Horizon Lookahead Velocity Envelope Solver. <p>Computes the maximum dynamically feasible translational speed `v_cmd(t^*)` that simultaneously respects:</p> <ol> <li>Maximum velocity constraint `v_max`,</li> <li>Instantaneous and lookahead centripetal lateral acceleration limit `a_lat &lt;= a_lat,max`: `v &lt;= sqrt(a_lat,max / max(|kappa(s)|, 1e-5) + 2 * a_decel * (s - s(t^*)))` across all forward LUT samples `s &gt;= s(t^*)`,</li> <li>Terminal deceleration envelope to segment end velocity `v_end`: `v &lt;= sqrt(v_end^2 + 2 * a_decel * s_rem)`,</li> <li>For a robot that looks along the path, the turning speed limit `v &lt;= 0.8 * omega_max / |kappa(s)|`, with the same lookahead.</li> </ol> <p>Also evaluates centripetal normal slip-compensation feedforward `k_cent * v^2 * kappa(t^*) * N(t^*)`. Executes in `O(N)` over the pre-allocated LUT with `0 bytes/tick` heap allocations.</p>
+= Calculator analitic de frânare dinamică după curbură și de profil de viteză cu anticipare pe orizont înainte. <p>Calculează viteza maximă de translație realizabilă dinamic `v_cmd(t^*)` care respectă simultan:</p> <ol> <li>Limita de viteză maximă `v_max`,</li> <li>Limita instantanee și anticipată de accelerație laterală centripetă `a_lat &lt;= a_lat,max`: `v &lt;= sqrt(a_lat,max / max(|kappa(s)|, 1e-5) + 2 * a_decel * (s - s(t^*)))` pe toate probele LUT din față `s &gt;= s(t^*)`,</li> <li>Profilul final de decelerație până la viteza de final a segmentului `v_end`: `v &lt;= sqrt(v_end^2 + 2 * a_decel * s_rem)`,</li> <li>Pentru un robot care privește de-a lungul traseului, limita vitezei de rotire `v &lt;= 0.8 * omega_max / |kappa(s)|`, cu aceeași anticipare.</li> </ol> <p>Evaluează și termenul feedforward centripet perpendicular pentru compensarea patinării `k_cent * v^2 * kappa(t^*) * N(t^*)`. Rulează în `O(N)` pe LUT-ul alocat dinainte cu `0 bytes/tick` alocări de memorie.</p>
+
+The same, but a robot that looks along the path also gets slower where the bend asks for more turning than 80 percent of `PathConstraints.maxOmegaRadPerSec`. It brakes before the bend. The rest of the turning speed stays free for corrections.
+= La fel, dar un robot care privește de-a lungul traseului încetinește și acolo unde curba cere o rotire mai rapidă decât 80 la sută din `PathConstraints.maxOmegaRadPerSec`. Frânează înainte de curbă. Restul vitezei de rotire rămâne liber pentru corecții.
+
+curve of the segment
+= curba segmentului
+
+its lengths and bends
+= lungimile și curburile ei
+
+place on the curve, from 0 to 1
+= locul de pe curbă, de la 0 la 1
+
+limits of the segment
+= limitele segmentului
+
+wanted speed at the end of the segment in m/s
+= viteza dorită la finalul segmentului, în m/s
+
+true if the robot looks along the path, forward or backwards
+= true dacă robotul privește de-a lungul traseului, înainte sau înapoi
+
+highest safe speed in m/s
+= cea mai mare viteză sigură, în m/s
 

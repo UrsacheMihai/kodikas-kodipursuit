@@ -49,6 +49,7 @@ It turns the short way round. The last value sets how fast it may turn, `PathCon
 - **It looks the wrong way at the start:** it turns on the spot first. From 60° on it does not drive at all.
 - **Somebody pushes it:** it steers back to the path if there is enough path left.
 - **It ends beside the point:** it stops level with the end point and looks along the path. The distance to the side stays. `getDistanceToEndM` tells you how far it is.
+- **Friction holds it:** four rubber tires need a lot of power before they turn at all. If the robot stands still, the power for turning grows until it moves. In our hardest simulation it stopped less than 3.5° from its goal.
 - **Something blocks it:** at the end of a path or in a turn it gives up after 1.25 seconds. In the middle of a path it keeps trying, so give the command a time limit with `Commands.race`, like the [path lesson](lesson-path) does.
 
 :::note
@@ -64,6 +65,12 @@ Use the [tuning lesson](lesson-tune), with these values:
 | `kGvf` | it comes back to the path too slowly | it swings from one side to the other |
 | `kPHeading` | it reacts to bends too late | it shakes while it drives |
 | `maxLateralAccelMPerS2` | bends are too slow | it slips in bends |
+| `maxOmegaRadPerSec` | tight bends are too slow, and the robot can really turn faster | it cannot follow tight bends |
+| `minTurnStictionOmegaRadPerSec` | it takes too long until a small turn starts | it turns too far. 0 switches the help against friction off. |
+
+The drive must know its real turning speed, see [Create the drive](#create-the-drive). `maxOmegaRadPerSec` may not be higher than that.
+
+In the [mecanum guide](drives#let-the-encoders-help) you find out how the motor encoders can keep both sides equally fast.
 
 The values for sideways corrections, such as `kPTerminalPosY`, do nothing on a tank drive.
 
