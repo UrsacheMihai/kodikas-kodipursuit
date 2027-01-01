@@ -41,11 +41,23 @@ Vezi unde credea robotul că se află. Dacă [poziția](position) lui a fost gre
 
 **Numere** arată valoarea minimă, maximă și medie din partea pe care o vezi. Arată și cel mai lung timp între două rânduri. Dacă este mult mai lung decât de obicei, o buclă a robotului a fost lentă.
 
+## 6. Compară două rulări
+
+Apasă **Adaugă o rulare** și alege al doilea fișier sau alege alt fișier deschis la **Compară cu**. Merge cel mai bine cu două rulări ale aceluiași Auto.
+
+- Rularea A are linii pline, iar rularea B are linii întrerupte de aceeași culoare. Într-o bandă, A este sus și B este jos.
+- Lângă fiecare valoare vezi ambele numere din același moment. O liniuță înseamnă că rularea nu are valoare acolo.
+- **Teren** arată ambele drumuri. Rularea B este portocalie.
+- **Numere** are câte un rând pentru fiecare rulare.
+
+Dacă cele două rulări nu au început în același moment, scrie diferența la **Mută rularea B cu**. Cu `0.5`, rularea B este desenată cu o jumătate de secundă mai târziu, cu `-0.5` cu o jumătate de secundă mai devreme.
+
 ## Încearcă pe exemplu
 
 1. Apasă **Exemplu**. Robotul trage de două ori, dar a doua oară așteaptă înainte de ultima minge.
 2. Uită-te la `ready` pe la secunda 17. Este oprit.
 3. Uită-te la `shooter_rpm` în același moment. Lansatorul se rotește prea încet.
 4. Uită-te la `battery_v`. Tensiunea a scăzut chiar înainte. Acesta este motivul.
+5. La **Compară cu** alege `example-good-battery.csv`. Până la secunda 15 cele două rulări arată la fel. Apoi doar rularea A așteaptă.
 
 Așa cauți și în jurnalul tău: pornește de la momentul care a mers prost, apoi uită-te ce s-a schimbat chiar înainte.

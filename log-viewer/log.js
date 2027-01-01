@@ -130,8 +130,8 @@ function place(log) {
 }
 function column(log, name) { for (var i = 0; i < log.columns.length; i++) if (log.columns[i].name === name) return log.columns[i]; return null; }
 
-/* A made-up run of a made-up robot. The battery gives way at 17 s, the shooter slows down and the robot has to wait. */
-function example() {
+/* A made-up run of a made-up robot. The battery gives way at 17 s, the shooter slows down and the robot has to wait. With a good battery that does not happen. */
+function example(good) {
   var stops = [[0, .9, .3, 90], [2.6, .9, 1.5, 60], [5.6, .9, 1.5, 60], [8.6, .5, 2.7, 120], [10, .5, 2.7, 120], [12.6, 1.0, 1.4, 60], [18.4, 1.0, 1.4, 60], [21.4, .45, .75, 180], [24, .45, .75, 180]];
   var names = ['DRIVE', 'SHOOT', 'DRIVE', 'COLLECT', 'DRIVE', 'SHOOT', 'PARK', 'DONE'], dt = .05, speed = 0, rpm = 0, old = null, wantedOld = 0, out = ['time_s,x_m,y_m,heading_deg,speed_wanted_mps,speed_mps,shooter_wanted_rpm,shooter_rpm,battery_v,ready,state'];
   for (var n = 0; n <= 480; n++) {
@@ -139,7 +139,7 @@ function example() {
     var a = stops[i], b = stops[i + 1], u = Math.min(1, (t - a[0]) / (b[0] - a[0])), s = u * u * u * (10 - 15 * u + 6 * u * u), ds = 30 * u * u * (1 - u) * (1 - u) / (b[0] - a[0]);
     var x = a[1] + (b[1] - a[1]) * s, y = a[2] + (b[2] - a[2]) * s, wanted = Math.hypot(b[1] - a[1], b[2] - a[2]) * ds, state = names[i];
     speed += (wantedOld - speed) * .45; wantedOld = wanted;
-    var goal = t > .5 && t < 18.4 ? 3000 : 0, weak = t > 16.4 && t < 17.2, shot = state === 'SHOOT' && [3.4, 4, 4.6, 13.6, 14.2, 14.8, 18.05].some(function (q) { return t >= q && t < q + .05 - 1e-6; });
+    var goal = t > .5 && t < 18.4 ? 3000 : 0, weak = !good && t > 16.4 && t < 17.2, shot = state === 'SHOOT' && [3.4, 4, 4.6, 13.6, 14.2, 14.8, good ? 15.4 : 18.05].some(function (q) { return t >= q && t < q + .05 - 1e-6; });
     rpm += ((weak ? 2350 : goal) - rpm) * (goal ? .14 : .04); if (shot) rpm -= 260;
     var load = .35 * speed + (goal ? .25 + (goal - rpm) / 3000 * 1.3 : 0) + (weak ? 1.9 : 0), volts = 12.9 - .015 * t - load + .03 * Math.sin(n * 1.7);
     var ready = state === 'SHOOT' && Math.abs(goal - rpm) < 80 ? 1 : 0;

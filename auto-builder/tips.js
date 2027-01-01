@@ -199,6 +199,10 @@ var TIPS = {
 'l:Open a log': ['Opens one or more CSV files from your robot. They stay on your device.', 'Deschide unul sau mai multe fișiere CSV de la robot. Rămân pe dispozitivul tău.'],
 'l:Example': ['Opens a made-up run, so that you can try the page without a robot.', 'Deschide o rulare inventată, ca să poți încerca pagina fără robot.'],
 'l:Run': ['Switches between the files you opened.', 'Treci de la un fișier deschis la altul.'],
+'l:Run A': ['The run with the solid lines. Switches between the files you opened.', 'Rularea cu linii pline. Treci de la un fișier deschis la altul.'],
+'l:Compare with': ['Draws a second run over this one, with dashed lines. Both show the same moment.', 'Desenează a doua rulare peste aceasta, cu linii întrerupte. Ambele arată același moment.'],
+'l:Move run B by': ['Use it when the two runs did not start at the same moment. Plus moves run B later, minus moves it earlier.', 'Folosește-l când cele două rulări nu au început în același moment. Plus mută rularea B mai târziu, minus mai devreme.'],
+'l:Add a run': ['Opens one more file and compares it with the run you see.', 'Deschide încă un fișier și îl compară cu rularea pe care o vezi.'],
 'l:Values': ['Everything the robot wrote down. Tick what you want to see.', 'Tot ce a notat robotul. Bifează ce vrei să vezi.'],
 'l:Field': ['Shows the way of the robot on the field.', 'Arată drumul robotului pe teren.'],
 'l:Numbers': ['Smallest, largest and average value of the part you see.', 'Valoarea minimă, maximă și medie din partea pe care o vezi.'],
@@ -245,7 +249,7 @@ function about(e) {
     if (!t && g) t = TIPS['g:' + g.charAt(0)];
     if (!t && e.parentElement && e.parentElement.id === 'score' && e.id !== 'when') t = find('score');
     if (!t && /^(BUTTON|LABEL|A|TH|DIV|INPUT)$/.test(e.nodeName)) t = known(e.getAttribute('aria-label')) || (/^(DIV|INPUT)$/.test(e.nodeName) ? null : known(first(e)));
-    if (!t && e.nodeName === 'TR') { var h = e.querySelector('th[scope=row]'); if (h) t = known(h.textContent.replace(/ \([^()]*\)$/, '')); }
+    if (!t && e.nodeName === 'TR') { var h = e.querySelector('th[scope=row]'); if (h) t = known(h.textContent.replace(/ \([^()]*\)$| · [AB]$/, '')); }
     if (t) return {at: e, text: t[W.lang === 'ro' ? 1 : 0]};
   }
   return null;

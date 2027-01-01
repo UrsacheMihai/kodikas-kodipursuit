@@ -2,7 +2,7 @@
 (function (root) {
 'use strict';
 var ro = {
-'Log viewer': 'Jurnale', 'Guide': 'Ghid', 'Open a log': 'Deschide un jurnal', 'Example': 'Exemplu', 'Values': 'Valori', 'Field': 'Teren', 'Numbers': 'Numere', 'Whole run': 'Toată rularea', 'Play': 'Pornește', 'Pause': 'Pauză', 'Run': 'Rularea', 'Chart': 'Grafic', 'yes': 'da', 'no': 'nu', 'OK': 'OK',
+'Log viewer': 'Jurnale', 'Guide': 'Ghid', 'Open a log': 'Deschide un jurnal', 'Example': 'Exemplu', 'Values': 'Valori', 'Field': 'Teren', 'Numbers': 'Numere', 'Whole run': 'Toată rularea', 'Play': 'Pornește', 'Pause': 'Pauză', 'Run': 'Rularea', 'Run A': 'Rularea A', 'Compare with': 'Compară cu', 'Nothing': 'Nimic', 'Move run B by': 'Mută rularea B cu', 'Add a run': 'Adaugă o rulare', 'Chart': 'Grafic', 'yes': 'da', 'no': 'nu', 'OK': 'OK',
 'See what your robot did': 'Vezi ce a făcut robotul tău', 'Open the CSV file of a run. It stays on your device.': 'Deschide fișierul CSV al unei rulări. Rămâne pe dispozitivul tău.', 'Choose a value in the list to see it here.': 'Alege o valoare din listă ca să o vezi aici.', 'Choose a value in the list first.': 'Alege mai întâi o valoare din listă.',
 'The values of your log appear here.': 'Aici apar valorile din jurnalul tău.', 'How to record a log': 'Cum înregistrezi un jurnal', 'Find a value': 'Caută o valoare', 'always empty': 'mereu gol', 'Where to show {0}': 'Unde apare {0}', 'No value has this in its name.': 'Nicio valoare nu are asta în nume.', 'Hidden': 'Ascuns', 'Chart {0}': 'Graficul {0}', 'Strip': 'Bandă', 'A chart holds four values. Choose another chart.': 'Într-un grafic încap patru valori. Alege alt grafic.',
 'Simulated example, not a real robot': 'Exemplu simulat, nu un robot real',

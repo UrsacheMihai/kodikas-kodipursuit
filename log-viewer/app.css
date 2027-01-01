@@ -39,3 +39,9 @@ thead th{color:var(--soft)}thead th+th{text-align:right;padding:5px 0 5px 10px}
 tbody tr{border-top:1px solid var(--line)}
 @media(max-width:860px){#plots{overflow:visible;gap:14px}#plots .chart{flex:none;height:190px}#plots .start{padding:48px 12px}.check{min-height:44px;align-items:center}.check input{margin:0}.values select{min-height:44px}}
 @media(max-width:620px){#plots figcaption{padding-left:0}#bar{grid-template-columns:auto minmax(0,1fr)}#zoom{grid-column:1/-1}#zoom button{flex:1}}
+#runs{display:grid;gap:10px}.values output{white-space:pre;line-height:1.35}
+#plots .strip.two canvas{height:46px}
+#plots figcaption small{font-size:13px;color:#b3bdb8;margin-right:-3px}
+#plots .who{margin:0;padding-left:58px;display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;font-size:14px;color:#e7ece9;overflow-wrap:anywhere}
+#plots .who i{width:28px;border-top:3px solid #e7ece9}#plots .who i.b{border-top-style:dashed;margin-left:14px}
+@media(max-width:620px){#plots .who{padding-left:0}}
