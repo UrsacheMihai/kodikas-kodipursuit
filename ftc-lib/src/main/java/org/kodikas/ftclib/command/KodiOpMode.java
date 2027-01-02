@@ -226,17 +226,27 @@ public abstract class KodiOpMode {
     public final void runTightLoop(
             BooleanSupplier isStarted,
             BooleanSupplier isStopRequested) {
-        initialize();
-        while (!isStopRequested.getAsBoolean() && !isStarted.getAsBoolean()) {
-            tickInitLoop();
-        }
-        if (!isStopRequested.getAsBoolean() && isStarted.getAsBoolean()) {
-            startMatch();
-            while (!isStopRequested.getAsBoolean()) {
-                stepNanoTimeLoop();
+        Throwable failure = null;
+        try {
+            initialize();
+            while (!isStopRequested.getAsBoolean() && !isStarted.getAsBoolean()) {
+                tickInitLoop();
             }
+            if (!isStopRequested.getAsBoolean() && isStarted.getAsBoolean()) {
+                startMatch();
+                while (!isStopRequested.getAsBoolean()) {
+                    stepNanoTimeLoop();
+                }
+            }
+        } catch (RuntimeException | Error broken) {
+            failure = broken;
         }
-        stopMatch();
+        try {
+            stopMatch();
+        } catch (RuntimeException | Error broken) {
+            failure = KodiScheduler.join(failure, broken);
+        }
+        KodiScheduler.rethrow(failure);
     }
 
     /** Returns the scheduler that runs the subsystems, commands and triggers of this OpMode. */

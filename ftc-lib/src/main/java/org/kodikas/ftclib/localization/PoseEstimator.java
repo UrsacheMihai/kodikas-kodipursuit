@@ -93,6 +93,9 @@ public final class PoseEstimator {
     private static final double LONGEST_GAP_SEC = 0.50;
     private static final double GAP_SPEED_MARGIN = 1.25;
     private static final double MAX_GAP_TURN_RAD = 2.4;
+    private static final double MAX_GAP_ACCEL_M_PER_S2 = 12.0;
+    private static final double MAX_GAP_TURN_ACCEL_RAD_PER_S2 = 60.0;
+    private static final double SLOW_TURN_GAIN_RAD_PER_S = 0.5;
 
     private final Pose2d estimatedPose = new Pose2d();
     private final Pose2d lastRawPinpointPose = new Pose2d();
@@ -293,6 +296,7 @@ public final class PoseEstimator {
     public void addMissedTime(double seconds) {
         if (Double.isFinite(seconds) && seconds > 0.0) {
             gapSec += seconds;
+            elapsedTimeSec += seconds;
         }
     }
 
@@ -391,14 +395,23 @@ public final class PoseEstimator {
         if (gapSec > SHORTEST_GAP_SEC) {
             double speed = speedBeforeGap;
             double turnRate = turnBeforeGap;
+            double countedGapSec = Math.min(gapSec, LONGEST_GAP_SEC);
+            boolean turnRateIsPossible = true;
             if (finiteVel) {
-                speed = Math.max(speed, Math.hypot(rawVxRobot, rawVyRobot));
+                turnRateIsPossible = !velocitySeeded || Math.abs(rawOmega)
+                        <= turnRate + MAX_GAP_TURN_ACCEL_RAD_PER_S2 * countedGapSec;
+                // A broken reading must not prove itself: no robot gains speed faster than this
+                speed = Math.max(speed, Math.min(
+                        Math.hypot(rawVxRobot, rawVyRobot),
+                        speed + MAX_GAP_ACCEL_M_PER_S2 * countedGapSec));
                 turnRate = Math.max(turnRate, Math.abs(rawOmega));
             }
-            double usedGapSec = Math.min(gapSec, LONGEST_GAP_SEC) * GAP_SPEED_MARGIN;
-            if (turnRate * usedGapSec <= MAX_GAP_TURN_RAD) {
+            if (turnRateIsPossible && turnRate * countedGapSec <= MAX_GAP_TURN_RAD) {
+                double usedGapSec = countedGapSec * GAP_SPEED_MARGIN;
                 stepLimitM += speed * usedGapSec;
-                turnLimitRad += turnRate * usedGapSec;
+                turnLimitRad = Math.min(
+                        turnLimitRad + turnRate * usedGapSec,
+                        Math.max(turnLimitRad, MAX_GAP_TURN_RAD));
             }
         }
 
@@ -473,6 +486,7 @@ public final class PoseEstimator {
         scratchTwist.expInto(estimatedPose, estimatedPose);
         lastRawPinpointPose.set(rawX, rawY, wrappedRawHeading);
 
+        boolean turnWasKnown = velocitySeeded;
         if (finiteVel || safeDt > 1.0e-5) {
             double corrVx;
             double corrVy;
@@ -536,7 +550,13 @@ public final class PoseEstimator {
             }
             lastValidRobotVelocity.robotToFieldInto(estimatedPose.heading, lastValidFieldVelocity);
         }
+        // A turn speed that no robot can reach is no proof for a jump in the next reading
+        double turnBefore = turnBeforeGap;
+        double possibleTurn = turnBefore + MAX_GAP_TURN_ACCEL_RAD_PER_S2 * Math.min(gapSec, LONGEST_GAP_SEC);
         rememberSpeed();
+        if (turnWasKnown && turnBeforeGap > possibleTurn) {
+            turnBeforeGap = Math.min(turnBeforeGap, turnBefore + SLOW_TURN_GAIN_RAD_PER_S);
+        }
 
         pushHistory(elapsedTimeSec, estimatedPose.x, estimatedPose.y, estimatedPose.heading);
         return true;
@@ -762,6 +782,7 @@ public final class PoseEstimator {
 
         if (autoVisionHeadingReanchorOnEsd
                 && headingReanchorNeeded
+                && !headingReanchorPending
                 && measurement.tagCount >= DEFAULT_MIN_HEADING_REANCHOR_TAG_COUNT
                 && Double.isFinite(measurement.tagDistanceMeters)
                 && measurement.tagDistanceMeters > 0.0
@@ -901,7 +922,7 @@ public final class PoseEstimator {
             double avgDistMeters,
             double currentOmegaRadPerSec,
             double timeSincePitchServoMoveSec) {
-        if (!headingReanchorNeeded || measurement == null || !measurement.valid) {
+        if (!headingReanchorNeeded || headingReanchorPending || measurement == null || !measurement.valid) {
             return false;
         }
         if (tagCount < DEFAULT_MIN_HEADING_REANCHOR_TAG_COUNT

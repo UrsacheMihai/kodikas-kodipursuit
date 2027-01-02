@@ -248,6 +248,31 @@ public class MechanismTest {
     }
 
     @Test
+    public void aCancelledMoveOfAJammedLiftDoesNotStartAgain() {
+        World world = liftWorld();
+        CachedMotor motor = motor();
+        Lift lift = lift(world, motor);
+        KodiScheduler scheduler = new KodiScheduler();
+        run(lift, world, motor, 0.2);
+        world.blockedAbove = 0.20;
+        Command move = lift.moveTo(0.50, 30.0);
+        scheduler.schedule(move);
+        for (int i = 0; i < 500 && !lift.isJammed(); i++) {
+            scheduler.tick(DT);
+            run(lift, world, motor, DT);
+        }
+        assertTrue(lift.isJammed());
+        scheduler.cancel(move);
+        world.blockedAbove = 99.0;
+        double highest = 0.0;
+        for (int i = 0; i < 500; i++) {
+            run(lift, world, motor, DT);
+            highest = Math.max(highest, world.at);
+        }
+        assertTrue("went up to " + highest, highest < 0.30);
+    }
+
+    @Test
     public void aJammedLiftTriesAgainOnlyAfterAPause() {
         World world = liftWorld();
         world.blockedAbove = 0.10;

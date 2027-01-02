@@ -93,7 +93,7 @@ public final class PursuitFollower {
      * @param chain pre-built path chain to follow
      */
     public void start(KodiPathChain chain) {
-        this.run++;
+        endRun();
         this.activeChain = chain;
         this.currentSegmentIndex = 0;
         this.currentT = 0.0;
@@ -116,11 +116,19 @@ public final class PursuitFollower {
      * Cancels the currently active path chain and marks the follower inactive.
      */
     public void cancel() {
-        this.run++;
+        endRun();
         this.active = false;
         this.finished = true;
         this.commandedSpeedMPerS = 0.0;
         resetTerminalState();
+    }
+
+    /** Events of the old path that are due in this loop must not run any more. */
+    private void endRun() {
+        run++;
+        if (activeChain != null && currentSegmentIndex < activeChain.size()) {
+            activeChain.getSegment(currentSegmentIndex).stopTriggers();
+        }
     }
 
     /**
@@ -329,7 +337,8 @@ public final class PursuitFollower {
         double rCap = Math.max(constraints.positionToleranceM, constraints.terminalCaptureRadiusM);
         // Past the end, and on a path without length, the path no longer shows the way. The end point does.
         curve.unitTangentInto(1.0, scratchEndTangent);
-        boolean onlyEndPointLeft = sTotal <= constraints.positionToleranceM
+        // The same right beside the end, where the path has no way left and the robot would stand still.
+        boolean onlyEndPointLeft = sRem <= constraints.positionToleranceM
                 || (currentT >= 0.99 && dxEnd * scratchEndTangent.x + dyEnd * scratchEndTangent.y < 0.0);
         boolean entersTerminalCapture = !isFlyBy
                 && (onlyEndPointLeft
@@ -345,6 +354,11 @@ public final class PursuitFollower {
         }
         boolean inTerminalCapture = !isFlyBy && terminalCaptureLatched;
 
+        boolean movesAlongPath = measuredRobotSpeeds == null
+                || (measuredRobotSpeeds.vx * Math.cos(currentPose.heading)
+                        - measuredRobotSpeeds.vy * Math.sin(currentPose.heading)) * scratchTangent.x
+                        + (measuredRobotSpeeds.vx * Math.sin(currentPose.heading)
+                        + measuredRobotSpeeds.vy * Math.cos(currentPose.heading)) * scratchTangent.y >= 0.0;
         boolean activeApproachOverspeedBraking = false;
         double approachOverspeed = 0.0;
         double approachBrakeWeight = 0.0;
@@ -353,6 +367,7 @@ public final class PursuitFollower {
                 && !terminalFullAuthorityLatched
                 && Double.isFinite(measuredLinearSpeed)
                 && sRem < 0.85
+                && movesAlongPath
                 && measuredLinearSpeed > targetSpeed + 0.02) {
             approachOverspeed = measuredLinearSpeed - (targetSpeed + 0.02);
             approachBrakeWeight = MathUtil.clamp((0.85 - sRem) / 0.45, 0.25, 1.0);

@@ -51,6 +51,7 @@ public final class KodiPathSegment {
     private final double[] distanceTriggerMeters = new double[MAX_TRIGGERS];
     private final Command[] distanceTriggerCommands = new Command[MAX_TRIGGERS];
     private final boolean[] distanceTriggerFired = new boolean[MAX_TRIGGERS];
+    private boolean triggersStopped;
     private int distanceTriggerCount = 0;
 
     /**
@@ -262,18 +263,23 @@ public final class KodiPathSegment {
             double tStar,
             double distanceRemainingMeters,
             KodiScheduler scheduler) {
-        for (int i = 0; i < progressTriggerCount; i++) {
+        triggersStopped = false;
+        for (int i = 0; i < progressTriggerCount && !triggersStopped; i++) {
             if (!progressTriggerFired[i] && tStar >= progressTriggerT[i]) {
                 progressTriggerFired[i] = true;
                 fireCommand(progressTriggerCommands[i], scheduler);
             }
         }
-        for (int i = 0; i < distanceTriggerCount; i++) {
+        for (int i = 0; i < distanceTriggerCount && !triggersStopped; i++) {
             if (!distanceTriggerFired[i] && distanceRemainingMeters <= distanceTriggerMeters[i]) {
                 distanceTriggerFired[i] = true;
                 fireCommand(distanceTriggerCommands[i], scheduler);
             }
         }
+    }
+
+    void stopTriggers() {
+        triggersStopped = true;
     }
 
     private static void fireCommand(Command cmd, KodiScheduler scheduler) {

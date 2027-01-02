@@ -18,7 +18,7 @@
 
 dependencies {
     implementation <i class=f>project</i>(<i class=s>':FtcRobotController'</i>)
-    implementation <i class=s>'org.kodikas:kodikas-pursuit-reimagined:2.7.0'</i>
+    implementation <i class=s>'org.kodikas:kodikas-pursuit-reimagined:2.7.1'</i>
 }</code></pre></figure>
 <p>Press <b>Sync Project with Gradle Files</b>, the elephant at the top right. After that, Android Studio completes names such as <a class=cls href="../api/pursuit.KodiPathChain.html"><code>KodiPathChain</code></a> while you type.</p>
 <h3 id="put-the-code-on-the-robot">Put the code on the robot<a class=anchor href="#put-the-code-on-the-robot" aria-label="Link to this part">#</a></h3>
@@ -29,7 +29,7 @@ dependencies {
 <div class=table><table><tr><th>Name</th><th>Device</th></tr><tr><td><code>frontLeft</code>, <code>frontRight</code>, <code>backLeft</code>, <code>backRight</code></td><td>the four drive motors</td></tr><tr><td><code>pinpoint</code></td><td>goBILDA Pinpoint, on an I2C port</td></tr><tr><td><code>armMotor</code></td><td>any motor, for the first <a class=term href="../pages/words.html#w-opmode">OpMode</a></td></tr></table></div>
 <p>Save the configuration and activate it.</p>
 </div>
-<div class="box note"><p>Pursuit 2.7.0 was built and tested with FTC SDK 12.0.0. It always uses the SDK of your own project. If a later SDK changes something the library needs, the build shows an error.</p>
+<div class="box note"><p>Pursuit 2.7.1 was built and tested with FTC SDK 12.0.0. It always uses the SDK of your own project. If a later SDK changes something the library needs, the build shows an error.</p>
 </div>
 <div class="box note"><p>You use version 1.0.0, which was called Kodi Pursuit? Take the new address and the new <code>implementation</code> line from above. Then rename <code>org.kodikas.ftclib.kodipursuit</code> to <code>org.kodikas.ftclib.pursuit</code> and <code>KodiPursuitFollower</code> to <a class=cls href="../api/pursuit.PursuitFollower.html"><code>PursuitFollower</code></a> in your code. Nothing else changed.</p>
 </div>

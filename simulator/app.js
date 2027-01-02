@@ -86,7 +86,7 @@ function autoBox() {
 }
 var ROWS = [['leave', 'Left the wall in Auto'], ['autoPark', 'Parked at the end of Auto'], ['tipPoints', 'Hive TIPS'], ['cell', 'Balls in the raised cell'], ['flowers', 'Balls in owned Flowers'], ['bottom', 'Lowest NECTAR in a Flower'], ['garden', 'Balls in the Garden'], ['park', 'Parked at the end']];
 function fillTable() {
-  if (!table) return; var p = game ? game.points : tape.m.points, n = game ? game.match().shots : tape.m.shots, mode = game ? game.set.mode : tape.m.setup.mode;
+  if (!table) return; var p = game ? game.points : tape.m.points, n = game ? game.shotCount() : tape.m.shots, mode = game ? game.set.mode : tape.m.setup.mode;
   clear(table); ROWS.forEach(function (r) { if (r[0] === 'leave' || r[0] === 'autoPark') if (mode !== 'full') return; var tips = r[0] === 'tipPoints'; table.appendChild(el('tr', {}, [el('th', {scope: 'row', text: T(r[1]) + (tips ? ' (' + p.red.tips + ' / ' + p.blue.tips + ')' : '')}), el('td', {text: String(p.red[r[0]])}), el('td', {text: String(p.blue[r[0]])})])); });
   put(clear(table.total), {}, [el('th', {scope: 'row', text: T('Total')}), el('td', {text: String(p.red.total)}), el('td', {text: String(p.blue.total)})]);
   count.textContent = n[1] ? T('{0} of {1} shots went into the Hive.', [n[0], n[1]]) : T('No shots yet.');

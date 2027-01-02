@@ -271,7 +271,7 @@ public final class DataLog {
                 }
                 int number = newestNumber(folder) + 1;
                 File file = new File(folder, name + "_" + number + FILE_SUFFIX);
-                if (!temp.renameTo(file)) {
+                if (file.exists() || !temp.renameTo(file)) {
                     throw new IOException("Cannot create the file " + file);
                 }
                 deleteOld(folder, number - KEPT_FILES);
@@ -282,13 +282,14 @@ public final class DataLog {
         }
     }
 
-    private int newestNumber(File folder) {
+    private int newestNumber(File folder) throws IOException {
         int newest = 0;
         String[] files = folder.list();
-        if (files != null) {
-            for (String file : files) {
-                newest = Math.max(newest, numberOf(file));
-            }
+        if (files == null) {
+            throw new IOException("Cannot read the folder " + folder);
+        }
+        for (String file : files) {
+            newest = Math.max(newest, numberOf(file));
         }
         return newest;
     }

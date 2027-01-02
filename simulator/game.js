@@ -67,7 +67,7 @@ Game.prototype = {
     var red = this.set.side === 'red', y = this.cfg.length / 2; return {x: red ? .95 : F - .95, y: red ? y : F - y, h: red ? Math.PI / 2 : -Math.PI / 2};
   },
   add: function (k, s, x, y) { var b = {id: this.balls.length, k: k, r: k === 'p' ? B.POLLEN : B.NECTAR, s: s, x: x || 0, y: y || 0, z: 0, vx: 0, vy: 0, vz: 0, ax: 1, ay: 0, spin: 0, rest: false, touched: false, out: null, shot: null}; b.z = b.r; this.balls.push(b); return b; },
-  mark: function (type, x, y, more) { this.marks.push([this.tick, type, Math.round((x || 0) * 1000), Math.round((y || 0) * 1000), more || 0]); if (this.marks.length > 4000) this.marks.shift(); },
+  mark: function (type, x, y, more) { if (this.full) return; this.marks.push([this.tick, type, Math.round((x || 0) * 1000), Math.round((y || 0) * 1000), more || 0]); if (this.marks.length > 4000) this.marks.shift(); },
   say: function (text, values) { this.news.push([text, values || []]); },
   own: function () { return this.set.side === 'red' ? 'r' : 'b'; },
   /* While an Auto from a file runs, nobody drives. */
@@ -82,7 +82,7 @@ Game.prototype = {
     if (this.over) return;
     this.tick++; this.time = this.tick * TICK; this.clock(); if (this.over) return;
     if (this.surpriseAt && this.time >= this.surpriseAt) { this.surpriseAt = null; this.hidden = FAULTS[Math.floor(this.rnd() * FAULTS.length)]; this.mark('fault'); }
-    var on = this.phase === 'teleop' || this.phase === 'free' || this.phase === 'auto' && this.set.auto !== 'none', q = this.input;
+    var on = this.phase === 'teleop' || this.phase === 'free' || this.phase === 'auto' && (this.set.auto === 'hand' || !!this.runner), q = this.input;
     if (this.phase === 'auto' && this.runner) q = this.runner.step();
     if (!on) q = {x: 0, y: 0, turn: 0};
     if (!on) this.intake = false;
@@ -324,7 +324,7 @@ Game.prototype = {
 
   /* ---------- pictures for the replay ---------- */
   record: function (always) {
-    if (this.frames.length > LONGEST / TICK / EVERY) { if (!this.full) { this.full = true; this.say('The recording is full after 10 minutes. You can go on driving.'); } return; }
+    if (this.full) return;
     var b = this.bot, e = this.est, m = function (v) { return Math.round(v * 1000); }, f = [this.tick, m(b.x), m(b.y), m(b.h), m(b.turret), (this.intake ? 1 : 0) + (this.shooting ? 2 : 0), m(e.x), m(e.y), m(e.h), m(this.hive.red.tilt / B.TILT), m(this.hive.blue.tilt / B.TILT)], me = this;
     this.balls.forEach(function (q) {
       var held = q.s === 'bot' || q.s === 'hand', x = held ? 0 : m(q.x), y = held ? 0 : m(q.y), z = held ? -1 : q.s === 'flower' ? m(FLOWER_FLOOR) + 60 * (1 + me.flowers.reduce(function (at, list) { var i = list.indexOf(q.id); return i >= 0 ? i : at; }, 0)) : m(q.z), key = x + '/' + y + '/' + z;
@@ -333,8 +333,11 @@ Game.prototype = {
     var p = this.points, s = [p.red.total, p.blue.total, p.red.tips, p.blue.tips, this.load.map(function (id) { return me.balls[id].k; }).join('')], key = s.join('/');
     if (this.last.state !== key) { this.last.state = key; this.states.push([this.tick].concat(s)); }
     if (this.frames.length && this.frames[this.frames.length - 1][0] === this.tick) { if (f.length > 11 || always) this.frames[this.frames.length - 1] = this.frames[this.frames.length - 1].concat(f.slice(11)); } else this.frames.push(f);
+    if (this.frames.length > LONGEST / TICK / EVERY) { this.result = {points: JSON.parse(JSON.stringify(this.points)), shots: this.shotCount()}; this.full = true; this.say('The recording is full after 10 minutes. You can go on driving.'); }
   },
-  match: function () { return {kind: 'kodi-pursuit-match', version: 1, setup: this.set, robot: this.cfg, points: this.points, shots: [this.shots.filter(function (s) { return s.end === 'in'; }).length, this.shots.length], hidden: this.hidden, balls: this.balls.map(function (b) { return b.k; }).join(''), frames: this.frames, states: this.states, marks: this.marks}; }
+  shotCount: function () { return [this.shots.filter(function (s) { return s.end === 'in'; }).length, this.shots.length]; },
+  /* After a full recording, the result belongs to the recorded time. */
+  match: function () { var r = this.result || {points: this.points, shots: this.shotCount()}; return {kind: 'kodi-pursuit-match', version: 1, setup: this.set, robot: this.cfg, points: r.points, shots: r.shots, hidden: this.hidden, balls: this.balls.map(function (b) { return b.k; }).join(''), frames: this.frames, states: this.states, marks: this.marks}; }
 };
 
 /* ---------- an Auto from the Auto builder ---------- */
@@ -363,7 +366,7 @@ Runner.prototype = {
       var b = g.bot, e = g.est, c = Math.cos(b.h), s = Math.sin(b.h), v = this.follow.update(e, {x: b.vx * c + b.vy * s, y: -b.vx * s + b.vy * c, w: b.w}, TICK); out.x = v.x; out.y = v.y; out.turn = v.w;
       if (this.follow.done) this.next();
       else if (g.time - this.from >= leg.limit - 1e-9) {
-        if (g.auto.stuck === 'stop') { this.n = this.legs.length; this.follow = null; this.act = ''; this.shooting = false; out.x = out.y = out.turn = 0; g.news.push(['A drive took too long. The Auto ends here.']); } else this.next();
+        if (g.auto.stuck === 'stop') { this.n = this.legs.length; this.follow = null; this.act = ''; this.shooting = this.placing = false; this.ejecting = 0; g.intake = false; out.x = out.y = out.turn = 0; g.news.push(['A drive took too long. The Auto ends here.']); } else this.next();
       }
     }
     if (!g.load.length) { this.shooting = false; this.ejecting = 0; }

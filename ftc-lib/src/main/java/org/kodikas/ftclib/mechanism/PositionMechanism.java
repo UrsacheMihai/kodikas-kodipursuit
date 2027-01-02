@@ -219,7 +219,8 @@ public abstract class PositionMechanism implements Subsystem {
 
     /** Returns true when it is close enough to its target and not jammed. */
     public final boolean isThere() {
-        return !jammed && Math.abs(target - position) < tolerance;
+        return !jammed && (Math.abs(target - position) < tolerance
+                || target == lowest && position < lowest + tolerance); // it lies on its stop
     }
 
     /**
@@ -348,7 +349,9 @@ public abstract class PositionMechanism implements Subsystem {
 
         @Override
         public void end(boolean interrupted) {
-            if (interrupted && !mechanism.jammed && !Double.isNaN(mechanism.target)) {
+            if (interrupted && mechanism.jammed) {
+                mechanism.tryAgain = false;
+            } else if (interrupted && !Double.isNaN(mechanism.target)) {
                 mechanism.goTo(mechanism.position);
             }
         }

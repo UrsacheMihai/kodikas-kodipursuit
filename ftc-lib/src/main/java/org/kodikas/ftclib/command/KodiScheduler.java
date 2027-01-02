@@ -366,7 +366,8 @@ public final class KodiScheduler {
                 continue;
             }
             cmd.execute(dtSeconds);
-            if (activeCommands[i] == cmd && cmd.isFinished()) {
+            // isFinished() may schedule or cancel something, then this place is no longer ours
+            if (activeCommands[i] == cmd && cmd.isFinished() && activeCommands[i] == cmd) {
                 activeCommands[i] = null;
                 activeCommandCount--;
                 claimedMask &= ~cmd.requirementsMask();

@@ -165,14 +165,12 @@ public final class OdometryScaleAndSkewSolver {
     public static final int MAX_WALL_RUNS = 16;
 
     private final double[] fwdRunRefDistMm = new double[MAX_WALL_RUNS];
-    private final double[] fwdRunDirSign = new double[MAX_WALL_RUNS];
     private final double[] fwdRunDeltaFwdCounts = new double[MAX_WALL_RUNS];
     private final double[] fwdRunDeltaStrCounts = new double[MAX_WALL_RUNS];
     private final double[] fwdRunDeltaHeadingRad = new double[MAX_WALL_RUNS];
     private int fwdRunCount = 0;
 
     private final double[] strRunRefDistMm = new double[MAX_WALL_RUNS];
-    private final double[] strRunDirSign = new double[MAX_WALL_RUNS];
     private final double[] strRunDeltaFwdCounts = new double[MAX_WALL_RUNS];
     private final double[] strRunDeltaStrCounts = new double[MAX_WALL_RUNS];
     private final double[] strRunDeltaHeadingRad = new double[MAX_WALL_RUNS];
@@ -186,6 +184,10 @@ public final class OdometryScaleAndSkewSolver {
 
     /** Constructs a pre-allocated zero-allocation odometry scale and skew solver. */
     public OdometryScaleAndSkewSolver() {
+    }
+
+    private static double directionOf(double count) {
+        return count >= 0.0 ? 1.0 : -1.0;
     }
 
     /** Resets both axis-push polarity state and all recorded wall-rail runs. */
@@ -440,11 +442,7 @@ public final class OdometryScaleAndSkewSolver {
             return false;
         }
 
-        double polFwd = res.forwardPolaritySign * deltaFwdCounts;
-        double dirSign = polFwd >= 0.0 ? 1.0 : -1.0;
-
         fwdRunRefDistMm[fwdRunCount] = absRefMm;
-        fwdRunDirSign[fwdRunCount] = dirSign;
         fwdRunDeltaFwdCounts[fwdRunCount] = deltaFwdCounts;
         fwdRunDeltaStrCounts[fwdRunCount] = deltaStrafeCounts;
         fwdRunDeltaHeadingRad[fwdRunCount] = deltaHeadingRad;
@@ -512,11 +510,7 @@ public final class OdometryScaleAndSkewSolver {
             return false;
         }
 
-        double polStr = res.strafePolaritySign * deltaStrafeCounts;
-        double dirSign = polStr >= 0.0 ? 1.0 : -1.0;
-
         strRunRefDistMm[strRunCount] = absRefMm;
-        strRunDirSign[strRunCount] = dirSign;
         strRunDeltaFwdCounts[strRunCount] = deltaFwdCounts;
         strRunDeltaStrCounts[strRunCount] = deltaStrafeCounts;
         strRunDeltaHeadingRad[strRunCount] = deltaHeadingRad;
@@ -576,8 +570,8 @@ public final class OdometryScaleAndSkewSolver {
             for (int i = 0; i < fwdRunCount; i++) {
                 double polCy = res.strafePolaritySign * fwdRunDeltaStrCounts[i];
                 double dsyCorrMm = (polCy / ky) - approxXStrafeMm * fwdRunDeltaHeadingRad[i];
-                double sinStr = -dsyCorrMm / (fwdRunDirSign[i] * fwdRunRefDistMm[i]);
-                if (fwdRunDirSign[i] >= 0.0) {
+                double sinStr = -dsyCorrMm / (directionOf(res.forwardPolaritySign * fwdRunDeltaFwdCounts[i]) * fwdRunRefDistMm[i]);
+                if (directionOf(res.forwardPolaritySign * fwdRunDeltaFwdCounts[i]) >= 0.0) {
                     sumSinStrPlus += sinStr;
                     nFwdPlus++;
                 } else {
@@ -600,8 +594,8 @@ public final class OdometryScaleAndSkewSolver {
             for (int i = 0; i < strRunCount; i++) {
                 double polCx = res.forwardPolaritySign * strRunDeltaFwdCounts[i];
                 double dsxCorrMm = (polCx / kx) + approxYFwdMm * strRunDeltaHeadingRad[i];
-                double sinFwd = dsxCorrMm / (strRunDirSign[i] * strRunRefDistMm[i]);
-                if (strRunDirSign[i] >= 0.0) {
+                double sinFwd = dsxCorrMm / (directionOf(res.strafePolaritySign * strRunDeltaStrCounts[i]) * strRunRefDistMm[i]);
+                if (directionOf(res.strafePolaritySign * strRunDeltaStrCounts[i]) >= 0.0) {
                     sumSinFwdPlus += sinFwd;
                     nStrPlus++;
                 } else {
@@ -624,7 +618,7 @@ public final class OdometryScaleAndSkewSolver {
                 double polCx = res.forwardPolaritySign * fwdRunDeltaFwdCounts[i];
                 double corrCx = polCx + kx * approxYFwdMm * fwdRunDeltaHeadingRad[i];
                 double kRun = Math.abs(corrCx) / (fwdRunRefDistMm[i] * cosFwd);
-                if (fwdRunDirSign[i] >= 0.0) {
+                if (directionOf(res.forwardPolaritySign * fwdRunDeltaFwdCounts[i]) >= 0.0) {
                     sumKxPlus += kRun;
                 } else {
                     sumKxMinus += kRun;
@@ -645,7 +639,7 @@ public final class OdometryScaleAndSkewSolver {
                 double polCy = res.strafePolaritySign * strRunDeltaStrCounts[i];
                 double corrCy = polCy - ky * approxXStrafeMm * strRunDeltaHeadingRad[i];
                 double kRun = Math.abs(corrCy) / (strRunRefDistMm[i] * cosStr);
-                if (strRunDirSign[i] >= 0.0) {
+                if (directionOf(res.strafePolaritySign * strRunDeltaStrCounts[i]) >= 0.0) {
                     sumKyPlus += kRun;
                 } else {
                     sumKyMinus += kRun;

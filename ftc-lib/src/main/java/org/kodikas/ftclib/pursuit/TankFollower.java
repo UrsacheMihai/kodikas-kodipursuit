@@ -138,6 +138,9 @@ public final class TankFollower {
     /** Ends the path or the turn. The next {@link #update} gives a speed of zero. */
     public void cancel() {
         run++;
+        if (chain != null && segmentIndex < chain.size()) {
+            chain.getSegment(segmentIndex).stopTriggers();
+        }
         active = false;
         turning = false;
         chain = null;

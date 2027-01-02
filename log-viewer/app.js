@@ -210,7 +210,12 @@ function go(t, follow) { var all = whole(); now = Math.max(all[0], Math.min(all[
 function stepRow(n) {
   stop(); var runs = mate ? [[log, 0], [mate, shift]] : [[log, 0]], way = n > 0 ? 1 : -1;
   var on = runs.filter(function (o) { var a = o[0].times[0] + o[1], b = o[0].times[o[0].rows - 1] + o[1]; return now >= a - 1e-6 && now <= b + 1e-6 && (way > 0 ? now < b - 1e-6 : now > a + 1e-6); })[0];
-  if (on) { var l = on[0]; go(l.times[Math.max(0, Math.min(l.rows - 1, L.rowAt(l, now - on[1]) + n))] + on[1], true); return; }
+  if (on) {
+    /* Rows with the same time count as one place, or the cursor would never leave them. */
+    var l = on[0], at = L.rowAt(l, now - on[1]), to = Math.max(0, Math.min(l.rows - 1, at + n));
+    while (to > 0 && to < l.rows - 1 && Math.abs(l.times[to] - l.times[at]) < 1e-6) to += way;
+    go(l.times[to] + on[1], true); return;
+  }
   /* Between two runs that do not touch: jump to the next one. */
   var next = runs.map(function (o) { return o[0].times[way > 0 ? 0 : o[0].rows - 1] + o[1]; }).filter(function (t) { return (t - now) * way > 1e-6; });
   if (next.length) go(way > 0 ? Math.min.apply(null, next) : Math.max.apply(null, next), true);

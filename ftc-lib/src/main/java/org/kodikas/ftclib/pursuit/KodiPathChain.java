@@ -17,6 +17,8 @@ public final class KodiPathChain {
     /** Maximum number of spline segments in a single path chain. */
     public static final int MAX_SEGMENTS = 16;
 
+    private static final double HALF_TURN_TOLERANCE_RAD = 1.0e-9;
+
     /** Competition alliance color for trajectory mirroring. */
     public enum Alliance {
         /** Canonical reference alliance (unmirrored). */
@@ -171,10 +173,23 @@ public final class KodiPathChain {
         out.headingMode = seg.headingMode;
         out.startHeadingRad = mirrorAngle(seg.startHeadingRad, symmetry);
         out.endHeadingRad = mirrorAngle(seg.endHeadingRad, symmetry);
+        keepTurnSide(seg, out, symmetry);
         mirrorPointInto(seg.targetLockPoint, symmetry, axisSum, out.targetLockPoint);
         out.endVelocityMPerS = seg.endVelocityMPerS;
         out.copyTriggersFrom(seg);
         return out;
+    }
+
+    /** A turn of exactly half a circle has no shorter side, so the mirrored one could go the wrong way round. */
+    private static void keepTurnSide(KodiPathSegment from, KodiPathSegment to, FieldSymmetry symmetry) {
+        double turn = MathUtil.angleDiffRad(from.endHeadingRad, from.startHeadingRad);
+        double wanted = symmetry == FieldSymmetry.ROTATIONAL_180 ? turn : -turn;
+        if (from.headingMode == HeadingController.HeadingMode.INTERPOLATED
+                && Math.PI - Math.abs(turn) < HALF_TURN_TOLERANCE_RAD
+                && MathUtil.angleDiffRad(to.endHeadingRad, to.startHeadingRad) * wanted < 0.0) {
+            to.endHeadingRad = MathUtil.wrapAngleRad(
+                    to.startHeadingRad + Math.copySign(Math.PI - HALF_TURN_TOLERANCE_RAD, wanted));
+        }
     }
 
     private static void mirrorPointInto(

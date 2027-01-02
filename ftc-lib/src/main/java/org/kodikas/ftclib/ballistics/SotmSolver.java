@@ -40,6 +40,7 @@ public final class SotmSolver {
 
     /** Convergence tolerance in meters for fixed-point virtual target iteration. */
     public static final double CONTRACTION_CONVERGENCE_TOL_M = 1.0e-4;
+    private static final double MAX_FLIGHT_TIME_ERROR_SEC = 0.02;
 
     /** Default Axon Max MK2 programmed total travel in degrees. */
     public static final double DEFAULT_SERVO_MAX_DEG = 350.0;
@@ -565,6 +566,8 @@ public final class SotmSolver {
             return;
         }
 
+        // With a steep flight time table the steps above may jump between two places and never settle
+        boolean settled = Math.abs(profile.evaluateTimeOfFlight(dist) - tof) <= MAX_FLIGHT_TIME_ERROR_SEC;
         outSolution.virtualTargetX = virtX;
         outSolution.virtualTargetY = virtY;
         outSolution.virtualDistanceMeters = dist;
@@ -654,7 +657,7 @@ public final class SotmSolver {
                 enterToleranceRad,
                 holdToleranceRad,
                 readyLatched);
-        outSolution.isReadyToFire = readyLatched;
+        outSolution.isReadyToFire = readyLatched && settled;
     }
 
     private void stowInvalidSolution(ShotSolution outSolution) {

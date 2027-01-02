@@ -9,7 +9,15 @@ Nu există nicio garanție. Testează totul pe robotul tău, cu destul spațiu �
 
 ## Ce versiune
 
-Această documentație este pentru versiunea 2.7.0.
+Această documentație este pentru versiunea 2.7.1.
+
+**Nou în 2.7.1.** Doar reparații, găsite într-o căutare mare de greșeli. Nu trebuie să schimbi nimic în codul tău:
+
+- **Trasee:** un robot care stă chiar lângă capătul traseului merge acum până la el, iar un traseu anulat nu mai pornește alte evenimente. O jumătate de rotire se face în același sens pentru ambele alianțe.
+- **Poziție:** o singură citire greșită după o pauză nu mai poate muta robotul într-un loc greșit.
+- **Tras din mers:** tragerea nu este gata cât timp durata zborului nu poate fi calculată.
+- **Lift și braț:** o mișcare anulată a unui lift blocat nu mai pornește singură.
+- **Înregistrări:** un fișier vechi nu este suprascris niciodată.
 
 **Nou în 2.7.0.** Robotul merge mai bine, testat doar în simulare:
 

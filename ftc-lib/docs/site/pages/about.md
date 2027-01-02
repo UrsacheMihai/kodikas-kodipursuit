@@ -9,7 +9,15 @@ There is no warranty. Test everything on your own robot, with enough space aroun
 
 ## Which version
 
-This documentation belongs to version 2.7.0.
+This documentation belongs to version 2.7.1.
+
+**New in 2.7.1.** Repairs only, found in a large search for mistakes. Your code does not need changes:
+
+- **Paths:** a robot that stands right beside the end of a path now drives to it, and a cancelled path starts no more of its events. A half turn goes the same way round for both alliances.
+- **Position:** one broken sensor reading after a pause can no longer move the robot to a wrong place.
+- **Shooting while moving:** the shot is not ready while its flight time cannot be calculated.
+- **Lift and arm:** a cancelled move of a jammed lift does not start again by itself.
+- **Recordings:** an old file is never overwritten.
 
 **New in 2.7.0.** Better driving, tested in simulation only:
 

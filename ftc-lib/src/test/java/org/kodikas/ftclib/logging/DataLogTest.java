@@ -262,6 +262,23 @@ public class DataLogTest {
         fail("not rejected");
     }
 
+    @Test
+    public void aFolderThatCannotBeReadKeepsTheOldRuns() throws Exception {
+        File folder = temp.newFolder();
+        assertTrue(new File(folder, "run_1.csv").createNewFile());
+        File unreadable = new File(folder.getPath()) {
+            @Override
+            public String[] list() {
+                return null;
+            }
+        };
+        DataLog log = fullLog(0.0, 10);
+        log.record(0.02);
+        log.save(unreadable).join();
+        assertNotNull(log.getSaveProblem());
+        assertEquals(0L, new File(folder, "run_1.csv").length());
+    }
+
     private List<String> saved(DataLog log, String name) throws Exception {
         File folder = temp.newFolder();
         log.save(folder).join();

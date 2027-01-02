@@ -164,11 +164,12 @@ Follower.prototype.update = function (pose, v, dt) {
   if (!through) { var dec = Math.max(L.decel, 1e-3), tau = dec * .112; target = Math.min(target, Math.max(0, Math.sqrt(tau * tau + 2 * dec * left) - tau)); }
   if (dt > 0) { var seed = Math.max(Math.min(this.cmd, speed + .55), .2); this.cmd = target > seed + L.accel * dt ? seed + L.accel * dt : target; } else this.cmd = target;
   var end = c.at(1), ex = end[0] - pose.x, ey = end[1] - pose.y, dist = Math.sqrt(ex * ex + ey * ey), kappa = c.curvature(t), cap = Math.max(L.tol, L.capture);
-  /* past the end, and on a path without length, only the end point shows the way */
-  var last = c.tangent(1), only = T.length <= L.tol || t >= .99 && ex * last[0] + ey * last[1] < 0;
+  /* past the end, right beside it and on a path without length, only the end point shows the way */
+  var last = c.tangent(1), only = left <= L.tol || t >= .99 && ex * last[0] + ey * last[1] < 0;
   if (!through) { if (only || (t >= .94 || left <= cap) && dist <= cap) this.captured = true; else if (this.captured && dist > 2.5 * cap) this.reset(); } else if (this.captured) this.reset();
   var inside = !through && this.captured, braking = false, over = 0, weight = 0, before = target;
-  if (!through && !this.full && left < .85 && speed > target + .02) { over = speed - (target + .02); weight = clamp((.85 - left) / .45, .25, 1); this.cmd = Math.max(0, target - 2.25 * weight * over); braking = true; }
+  var forth = (v.x * Math.cos(pose.h) - v.y * Math.sin(pose.h)) * tan[0] + (v.x * Math.sin(pose.h) + v.y * Math.cos(pose.h)) * tan[1];
+  if (!through && !this.full && left < .85 && forth >= 0 && speed > target + .02) { over = speed - (target + .02); weight = clamp((.85 - left) / .45, .25, 1); this.cmd = Math.max(0, target - 2.25 * weight * over); braking = true; }
   var floor = Math.min(Math.max(0, L.minV), L.vMax);
   if (!inside && !braking && dist > L.tol && this.cmd < floor) this.cmd = floor;
   var big = .55 * Math.max(this.cmd, .25), cent = clamp(.68 * L.kCent * this.cmd * this.cmd * kappa, -big, big);
