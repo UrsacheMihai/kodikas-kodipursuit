@@ -402,7 +402,7 @@ $('undo').appendChild(icon(BACK)); $('redo').appendChild(icon(AGAIN));
 build(); speak(); findDocs(); drawField(); setTab('steps'); update();
 $('undo').onclick = function () { step(undo, redo); drawField(); }; $('redo').onclick = function () { step(redo, undo); drawField(); };
 $('save').onclick = save; $('open').onclick = function () { $('pick').click(); }; $('pick').onchange = function () { openFile(this.files[0]); this.value = ''; };
-$('fresh').onclick = function () { play(false); sel = null; time = 0; change(function (a) { auto = A.empty(a.robot, a.field); }); toast(T('New Auto. Undo brings the old one back.')); };
+$('fresh').onclick = function () { play(false); sel = null; time = 0; change(function (a) { auto = A.empty(a.robot, a.field, a.stuck); }); toast(T('New Auto. Undo brings the old one back.')); };
 $('name').onchange = function () { var v = this.value; change(function (a) { a.name = v; }); this.value = auto.name; };
 $('play').onclick = function () { play(!playing); }; $('scrub').oninput = function () { if (playing) play(false); seek(+this.value); };
 $('lang').onclick = function () { W.lang = W.lang === 'ro' ? 'en' : 'ro'; write('lang', W.lang); speak(); drawField(); drawPath(); moveRobot(); later(); };

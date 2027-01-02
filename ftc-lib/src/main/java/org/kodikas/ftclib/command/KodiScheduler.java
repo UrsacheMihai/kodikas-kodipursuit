@@ -47,6 +47,7 @@ public final class KodiScheduler {
     /** Subsystems and places that a command which is just being scheduled will take. */
     private int reservedMask = 0;
     private int reservedPlaces = 0;
+    private int cancelAllCount;
     private boolean cancellingAll = false;
     private long tickCount = 0L;
 
@@ -196,6 +197,7 @@ public final class KodiScheduler {
         }
 
         // Preempt any active command with overlapping subsystem requirements
+        int cancelsBefore = cancelAllCount;
         if ((claimedMask & reqMask) != 0) {
             reservedMask |= reqMask;
             reservedPlaces++;
@@ -213,6 +215,10 @@ public final class KodiScheduler {
                 reservedMask &= ~reqMask;
                 reservedPlaces--;
             }
+        }
+
+        if (cancelAllCount != cancelsBefore) {
+            return;
         }
 
         // Find first free slot
@@ -269,6 +275,7 @@ public final class KodiScheduler {
         }
         Throwable failure = null;
         cancellingAll = true;
+        cancelAllCount++;
         for (int i = 0; i < MAX_ACTIVE_COMMANDS; i++) {
             Command existing = activeCommands[i];
             if (existing != null) {

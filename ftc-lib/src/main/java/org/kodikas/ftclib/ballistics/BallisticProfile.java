@@ -210,9 +210,9 @@ public final class BallisticProfile {
     /**
      * Evaluates the monotonic piecewise-cubic interpolated projectile time-of-flight \(T_{\text{of}}(d)\).
      *
-     * <p>For distances outside the calibrated knot domain {@code [d_min, d_max]}, smoothly clamps
-     * to the calibrated boundary knots via {@link MathUtil#interpolateMonotonicCubic} while remaining
-     * strictly positive (\(\ge 0.02\text{ s}\)).</p>
+     * <p>Closer than the first distance of the table the time shrinks in proportion to the distance.
+     * Farther than the last distance it stays at the last value. It is always at least
+     * \(0.02\text{ s}\).</p>
      *
      * <p>Allocation guarantee: {@code 0 bytes}.</p>
      *

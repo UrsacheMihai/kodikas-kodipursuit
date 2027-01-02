@@ -49,9 +49,9 @@
 
  <p><a class=term href="../pages/words.html#w-allocation">Allocation</a> guarantee: <code>0 bytes</code>.</p></div><dl><dt><code>distanceMeters</code></dt><dd>horizontal distance to virtual target in meters</dd><dt>Returns</dt><dd>clamped <a class=term href="../pages/words.html#w-normalized">normalized</a> hood servo setpoint in <code>[hoodMinClamp, hoodMaxClamp]</code></dd></dl></section><section class=member id="evaluateTimeOfFlight"><h4><code><i class=k data-h="pages/words.html#w-double">double</i> <i class=f>evaluateTimeOfFlight</i>(<i class=k data-h="pages/words.html#w-double">double</i> distanceMeters)</code><a class=anchor href="#evaluateTimeOfFlight" aria-label="Link to this method">#</a></h4><div class=doc>Evaluates the monotonic piecewise-cubic interpolated projectile time-of-flight <span class=math>T<sub>of</sub>(d)</span>.
 
- <p>For distances outside the calibrated <a class=term href="../pages/words.html#w-knot">knot</a> domain <code>[d_min, d_max]</code>, smoothly clamps
- to the calibrated boundary knots via <a href="math.MathUtil.html#interpolateMonotonicCubic"><code>MathUtil.interpolateMonotonicCubic</code></a> while remaining
- strictly positive (<span class=math>≥ 0.02 s</span>).</p>
+ <p>Closer than the first distance of the table the time shrinks in proportion to the distance.
+ Farther than the last distance it stays at the last value. It is always at least
+ <span class=math>0.02 s</span>.</p>
 
  <p><a class=term href="../pages/words.html#w-allocation">Allocation</a> guarantee: <code>0 bytes</code>.</p></div><dl><dt><code>distanceMeters</code></dt><dd>horizontal distance to virtual target in meters</dd><dt>Returns</dt><dd>projectile time-of-flight in seconds</dd></dl></section><section class=member id="evaluateScoringPower"><h4><code><i class=k data-h="pages/words.html#w-double">double</i> <i class=f>evaluateScoringPower</i>(<i class=k data-h="pages/words.html#w-double">double</i> distanceMeters)</code><a class=anchor href="#evaluateScoringPower" aria-label="Link to this method">#</a></h4><div class=doc>Evaluates the monotonic piecewise-cubic interpolated scoring flywheel <a class=term href="../pages/words.html#w-power">power</a> <span class=math>u<sub>score</sub>(d)</span>.
 

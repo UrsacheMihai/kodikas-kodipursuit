@@ -368,7 +368,10 @@ public final class Commands {
                 startAgain = true;
                 return;
             }
-            finished = (children.length == 0);
+            finished = true;
+            for (Command child : children) {
+                finished &= child == null;
+            }
             winnerIndex = -1;
             started = 0;
             int thisRun = ++run;

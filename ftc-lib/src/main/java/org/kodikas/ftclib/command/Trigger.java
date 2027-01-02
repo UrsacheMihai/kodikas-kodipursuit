@@ -151,7 +151,7 @@ public final class Trigger {
      * @param scheduler    active command scheduler
      */
     public void update(boolean currentState, double dtSeconds, KodiScheduler scheduler) {
-        double safeDt = Math.max(0.0, dtSeconds);
+        double safeDt = Double.isFinite(dtSeconds) ? Math.max(0.0, dtSeconds) : 0.0;
 
         if (currentState && !previousState) {
             heldDurationSec = 0.0;

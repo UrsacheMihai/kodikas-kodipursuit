@@ -342,7 +342,8 @@ public final class DataLog {
     }
 
     private static String clean(String text) {
-        return text.replace(',', ' ').replace('"', ' ').replace('\n', ' ').replace('\r', ' ');
+        return text.replace(',', ' ').replace(';', ' ').replace('\t', ' ')
+                .replace('"', ' ').replace('\n', ' ').replace('\r', ' ');
     }
 
     private static void appendNumber(StringBuilder line, double value) {

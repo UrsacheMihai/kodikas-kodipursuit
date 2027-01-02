@@ -18,6 +18,7 @@ import org.kodikas.ftclib.command.Command;
 import org.kodikas.ftclib.command.Commands;
 import org.kodikas.ftclib.command.KodiOpMode;
 import org.kodikas.ftclib.command.KodiScheduler;
+import org.kodikas.ftclib.command.Trigger;
 import org.kodikas.ftclib.localization.PoseEstimator;
 import org.kodikas.ftclib.localization.VisionMeasurement;
 import org.kodikas.ftclib.math.ChassisSpeeds;
@@ -32,6 +33,144 @@ import org.kodikas.ftclib.pursuit.PursuitFollower;
 public class BugHuntEightTest {
 
     private static final double DT = 0.02;
+
+    @Test
+    public void aPathEventThatEndsItsSegmentDoesNotSkipTheNextOne() {
+        PursuitFollower follower = new PursuitFollower();
+        KodiPathChain chain = KodiPathChain.builder(Pose2d.of(0.0, 0.0, 0.0))
+                .lineTo(Vec2d.of(1.0, 0.0))
+                .withEndVelocity(0.5)
+                .onDistanceRemaining(0.05, Commands.runOnce(() -> follower.completeCurrentSegment(null)))
+                .lineTo(Vec2d.of(1.0, 1.0))
+                .build();
+        follower.start(chain);
+        ChassisSpeeds out = new ChassisSpeeds();
+        follower.update(Pose2d.of(0.96, 0.0, 0.0), null, DT, null, out);
+        assertTrue(follower.isActive());
+        assertEquals(1, follower.getCurrentSegmentIndex());
+        assertEquals(0.0, Math.hypot(out.vx, out.vy), 0.0);
+        follower.update(Pose2d.of(0.96, 0.0, 0.0), null, DT, null, out);
+        assertEquals(1, follower.getCurrentSegmentIndex());
+        assertTrue(Math.hypot(out.vx, out.vy) > 0.0);
+    }
+
+    @Test
+    public void aWrongTurnSpeedAfterManyBadReadingsDoesNotProveAHeading() {
+        PoseEstimator estimator = new PoseEstimator(Pose2d.of(0.0, 0.0, 0.0));
+        assertTrue(estimator.updateOdometry(0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.01));
+        for (int i = 0; i <= PoseEstimator.MAX_CONSECUTIVE_GLITCH_COAST_TICKS; i++) {
+            assertFalse(estimator.updateOdometry(Double.NaN, 0.0, 0.0, 0.0, 0.0, 0.0, 0.01));
+        }
+        assertFalse(estimator.updateOdometry(0.0, 0.0, 2.0, 0.0, 0.0, 30.0, 0.01));
+        assertEquals(0.0, estimator.getEstimatedPose().heading, 1.0e-9);
+    }
+
+    @Test
+    public void stoppingDuringAGapIsNoOldSpeedAndNoImpact() {
+        PoseEstimator estimator = new PoseEstimator(Pose2d.of(0.0, 0.0, 0.0));
+        estimator.setGyroBiasRadPerSec(0.0);
+        assertTrue(estimator.updateOdometry(0.0, 0.0, 0.0, 1.5, 0.0, 1.0, 0.008));
+        estimator.addMissedTime(0.15);
+        assertTrue(estimator.updateOdometry(0.12, 0.0, 0.16, 0.0, 0.0, 0.0, 0.008));
+        assertEquals(0.0, estimator.getLastValidRobotVelocity().vx, 1.0e-6);
+        assertEquals(0, estimator.getPodBounceClampCount());
+        assertEquals(0, estimator.getImpactShockCount());
+    }
+
+    @Test
+    public void theSpeedFromTwoPositionsUsesTheWholeGap() {
+        PoseEstimator estimator = new PoseEstimator(Pose2d.of(0.0, 0.0, 0.0));
+        estimator.resetPose(0.0, 0.0, 0.0);
+        estimator.addMissedTime(0.15);
+        assertTrue(estimator.updateOdometry(0.15, 0.0, 0.0, Double.NaN, Double.NaN, Double.NaN, 0.008));
+        assertEquals(0.15 / 0.158, estimator.getLastValidRobotVelocity().vx, 1.0e-6);
+    }
+
+    @Test
+    public void aRealTurnDuringManyBadReadingsIsStillAccepted() {
+        PoseEstimator estimator = new PoseEstimator(Pose2d.of(0.0, 0.0, 0.0));
+        for (int i = 1; i <= 20; i++) {
+            assertTrue(estimator.updateOdometry(0.0, 0.0, 0.08 * i, 0.0, 0.0, 8.0, 0.01));
+        }
+        for (int i = 0; i < 9; i++) {
+            assertFalse(estimator.updateOdometry(Double.NaN, 0.0, 0.0, 0.0, 0.0, 0.0, 0.01));
+        }
+        assertTrue(estimator.updateOdometry(0.0, 0.0, 2.4, 0.0, 0.0, 8.0, 0.01));
+        assertEquals(2.4, estimator.getEstimatedPose().heading, 1.0e-6);
+    }
+
+    @Test
+    public void aTurretWithItsCentreToOneSideUsesTheWholeServo() {
+        SotmSolver solver = new SotmSolver(BallisticProfile.createDefault());
+        solver.setCenterPwm(0.30);
+        solver.setAngularLimitsDeg(75.0, 70.0, 85.0);
+        double yaw = Math.toRadians(75.0);
+        ShotSolution shot = new ShotSolution();
+        solver.solvePrimitives(0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 2.0 * Math.cos(yaw), 2.0 * Math.sin(yaw),
+                1, false, false, true, Double.NaN, 0.01, shot);
+        assertEquals(shot.turretYawRad, solver.servoNormalizedToYawRad(shot.turretServoNormalized), 1.0e-6);
+        assertEquals(0.90, solver.yawRadToServoNormalized(solver.servoNormalizedToYawRad(0.90)), 1.0e-9);
+        assertEquals(1.0, solver.yawRadToServoNormalized(Math.PI), 0.0);
+        assertEquals(0.0, solver.yawRadToServoNormalized(-Math.PI), 0.0);
+    }
+
+    @Test
+    public void nothingStartsWhenTheEndOfTheOldCommandCancelsEverything() {
+        KodiScheduler scheduler = new KodiScheduler();
+        int[] started = {0};
+        Command old = new Command() {
+            @Override
+            public int requirementsMask() {
+                return 1;
+            }
+
+            @Override
+            public void end(boolean interrupted) {
+                scheduler.cancelAll();
+            }
+        };
+        Command next = new Command() {
+            @Override
+            public int requirementsMask() {
+                return 1;
+            }
+
+            @Override
+            public void init() {
+                started[0]++;
+            }
+        };
+        scheduler.schedule(old);
+        scheduler.schedule(next);
+        assertFalse(scheduler.isScheduled(next));
+        assertEquals(0, started[0]);
+        scheduler.schedule(next);
+        assertTrue(scheduler.isScheduled(next));
+    }
+
+    @Test
+    public void aRaceWithoutCommandsEndsAtOnce() {
+        KodiScheduler scheduler = new KodiScheduler();
+        Command race = Commands.race((Command) null);
+        scheduler.schedule(race);
+        scheduler.tick(DT);
+        assertFalse(scheduler.isScheduled(race));
+    }
+
+    @Test
+    public void oneLoopTimeThatIsNotANumberDoesNotBreakAHeldButton() {
+        KodiScheduler scheduler = new KodiScheduler();
+        Command hold = Commands.idle();
+        Trigger button = new Trigger().whileHeldAfter(hold, 0.25);
+        button.update(true, DT, scheduler);
+        button.update(true, Double.NaN, scheduler);
+        button.update(true, Double.POSITIVE_INFINITY, scheduler);
+        assertFalse(scheduler.isScheduled(hold));
+        for (int i = 0; i < 15; i++) {
+            button.update(true, DT, scheduler);
+        }
+        assertTrue(scheduler.isScheduled(hold));
+    }
 
     @Test
     public void aCommandThatStartsItsFollowerInIsFinishedDoesNotEndIt() {

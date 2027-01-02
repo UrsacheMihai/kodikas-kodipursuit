@@ -742,6 +742,8 @@ public final class PursuitFollower {
             cancel();
             return false;
         }
+        // An event of the path may call this inside update(), which must then stop using the old segment
+        endRun();
         currentSegmentIndex++;
         currentT = 0.0;
         commandedSpeedMPerS = 0.0;

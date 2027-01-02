@@ -693,15 +693,15 @@ public final class SotmSolver {
 
     /**
      * Converts a relative turret yaw angle (NWU radians, {@code + = CCW}) to a normalized
-     * servo command in {@code [0.0, 1.0]} across the \(\pm 63.64^\circ\) physical range.
+     * servo command in {@code [0.0, 1.0]}. With a centre away from 0.5 the turret reaches further
+     * to one side than to the other.
      *
      * @param yawRad desired turret yaw in radians
      * @return normalized servo position in {@code [0.0, 1.0]}
      */
     public double yawRadToServoNormalized(double yawRad) {
-        double clampedPhysical = MathUtil.clamp(yawRad, -physicalHardStopRad, physicalHardStopRad);
         double totalPhysicalSpanRad = 2.0 * physicalHardStopRad;
-        double pwm = centerPwm + (clampedPhysical / totalPhysicalSpanRad);
+        double pwm = centerPwm + (yawRad / totalPhysicalSpanRad);
         return MathUtil.clamp(pwm, 0.0, 1.0);
     }
 

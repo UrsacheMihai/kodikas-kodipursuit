@@ -88,7 +88,7 @@ function example(drive) {
     {type: 'drive', x: .32, y: 2.7, look: 'constant', curve: false}
   ]});
 }
-function empty(robot, field) { return clean({kind: 'kodi-pursuit-auto', version: 1, name: 'My Auto', field: field, robot: robot, steps: []}); }
+function empty(robot, field, stuck) { return clean({kind: 'kodi-pursuit-auto', version: 1, name: 'My Auto', field: field, stuck: stuck, robot: robot, steps: []}); }
 
 /* ---------- shape ---------- */
 /* Where each step begins: position and heading. */

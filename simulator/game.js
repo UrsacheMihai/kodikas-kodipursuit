@@ -116,7 +116,7 @@ Game.prototype = {
     }
     this.aimAt();
     if (on && q.shoot && c.aim === 'body' && this.load.length) w = clamp(7 * this.turnLeft, -c.turn * RAD, c.turn * RAD);
-    var speed = c.drive === 'h' ? P.strain('h', f, l / side) : Math.hypot(f, l); if (speed > top) { f *= top / speed; l *= top / speed; } w = clamp(w, -c.turn * RAD * weak, c.turn * RAD * weak);
+    var speed = P.strain(c.drive, f, l / side); if (speed > top) { f *= top / speed; l *= top / speed; } w = clamp(w, -c.turn * RAD * weak, c.turn * RAD * weak);
     var pull = 1;
     if (this.wheels) { var can = this.wheels.step({x: f, y: l, w: w}, TICK); f = can.x; l = can.y; w = can.w; if (this.has('motor')) pull = .75; /* the wheel still turns the right way and rolls along, the other three pull */ }
     else if (this.has('motor') && (tank || c.drive === 'h')) { /* one motor has to pull the whole left side, assumed to reach 60 percent */

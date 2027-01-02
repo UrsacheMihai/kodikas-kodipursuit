@@ -9,7 +9,15 @@ There is no warranty. Test everything on your own robot, with enough space aroun
 
 ## Which version
 
-This documentation belongs to version 2.7.1.
+This documentation belongs to version 2.7.2.
+
+**New in 2.7.2.** Repairs only, found in a second search. Your code does not need changes:
+
+- **Paths:** an event that ends its own part of a path no longer skips the next part.
+- **Position:** one broken turn speed after many bad readings can no longer prove a false turn. After a pause in the readings the speed is right at once.
+- **Turret:** when its centre is not in the middle of the servo, it now uses the longer side too.
+- **Commands:** a race without commands ends at once, and nothing starts when the command before it cancels everything.
+- **Recordings:** the log viewer opens files with `;` in a title.
 
 **New in 2.7.1.** Repairs only, found in a large search for mistakes. Your code does not need changes:
 

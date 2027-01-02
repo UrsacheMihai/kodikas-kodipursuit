@@ -55,8 +55,8 @@ horizontal distance to virtual target in meters
 clamped normalized hood servo setpoint in `[hoodMinClamp, hoodMaxClamp]`
 = poziția normalizată limitată a servoului de hood în `[hoodMinClamp, hoodMaxClamp]`
 
-Evaluates the monotonic piecewise-cubic interpolated projectile time-of-flight $Tof(d)$. <p>For distances outside the calibrated knot domain `[d_min, d_max]`, smoothly clamps to the calibrated boundary knots via `MathUtil.interpolateMonotonicCubic` while remaining strictly positive ($≥ 0.02 s$).</p> <p>Allocation guarantee: `0 bytes`.</p>
-= Calculează timpul de zbor interpolat cubic monoton al proiectilului $Tof(d)$. <p>Pentru distanțe din afara domeniului calibrat `[d_min, d_max]`, limitează lin valoarea la nodurile de la capete prin `MathUtil.interpolateMonotonicCubic`, păstrând-o strict pozitivă ($≥ 0.02 s$).</p> <p>Garanție de alocare de memorie: `0 bytes`.</p>
+Evaluates the monotonic piecewise-cubic interpolated projectile time-of-flight $Tof(d)$. <p>Closer than the first distance of the table the time shrinks in proportion to the distance. Farther than the last distance it stays at the last value. It is always at least $0.02 s$.</p> <p>Allocation guarantee: `0 bytes`.</p>
+= Calculează timpul de zbor interpolat cubic monoton al proiectilului $Tof(d)$. <p>Mai aproape decât prima distanță din tabel, timpul scade proporțional cu distanța. Mai departe decât ultima distanță rămâne la ultima valoare. Este mereu cel puțin $0.02 s$.</p> <p>Garanție de alocare de memorie: `0 bytes`.</p>
 
 projectile time-of-flight in seconds
 = timpul de zbor al proiectilului, în secunde
@@ -334,8 +334,8 @@ true if the turret is currently stowed
 updated latched readiness state
 = starea reținută și actualizată de pregătire
 
-Converts a relative turret yaw angle (NWU radians, `+ = CCW`) to a normalized servo command in `[0.0, 1.0]` across the $± 63.64°$ physical range.
-= Transformă un unghi relativ de rotire a turelei (radiani NWU, `+ = CCW`) într-o comandă normalizată de servo în `[0.0, 1.0]` pe cursa fizică de $± 63.64°$.
+Converts a relative turret yaw angle (NWU radians, `+ = CCW`) to a normalized servo command in `[0.0, 1.0]`. With a centre away from 0.5 the turret reaches further to one side than to the other.
+= Transformă un unghi relativ de rotire a turelei (radiani NWU, `+ = CCW`) într-o comandă normalizată de servo în `[0.0, 1.0]`. Cu un centru diferit de 0.5, turela ajunge mai departe într-o parte decât în cealaltă.
 
 desired turret yaw in radians
 = rotirea dorită a turelei, în radiani

@@ -9,7 +9,15 @@ Nu există nicio garanție. Testează totul pe robotul tău, cu destul spațiu �
 
 ## Ce versiune
 
-Această documentație este pentru versiunea 2.7.1.
+Această documentație este pentru versiunea 2.7.2.
+
+**Nou în 2.7.2.** Doar reparații, găsite într-o a doua căutare. Nu trebuie să schimbi nimic în codul tău:
+
+- **Trasee:** un eveniment care își încheie propria parte de traseu nu mai sare peste partea următoare.
+- **Poziție:** o singură viteză de rotire greșită, după multe citiri greșite, nu mai poate dovedi o rotire falsă. După o pauză în citiri, viteza este imediat corectă.
+- **Turelă:** când centrul ei nu este la mijlocul servoului, folosește acum și partea mai lungă.
+- **Comenzi:** o cursă fără comenzi se termină imediat, iar nimic nu mai pornește când comanda dinainte anulează totul.
+- **Înregistrări:** programul de vizualizare deschide și fișiere cu `;` în titlu.
 
 **Nou în 2.7.1.** Doar reparații, găsite într-o căutare mare de greșeli. Nu trebuie să schimbi nimic în codul tău:
 

@@ -116,6 +116,7 @@ public final class PoseEstimator {
     private double gapSec = 0.0;
     private double speedBeforeGap = 0.0;
     private double turnBeforeGap = 0.0;
+    private boolean turnBeforeGapKnown = false;
 
     private final double[] mt1InnovationsRad = new double[MT1_BUFFER_CAPACITY];
     private final double[] mt1Scratch = new double[MT1_BUFFER_CAPACITY];
@@ -281,6 +282,7 @@ public final class PoseEstimator {
         gapSec = 0.0;
         speedBeforeGap = 0.0;
         turnBeforeGap = 0.0;
+        turnBeforeGapKnown = false;
     }
 
     /**
@@ -398,7 +400,7 @@ public final class PoseEstimator {
             double countedGapSec = Math.min(gapSec, LONGEST_GAP_SEC);
             boolean turnRateIsPossible = true;
             if (finiteVel) {
-                turnRateIsPossible = !velocitySeeded || Math.abs(rawOmega)
+                turnRateIsPossible = !turnBeforeGapKnown || Math.abs(rawOmega)
                         <= turnRate + MAX_GAP_TURN_ACCEL_RAD_PER_S2 * countedGapSec;
                 // A broken reading must not prove itself: no robot gains speed faster than this
                 speed = Math.max(speed, Math.min(
@@ -446,14 +448,18 @@ public final class PoseEstimator {
             return false;
         }
 
+        // After time without readings this step is as long as the whole gap. While the estimator
+        // coasted over wrong readings, only the speed is that old.
+        double speedAgeSec = safeDt > 0.0 ? Math.max(safeDt, gapSec) : 0.0;
+        double stepSec = consecutiveGlitchTicks > 0 ? safeDt : speedAgeSec;
         consecutiveGlitchTicks = 0;
         if (headingReanchorPending) {
             headingReanchorPending = false;
             headingReanchorNeeded = false;
         }
 
-        double corrDtheta = (safeDt > 0.0 && gyroBiasRadPerSec != 0.0)
-                ? MathUtil.wrapAngleRad(dtheta - gyroBiasRadPerSec * safeDt)
+        double corrDtheta = (stepSec > 0.0 && gyroBiasRadPerSec != 0.0)
+                ? MathUtil.wrapAngleRad(dtheta - gyroBiasRadPerSec * stepSec)
                 : dtheta;
 
         // Rotate raw field displacement into the previous raw body frame
@@ -486,7 +492,7 @@ public final class PoseEstimator {
         scratchTwist.expInto(estimatedPose, estimatedPose);
         lastRawPinpointPose.set(rawX, rawY, wrappedRawHeading);
 
-        boolean turnWasKnown = velocitySeeded;
+        boolean turnWasKnown = turnBeforeGapKnown;
         if (finiteVel || safeDt > 1.0e-5) {
             double corrVx;
             double corrVy;
@@ -502,20 +508,20 @@ public final class PoseEstimator {
                 }
                 corrOmega = rawOmega - gyroBiasRadPerSec;
             } else {
-                corrVx = twistDx / safeDt;
-                corrVy = twistDy / safeDt;
-                corrOmega = corrDtheta / safeDt;
+                corrVx = twistDx / stepSec;
+                corrVy = twistDy / stepSec;
+                corrOmega = corrDtheta / stepSec;
             }
 
             if (safeDt > 1.0e-5) {
-                double stepRate = corrDtheta / safeDt;
+                double stepRate = corrDtheta / stepSec;
                 if (!shockRateSeeded) {
                     prevOmegaForShock = corrOmega;
                     prevStepRateForShock = stepRate;
                     shockRateSeeded = true;
                 } else {
-                    double omegaAlpha = Math.abs(corrOmega - prevOmegaForShock) / safeDt;
-                    double stepAlpha = Math.abs(stepRate - prevStepRateForShock) / safeDt;
+                    double omegaAlpha = Math.abs(corrOmega - prevOmegaForShock) / speedAgeSec;
+                    double stepAlpha = Math.abs(stepRate - prevStepRateForShock) / speedAgeSec;
                     if (omegaAlpha > impactShockAlphaRadPerS2 || stepAlpha > impactShockAlphaRadPerS2) {
                         if (shockCooldownTicks == 0) {
                             possibleImpactShock = true;
@@ -539,7 +545,7 @@ public final class PoseEstimator {
                 double dvx = corrVx - lastValidRobotVelocity.vx;
                 double dvy = corrVy - lastValidRobotVelocity.vy;
                 double dvMag = Math.hypot(dvx, dvy);
-                double maxDv = maxPodAccelMPerS2 * safeDt;
+                double maxDv = maxPodAccelMPerS2 * Math.min(speedAgeSec, LONGEST_GAP_SEC);
                 if (dvMag > maxDv && dvMag > 1.0e-12) {
                     double scale = maxDv / dvMag;
                     corrVx = lastValidRobotVelocity.vx + dvx * scale;
@@ -566,6 +572,7 @@ public final class PoseEstimator {
         gapSec = 0.0;
         speedBeforeGap = Math.hypot(lastValidRobotVelocity.vx, lastValidRobotVelocity.vy);
         turnBeforeGap = Math.abs(lastValidRobotVelocity.omega);
+        turnBeforeGapKnown |= velocitySeeded;
     }
 
     private void coastOnGlitch(double dtSeconds) {

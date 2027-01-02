@@ -141,6 +141,13 @@ public class DataLogTest {
     }
 
     @Test
+    public void aTitleNeverLooksLikeMoreColumns() throws Exception {
+        DataLog log = new DataLog("marks", 0.0, 5).addNumber("pose (x;y;\th)", () -> 1.0);
+        log.record(1.0);
+        assertEquals(Arrays.asList("time_s,pose (x y  h)", "1,1"), saved(log, "marks_1.csv"));
+    }
+
+    @Test
     public void everyRunGetsTheNextNumberAndOnlyOldFilesOfThisLogGo() throws Exception {
         File folder = temp.newFolder();
         List<String> others = Arrays.asList("run_1.txt", "run_red_1.csv", "run_1_2.csv", "run_.csv",

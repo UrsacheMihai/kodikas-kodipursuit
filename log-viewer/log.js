@@ -26,7 +26,8 @@ function read(name, text) {
   var lines = text.replace(/^\uFEFF/, '').split(/\r\n|\n|\r/), first = 0;
   while (first < lines.length && !lines[first].trim()) first++;
   if (first === lines.length) throw new Problem('The file “{0}” is empty.', [name]);
-  var head = lines[first], mark = [',', ';', '\t'].sort(function (a, b) { return cells(head, b).length - cells(head, a).length; })[0], comma = mark !== ',';
+  /* A log of the library always uses commas, whatever its titles contain. */
+  var head = lines[first], mark = /^time_s,/.test(head) ? ',' : [',', ';', '\t'].sort(function (a, b) { return cells(head, b).length - cells(head, a).length; })[0], comma = mark !== ',';
   var names = cells(head, mark).map(function (s) { return s.trim(); });
   if (names.length < 2 || names.length > MOST_COLUMNS) throw new Problem('“{0}” is not a log. A log is a CSV file with a row of titles and at least two columns.', [name]);
   if (names.every(function (s) { return s === '' || !isNaN(number(s, comma)); })) throw new Problem('“{0}” has no titles in its first row.', [name]);
